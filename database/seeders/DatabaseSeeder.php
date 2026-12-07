@@ -15,11 +15,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Testni superadmin (geslo: password); ponovni zagon seederja ga ne podvoji
+        User::query()->firstOrNew(['email' => 'superadmin@moji-termini.test'])
+            ->forceFill([
+                'name' => 'Superadmin',
+                'password' => 'password',
+                'email_verified_at' => now(),
+                'is_superadmin' => true,
+            ])
+            ->save();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::query()->firstOrCreate(
+            ['email' => 'test@example.com'],
+            ['name' => 'Test User', 'password' => 'password'],
+        )->forceFill(['email_verified_at' => now()])->save();
     }
 }
