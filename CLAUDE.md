@@ -1,7 +1,23 @@
 # Moji termini — navodila za delo s kodo
 
-Rezervacijska aplikacija (Laravel 13 + Inertia/React + TypeScript + Tailwind 3), sestrski projekt
-`rezervacije-app` z drugačno filozofijo. Pregled je v `README.md`.
+Rezervacijska platforma za **več podjetij na enem mestu** (domena `moji-termini.si`). Sestrski projekt
+`rezervacije-app`, ki je ena instanca na stranko — tukaj je ena aplikacija za vsa podjetja.
+Pregled je v `README.md`.
+
+## Sklad
+
+Laravel 13 + Inertia 3 + React 19 + TypeScript + Tailwind 4 + shadcn/ui (Laravelov React starter kit),
+Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/akcije v TS — mape
+`resources/js/actions|routes|wayfinder` se generirajo, niso v gitu). shadcn komponente so v
+`resources/js/components/ui` (dodajanje: `npx shadcn@latest add <ime>`).
+
+## Model več podjetij
+
+- Vse teče na enem naslovu. Uporabnik je lahko član več podjetij in aktivno podjetje izbira s seznama.
+- Administrator določa pravila in delovanje vsakega podjetja posebej (nastavitve na ravni podjetja).
+- Predstavitvena stran podjetja je na poddomeni (`firma.moji-termini.si`) ali poti (`/firma`) —
+  odvisno od nastavitev in mesečnega paketa podjetja.
+- Podatki podjetij so ločeni: vsaka poizvedba po podatkih podjetja mora biti omejena na aktivno podjetje.
 
 ## Okolje
 
@@ -10,11 +26,12 @@ Rezervacijska aplikacija (Laravel 13 + Inertia/React + TypeScript + Tailwind 3),
   (127.0.0.1:5432, `root`, brez gesla, baza `moji_termini`); testi tečejo na SQLite v pomnilniku.
 - Lokalni `.env` ima `QUEUE_CONNECTION=sync` (Herd nima queue workerja); v produkciji je `database`
   z workerjem in razporejevalnikom v supervisord. Pošta gre v Herdov lovilnik (SMTP 2525).
-- Produkcija: Dokploy, storitev "Docker Compose" iz `docker-compose.yml` (aplikacija + PostgreSQL).
-  Spremenljivke so v Dokployu (predloga `.env.dokploy.example`), domeno in HTTPS ureja Dokployev Traefik.
+- Produkcija: Dokploy gradi sliko iz git repozitorija `iztok32/moji-termini` (storitev "Docker Compose",
+  `docker-compose.yml`: aplikacija + PostgreSQL). Spremenljivke so v Dokployu (predloga
+  `.env.dokploy.example`), domeno in HTTPS ureja Dokployev Traefik.
 - Ne poganjaj artisan v Dockerju z bind mountom projekta — `storage:link` v vsebniku pokvari
   `public/storage`. Docker je lokalno samo za preizkus produkcijske slike.
-- Node je lokalen: `npx tsc --noEmit`, `npm run build`.
+- Node je lokalen: `npm run types:check`, `npm run build`, `npm run check` (lint + format).
 - Po spremembah PHP poženi `vendor/bin/pint` in teste (`php artisan test`).
 
 ## Pravila

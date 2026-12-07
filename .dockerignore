@@ -44,3 +44,8 @@ docker-compose.override.yml
 database/*.sqlite
 .playwright-mcp
 
+
+resources/js/actions
+resources/js/routes
+resources/js/wayfinder
+bootstrap/ssr

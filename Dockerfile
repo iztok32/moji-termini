@@ -1,26 +1,9 @@
-# ─── Frontend asset build (Vite) ──────────────────────────────────────────────
-# Compiles public/build/ inside Docker so the server needs no local Node/assets.
-FROM node:22 AS assets
-
-WORKDIR /app
-
-# Install JS deps (cached layer)
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# Copy the rest of the source and build the Vite bundle
-COPY . .
-RUN npm run build
-
-# ─── Production image ─────────────────────────────────────────────────────────
-# Frontend assets (public/build/) are compiled by the `assets` stage above and
-# copied into this image below — no separate CI/local pre-build is required.
-FROM php:8.5-fpm AS production
+# ─── Osnova: PHP-FPM z razširitvami in Composerjem ────────────────────────────
+FROM php:8.5-fpm AS base
 
 LABEL maintainer="Iztok Vozlič"
 
-
-# System dependencies
+# Sistemske odvisnosti
 RUN apt-get update && apt-get install -y --no-install-recommends \
     nginx \
     supervisor \
@@ -52,12 +35,12 @@ RUN docker-php-ext-configure gd \
         pcntl \
         exif
 
-# Composer — installed directly to avoid pulling a separate image from Docker Hub
+# Composer — nameščen neposredno, brez dodatne slike
 RUN curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/bin --filename=composer
 
 WORKDIR /var/www/html
 
-# Install PHP dependencies (cached layer)
+# PHP odvisnosti (predpomnjena plast)
 COPY composer.json composer.lock ./
 RUN composer install \
     --no-dev \
@@ -66,21 +49,41 @@ RUN composer install \
     --optimize-autoloader \
     --prefer-dist
 
-# Copy application source
+# ─── Gradnja sredstev (Vite) ──────────────────────────────────────────────────
+# Wayfinder med gradnjo kliče `php artisan wayfinder:generate`, zato gradimo na PHP osnovi
+# in dodamo Node.js iz uradne slike.
+FROM base AS assets
+
+COPY --from=node:24 /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:24 /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+# JS odvisnosti (predpomnjena plast)
+COPY package.json package-lock.json .npmrc ./
+RUN npm ci
+
 COPY . .
+RUN composer dump-autoload --no-dev \
+    && php artisan package:discover \
+    && npm run build
 
-# Copy compiled frontend assets from the Node build stage
-COPY --from=assets /app/public/build ./public/build
+# ─── Produkcijska slika ───────────────────────────────────────────────────────
+FROM base AS production
 
-# Finalize composer autoloader
+# Izvorna koda in prevedena sredstva iz stopnje `assets`
+COPY . .
+COPY --from=assets /var/www/html/public/build ./public/build
+
+# Dokončaj autoloader
 RUN composer dump-autoload --optimize --no-dev
 
-# Permissions
+# Pravice
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html/storage \
     && chmod -R 755 /var/www/html/bootstrap/cache
 
-# Copy Docker configs
+# Docker nastavitve
 COPY docker/nginx/default.conf /etc/nginx/sites-available/default
 COPY docker/supervisord.conf /etc/supervisor/conf.d/supervisord.conf
 COPY docker/php.ini /usr/local/etc/php/conf.d/99-app.ini
