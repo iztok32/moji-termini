@@ -37,19 +37,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     && rm -rf /var/lib/apt/lists/*
 
-# PHP extensions
+# PHP razširitve (pdo in OPcache sta v uradni sliki že vgrajena)
 RUN docker-php-ext-configure gd \
         --with-freetype \
         --with-jpeg \
         --with-webp \
     && docker-php-ext-install -j$(nproc) \
-        pdo \
         pdo_pgsql \
         pgsql \
         gd \
         zip \
         bcmath \
-        opcache \
         intl \
         pcntl \
         exif

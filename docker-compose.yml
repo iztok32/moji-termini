@@ -17,9 +17,9 @@ services:
     environment:
       APP_NAME: ${APP_NAME:-Moji termini}
       APP_ENV: ${APP_ENV:-production}
-      APP_KEY: ${APP_KEY:?APP_KEY manjka}
+      APP_KEY: ${APP_KEY}
       APP_DEBUG: ${APP_DEBUG:-false}
-      APP_URL: ${APP_URL:?APP_URL manjka}
+      APP_URL: ${APP_URL}
       APP_LOCALE: ${APP_LOCALE:-sl}
       APP_FALLBACK_LOCALE: en
       APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Ljubljana}
@@ -30,7 +30,7 @@ services:
       DB_PORT: 5432
       DB_DATABASE: ${DB_DATABASE:-moji_termini}
       DB_USERNAME: ${DB_USERNAME:-moji_termini}
-      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manjka}
+      DB_PASSWORD: ${DB_PASSWORD}
       SESSION_DRIVER: database
       QUEUE_CONNECTION: database
       CACHE_STORE: database
@@ -60,7 +60,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_DATABASE:-moji_termini}
       POSTGRES_USER: ${DB_USERNAME:-moji_termini}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manjka}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
