@@ -1,0 +1,74 @@
+# Produkcija na Dokployu (storitev tipa "Docker Compose", vir: git repozitorij).
+# Spremenljivke nastavite v Dokployu (zavihek Environment), predloga je .env.dokploy.example.
+# Domeno dodelite v Dokployu (zavihek Domains): storitev "app", vrata 80, HTTPS (Let's Encrypt).
+#
+# Lokalni preizkus produkcijske slike:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+#   → http://localhost:8080
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - "80"
+    environment:
+      APP_NAME: ${APP_NAME:-Moji termini}
+      APP_ENV: ${APP_ENV:-production}
+      APP_KEY: ${APP_KEY:?APP_KEY manjka}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_URL: ${APP_URL:?APP_URL manjka}
+      APP_LOCALE: ${APP_LOCALE:-sl}
+      APP_FALLBACK_LOCALE: en
+      APP_TIMEZONE: ${APP_TIMEZONE:-Europe/Ljubljana}
+      LOG_CHANNEL: stderr
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-moji_termini}
+      DB_USERNAME: ${DB_USERNAME:-moji_termini}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manjka}
+      SESSION_DRIVER: database
+      QUEUE_CONNECTION: database
+      CACHE_STORE: database
+      MAIL_MAILER: ${MAIL_MAILER:-smtp}
+      MAIL_SCHEME: ${MAIL_SCHEME:-}
+      MAIL_HOST: ${MAIL_HOST:-}
+      MAIL_PORT: ${MAIL_PORT:-587}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-hello@example.com}
+      MAIL_FROM_NAME: ${APP_NAME:-Moji termini}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - storage_uploads:/var/www/html/storage/app/public
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost/up || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-moji_termini}
+      POSTGRES_USER: ${DB_USERNAME:-moji_termini}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manjka}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
+  storage_uploads:

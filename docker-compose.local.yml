@@ -1,0 +1,21 @@
+# Dodatek za lokalni preizkus produkcijske slike (ne za Dokploy):
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
+
+services:
+  app:
+    image: moji-termini:local
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: ${APP_KEY:-base64:Z2VuZXJhdGUtYS1yZWFsLWtleS1mb3ItcHJvZHVjdGlvbiE=}
+      APP_URL: http://localhost:8080
+      DB_PASSWORD: secret
+      MAIL_MAILER: log
+
+  postgres:
+    environment:
+      POSTGRES_PASSWORD: secret
+    ports:
+      - "5435:5432"
