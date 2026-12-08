@@ -34,6 +34,7 @@ const DAY = 24 * 60;
 /** Urni najem: izbira vira (ali katerega koli), dneva, začetka in konca. */
 export default function HourlyPicker({
     type,
+    availabilityUrl,
     resources,
     today,
     lastBookableDate,
@@ -51,7 +52,7 @@ export default function HourlyPicker({
 
     const ready = !mustPick || resourceId !== null;
     const { data, loading } = useAvailability<DayAvailability>(
-        type.slug,
+        availabilityUrl,
         ready ? { date, resource_id: resourceId } : null,
         reloadKey,
     );

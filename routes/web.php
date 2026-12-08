@@ -17,6 +17,10 @@ use App\Http\Controllers\Platform\AuditLogController as PlatformAuditLogControll
 use App\Http\Controllers\Platform\CompanyController as PlatformCompanyController;
 use App\Http\Controllers\Platform\ModuleController as PlatformModuleController;
 use App\Http\Controllers\Platform\UserController as PlatformUserController;
+use App\Http\Controllers\Site\BookingFlowController;
+use App\Http\Controllers\Site\CompanyPageController;
+use App\Http\Controllers\Site\ManageBookingController;
+use App\Http\Controllers\Site\MyBookingsController;
 use App\Http\Controllers\SwitchCompanyController;
 use Illuminate\Support\Facades\Route;
 
@@ -106,3 +110,22 @@ Route::middleware(['auth', 'verified', 'superadmin'])->prefix('platform')->name(
 });
 
 require __DIR__.'/settings.php';
+
+// ── Javne strani podjetij ──
+// Ogled in odpoved rezervacije: prijavljena stranka ali gost s skrivnim žetonom v povezavi
+Route::get('booking/{reference}', [ManageBookingController::class, 'show'])->name('bookings.manage');
+Route::post('booking/{reference}/cancel', [ManageBookingController::class, 'cancel'])
+    ->middleware('throttle:20,1')->name('bookings.cancel');
+
+Route::get('my-bookings', [MyBookingsController::class, 'index'])->middleware('auth')->name('my-bookings');
+
+// Stran podjetja na poti /{slug}; mora biti zadnja, da ne prekrije poti aplikacije
+// (slug podjetja ne sme sovpadati s prvim delom katere koli poti – CompanySlug)
+Route::where(['company' => '[a-z0-9]+(?:-[a-z0-9]+)*', 'type' => '[a-z0-9]+(?:-[a-z0-9]+)*'])->group(function () {
+    Route::get('{company:slug}', [CompanyPageController::class, 'show'])->name('site.company');
+    Route::get('{company:slug}/{type}', [BookingFlowController::class, 'show'])->name('site.book');
+    Route::get('{company:slug}/{type}/availability', [BookingFlowController::class, 'availability'])
+        ->middleware('throttle:120,1')->name('site.availability');
+    Route::post('{company:slug}/{type}', [BookingFlowController::class, 'store'])
+        ->middleware('throttle:20,1')->name('site.store');
+});

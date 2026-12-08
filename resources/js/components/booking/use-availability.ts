@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { availability } from '@/routes/company/bookings';
 
 type Params = Record<string, string | number | null | undefined>;
 
@@ -8,7 +7,7 @@ type Params = Record<string, string | number | null | undefined>;
  * prekliče; reloadKey omogoča ponovno nalaganje (npr. po napaki "termin ni več prost").
  */
 export function useAvailability<T>(
-    slug: string,
+    url: string,
     params: Params | null,
     reloadKey = 0,
 ) {
@@ -35,7 +34,7 @@ export function useAvailability<T>(
         setLoading(true);
         setError(null);
 
-        fetch(`${availability.url(slug)}?${query}`, {
+        fetch(`${url}?${query}`, {
             headers: {
                 Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
@@ -63,7 +62,7 @@ export function useAvailability<T>(
             });
 
         return () => controller.abort();
-    }, [slug, key, reloadKey]);
+    }, [url, key, reloadKey]);
 
     return { data, loading, error };
 }

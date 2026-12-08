@@ -95,6 +95,7 @@ class BookingController extends Controller
 
         return Inertia::render('company/bookings/show', [
             'booking' => BookingPresenter::booking($booking, true),
+            'manage_url' => $booking->manageUrl(),
             'transitions' => $canEdit
                 ? array_map(fn (string $s) => ['value' => $s, 'label' => BookingStatus::from($s)->label()], $this->bookings->allowedTransitions($booking))
                 : [],

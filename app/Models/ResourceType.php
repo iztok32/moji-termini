@@ -105,7 +105,7 @@ class ResourceType extends Model
      */
     public function resources(): HasMany
     {
-        return $this->hasMany(Resource::class)->orderBy('display_order')->orderBy('name');
+        return $this->hasMany(Resource::class)->withoutGlobalScope('company')->orderBy('display_order')->orderBy('name');
     }
 
     /**
@@ -113,7 +113,7 @@ class ResourceType extends Model
      */
     public function services(): HasMany
     {
-        return $this->hasMany(Service::class)->orderBy('display_order')->orderBy('name');
+        return $this->hasMany(Service::class)->withoutGlobalScope('company')->orderBy('display_order')->orderBy('name');
     }
 
     /**
@@ -121,7 +121,7 @@ class ResourceType extends Model
      */
     public function timeslots(): HasMany
     {
-        return $this->hasMany(Timeslot::class)->orderBy('display_order')->orderBy('start_time');
+        return $this->hasMany(Timeslot::class)->withoutGlobalScope('company')->orderBy('display_order')->orderBy('start_time');
     }
 
     /**
@@ -129,7 +129,7 @@ class ResourceType extends Model
      */
     public function workingHours(): HasMany
     {
-        return $this->hasMany(WorkingHour::class)->orderBy('weekday')->orderBy('start_time');
+        return $this->hasMany(WorkingHour::class)->withoutGlobalScope('company')->orderBy('weekday')->orderBy('start_time');
     }
 
     /**
@@ -137,7 +137,7 @@ class ResourceType extends Model
      */
     public function bookings(): HasMany
     {
-        return $this->hasMany(Booking::class);
+        return $this->hasMany(Booking::class)->withoutGlobalScope('company');
     }
 
     /**

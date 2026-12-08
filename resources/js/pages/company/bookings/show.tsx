@@ -1,5 +1,12 @@
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, Mail, Phone, UserRound } from 'lucide-react';
+import {
+    ArrowLeft,
+    Copy,
+    ExternalLink,
+    Mail,
+    Phone,
+    UserRound,
+} from 'lucide-react';
 import type { FormEvent, ReactNode } from 'react';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -34,12 +41,14 @@ export default function BookingShow({
     resources,
     can_edit,
     history,
+    manage_url,
 }: {
     booking: Booking;
     transitions: Option[];
     resources: { id: number; name: string }[];
     can_edit: boolean;
     history: HistoryEntry[];
+    manage_url: string;
 }) {
     const [reason, setReason] = useState('');
     const notes = useForm({ internal_notes: booking.internal_notes ?? '' });
@@ -350,6 +359,33 @@ export default function BookingShow({
                                         {booking.customer_phone}
                                     </a>
                                 )}
+                                <div className="flex gap-2 pt-2">
+                                    <Button
+                                        size="sm"
+                                        variant="outline"
+                                        onClick={() => {
+                                            void navigator.clipboard.writeText(
+                                                manage_url,
+                                            );
+                                            toast.success(
+                                                'Povezava je kopirana.',
+                                            );
+                                        }}
+                                    >
+                                        <Copy />
+                                        Povezava za stranko
+                                    </Button>
+                                    <Button size="sm" variant="ghost" asChild>
+                                        <a
+                                            href={manage_url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            aria-label="Odpri stran za stranko"
+                                        >
+                                            <ExternalLink />
+                                        </a>
+                                    </Button>
+                                </div>
                             </CardContent>
                         </Card>
 

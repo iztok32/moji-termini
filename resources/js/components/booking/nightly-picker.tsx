@@ -43,6 +43,7 @@ const DAYS: [string, string, string, string] = ['dan', 'dneva', 'dnevi', 'dni'];
  */
 export default function NightlyPicker({
     type,
+    availabilityUrl,
     resources,
     today,
     lastBookableDate,
@@ -64,7 +65,7 @@ export default function NightlyPicker({
         endOfMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1)),
     );
     const { data, loading } = useAvailability<NightlyAvailability>(
-        type.slug,
+        availabilityUrl,
         { from, to },
         reloadKey,
     );

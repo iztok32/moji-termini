@@ -15,7 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { offerIcon } from '@/lib/offer-icons';
-import { create, index, store } from '@/routes/company/bookings';
+import { availability, create, index, store } from '@/routes/company/bookings';
 import type {
     PickerResource,
     PickerService,
@@ -240,6 +240,7 @@ function BookingForm({
                     <CardContent>
                         <Picker
                             key={type.slug}
+                            availabilityUrl={availability.url(type.slug)}
                             type={type}
                             resources={resources}
                             services={services}

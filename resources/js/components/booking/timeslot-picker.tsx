@@ -42,6 +42,7 @@ type Occurrence = {
 /** Termini s kapaciteto: tedenski pregled terminov, izbira termina in po potrebi vira. */
 export default function TimeslotPicker({
     type,
+    availabilityUrl,
     today,
     lastBookableDate,
     onChange,
@@ -57,7 +58,7 @@ export default function TimeslotPicker({
     const from = toIsoDate(weekStart);
     const to = toIsoDate(addDays(weekStart, 6));
     const { data, loading } = useAvailability<{ occurrences: Occurrence[] }>(
-        type.slug,
+        availabilityUrl,
         { from, to },
         reloadKey,
     );

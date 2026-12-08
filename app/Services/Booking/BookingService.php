@@ -91,13 +91,15 @@ class BookingService
     }
 
     /**
+     * $forCustomer: rezervacija na javni strani – tudi član osebja tam rezervira zase kot stranka.
+     *
      * @param  array<string, mixed>  $input
      *
      * @throws BookingException
      */
-    public function create(ResourceType $type, array $input, ?User $actor): Booking
+    public function create(ResourceType $type, array $input, ?User $actor, bool $forCustomer = false): Booking
     {
-        $privileged = $this->privileged($type, $actor);
+        $privileged = ! $forCustomer && $this->privileged($type, $actor);
 
         if (! $type->is_active && ! $privileged) {
             throw new BookingException('resource_type', 'Rezervacije trenutno niso mogoče.');
@@ -133,6 +135,18 @@ class BookingService
 
             return $booking;
         });
+    }
+
+    /**
+     * Stranka vidi rezervacijo, če je njena (prijavljena) ali če ima povezavo s skrivnim žetonom.
+     */
+    public function isCustomerOf(Booking $booking, ?User $user, ?string $token): bool
+    {
+        if ($user && $booking->user_id === $user->id) {
+            return true;
+        }
+
+        return is_string($token) && $token !== '' && hash_equals($booking->access_token, $token);
     }
 
     /** Razlog, zakaj stranka ne more odpovedati (ali null, če lahko). Osebje lahko vedno. */

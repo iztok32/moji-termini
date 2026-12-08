@@ -1,6 +1,6 @@
 # Zasnova: tipi rezervacij
 
-Status: **1. in 2. faza izvedeni** (8. 12. 2026). Prenos rešitve iz `rezervacije-app` v model več podjetij.
+Status: **1.–3. faza izvedene** (8. 12. 2026). Prenos rešitve iz `rezervacije-app` v model več podjetij.
 
 ## 1. Pojmi
 
@@ -82,11 +82,21 @@ spremeniti načina rezervacije ali začetka termina.
     Vidnost: z `bookings.view_all` vse rezervacije podjetja; samo z `bookings.view` le tiste na
     svojem viru, v terminih, ki jih vodi, ali ki jih je vnesel sam (`Booking::visibleTo`).
 
-3. **Javna rezervacija** na predstavitveni strani podjetja:
-    - izbirniki;
-    - gostje;
-    - stran za ogled in odpoved z žetonom;
-    - »Moje rezervacije«.
+3. **Izvedeno — javna rezervacija:**
+    - stran podjetja `/{slug}` z aktivno ponudbo in stran ponudbe `/{slug}/{ponudba}` z izbirnikom;
+    - gostje (ime, e-pošta, telefon), če ponudba to dovoli; sicer prijava in vrnitev na rezervacijo;
+    - prijavljen uporabnik rezervira na svoje ime – tudi član osebja na javni strani rezervira zase
+      in upošteva pravila za stranke (okno, potrjevanje);
+    - stran rezervacije `/booking/{oznaka}?token=…` za ogled in odpoved v roku (gost z žetonom,
+      prijavljen lastnik brez njega; sicer 404); osebje kopira povezavo na strani rezervacije;
+    - »Moje rezervacije« (`/my-bookings`, v meniju) pri vseh podjetjih.
+
+    Javne poti so v `routes/web.php` zadnje, da ne prekrijejo poti aplikacije (slug podjetja ne sme
+    sovpadati s prvim delom nobene poti – `CompanySlug`). Na javnih straneh globalni scope aktivnega
+    podjetja ne sme veljati (stranka je lahko prijavljena kot član drugega podjetja): poizvedbe so
+    izrecno omejene na podjetje iz naslova, relacije med zapisi iste ponudbe scope izklopijo.
+    Poddomena (`slug.moji-termini.si`) in prilagoditev strani sodita v modul »Predstavitvena stran«.
+
 4. **Obvestila:** e-pošta ob rezervaciji, potrditvi in odpovedi, opomniki.
 
 Iz `rezervacije-app` še ni prenesenega:

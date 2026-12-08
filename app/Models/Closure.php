@@ -40,7 +40,7 @@ class Closure extends Model
      */
     public function type(): BelongsTo
     {
-        return $this->belongsTo(ResourceType::class, 'resource_type_id')->withTrashed();
+        return $this->belongsTo(ResourceType::class, 'resource_type_id')->withoutGlobalScope('company')->withTrashed();
     }
 
     /**
@@ -48,7 +48,7 @@ class Closure extends Model
      */
     public function resource(): BelongsTo
     {
-        return $this->belongsTo(Resource::class);
+        return $this->belongsTo(Resource::class)->withoutGlobalScope('company');
     }
 
     /**

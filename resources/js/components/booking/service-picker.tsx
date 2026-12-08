@@ -22,6 +22,7 @@ type DayData = {
 /** Storitve: izbira storitve, izvajalca (ali kdorkoli), dneva in prostega začetka. */
 export default function ServicePicker({
     type,
+    availabilityUrl,
     resources,
     services,
     today,
@@ -62,7 +63,7 @@ export default function ServicePicker({
         service !== null && (!mustPickResource || resourceId !== null);
 
     const { data, loading } = useAvailability<{ days: DayData[] }>(
-        type.slug,
+        availabilityUrl,
         ready && from <= to
             ? { service_id: service.id, resource_id: resourceId, from, to }
             : null,

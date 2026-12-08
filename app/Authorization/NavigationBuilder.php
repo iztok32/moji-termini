@@ -31,6 +31,8 @@ final class NavigationBuilder
             'label' => $company->name ?? 'Moji termini',
             'items' => [
                 ['title' => 'Nadzorna plošča', 'href' => route('dashboard', absolute: false), 'icon' => 'layout-grid'],
+                // Rezervacije uporabnika kot stranke (pri vseh podjetjih)
+                ['title' => 'Moje rezervacije', 'href' => route('my-bookings', absolute: false), 'icon' => 'calendar-check'],
                 ...$this->companyItems($this->contexts->for($user)->permissions()),
             ],
         ];

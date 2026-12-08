@@ -227,6 +227,12 @@ class Booking extends Model
         return static::query()->visibleTo($context)->whereKey($this->id)->exists();
     }
 
+    /** Povezava, s katero stranka (tudi gost) vidi in odpove rezervacijo. */
+    public function manageUrl(): string
+    {
+        return route('bookings.manage', ['reference' => $this->reference, 'token' => $this->access_token]);
+    }
+
     public function getRouteKeyName(): string
     {
         return 'reference';

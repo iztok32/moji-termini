@@ -59,7 +59,7 @@ class Service extends Model
      */
     public function type(): BelongsTo
     {
-        return $this->belongsTo(ResourceType::class, 'resource_type_id');
+        return $this->belongsTo(ResourceType::class, 'resource_type_id')->withoutGlobalScope('company');
     }
 
     /**
@@ -69,7 +69,7 @@ class Service extends Model
      */
     public function resources(): BelongsToMany
     {
-        return $this->belongsToMany(Resource::class);
+        return $this->belongsToMany(Resource::class)->withoutGlobalScope('company');
     }
 
     /**

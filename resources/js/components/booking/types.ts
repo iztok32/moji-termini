@@ -20,6 +20,8 @@ export type PickerProps = {
     today: string;
     lastBookableDate: string;
     onChange: (selection: Selection | null) => void;
+    /** Naslov za razpoložljivost (osebje ali javna stran). */
+    availabilityUrl: string;
     /** Poveča se, ko je treba razpoložljivost ponovno naložiti (npr. po napaki). */
     reloadKey: number;
 };
