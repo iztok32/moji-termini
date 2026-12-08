@@ -28,9 +28,9 @@ final class CompanyContextResolver
     /**
      * Pozabi razrešen kontekst (po preklopu podjetja ali spremembi članstva).
      */
-    public function forget(User $user): void
+    public function forget(User|int $user): void
     {
-        unset($this->contexts[$user->id]);
+        unset($this->contexts[$user instanceof User ? $user->id : $user]);
     }
 
     public function canEnter(User $user, Company $company): bool

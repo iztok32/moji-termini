@@ -74,6 +74,13 @@ final class ModuleRegistry
         return (bool) preg_match('/^[a-z_]+\.[a-z_]+$/', $ability);
     }
 
+    public static function actionLabel(string $action): string
+    {
+        $label = config("modules.action_labels.{$action}");
+
+        return is_string($label) ? $label : $action;
+    }
+
     public static function moduleOf(string $permission): string
     {
         return Str::before($permission, '.');

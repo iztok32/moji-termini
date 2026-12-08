@@ -39,7 +39,7 @@ class NavigationTest extends TestCase
     {
         $company = $this->createCompany();
 
-        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Paket in plačila'], $this->titles($this->ownerOf($company)));
+        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Zaposleni', 'Vloge in pravice', 'Paket in plačila'], $this->titles($this->ownerOf($company)));
         $this->assertSame(['Nadzorna plošča', 'Rezervacije'], $this->titles($this->memberOf($company, RoleTemplates::STAFF)));
     }
 

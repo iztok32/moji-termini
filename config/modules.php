@@ -72,6 +72,19 @@ return [
 
     ],
 
+    // Oznake akcij v matriki pravic; akcija brez oznake se prikaže s ključem
+    'action_labels' => [
+        'view' => 'Ogled',
+        'create' => 'Dodajanje',
+        'edit' => 'Urejanje',
+        'delete' => 'Brisanje',
+        'view_all' => 'Ogled vseh',
+        'export' => 'Izvoz',
+        'invite' => 'Vabljenje',
+        'remove' => 'Odstranjevanje',
+        'manage' => 'Upravljanje',
+    ],
+
     // Meni platforme (samo superadmin); poti nastanejo v 3. fazi
     'platform_nav' => [
         ['label' => 'Podjetja', 'route' => 'platform.companies.index', 'icon' => 'building'],

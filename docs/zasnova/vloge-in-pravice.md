@@ -1,6 +1,6 @@
 # Zasnova: vloge, pravice, moduli in meni
 
-Status: **sprejeto** (8. 12. 2026), 1. faza izvedena. Odstopanja se zapišejo sem.
+Status: **sprejeto** (8. 12. 2026), izvedeni 1. in 2. faza. Odstopanja se zapišejo sem.
 
 ## 1. Izhodišča
 
@@ -164,6 +164,25 @@ Vsa v `RoleManager` / `MemberManager`, kontrolerji jih samo kličejo:
    (zadnjega ni mogoče odstraniti, onemogočiti ali mu spremeniti vloge). Prenos lastništva je ločena akcija.
 5. Član ne more dobiti vloge, ki ima več pravic kot vloga tistega, ki ga vabi/ureja (sledi iz 2).
 6. Vloge, ki jo ima kak član, ni mogoče izbrisati – najprej se člani prerazporedijo.
+
+Izvedba (2. faza, `app/Services`):
+
+- Pravilo 2 velja za spremembe: akter lahko pravici vloge doda ali odvzame le, če jo ima sam; ostale
+  pravice vloge (tudi moduli izven paketa) ostanejo, kot so.
+- Pravilo 3 velja za vse razen superadmina: nihče ne ureja svoje vloge ali svojega članstva
+  (tudi lastnik ne – odhod iz podjetja in prenos lastništva sta ločeni akciji, še nista narejeni).
+- Zaposlenega lahko ureja le, kdor ima vse pravice njegove vloge (lastnika torej samo lastnik).
+- Izbrisati je mogoče samo lastne (`custom`) vloge; privzete se lahko le urejajo.
+
+### Vabila
+
+- Vabilo (`company_invitations`) je vezano na e-naslov in vlogo, velja 7 dni. V bazi je samo zgoščena
+  vrednost žetona; ponovno pošiljanje ustvari nov žeton (stara povezava ne deluje več) in podaljša rok.
+  Ponovno vabilo istega naslova obnovi obstoječe čakajoče vabilo.
+- Stran vabila (`/invitations/{žeton}`) je javna. Gost se prijavi ali registrira in se vrne nanjo.
+  Sprejme ga lahko le prijavljen uporabnik s **potrjenim istim e-naslovom**; podjetje postane njegovo
+  aktivno podjetje.
+- Po registraciji je treba najprej potrditi e-naslov, nato znova odpreti povezavo iz vabila.
 
 ## 7. Meni
 

@@ -1,0 +1,267 @@
+<?php
+
+namespace App\Services;
+
+use App\Actions\Companies\AddMember;
+use App\Authorization\CompanyContext;
+use App\Authorization\CompanyContextResolver;
+use App\Enums\RoleType;
+use App\Models\Company;
+use App\Models\Invitation;
+use App\Models\Membership;
+use App\Models\Role;
+use App\Models\User;
+use App\Notifications\CompanyInvitation;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Pravila upravljanja zaposlenih (docs/zasnova/vloge-in-pravice.md, pogl. 6).
+ * Kontrolerji preverijo members.*, tukaj so pravila glede na to, kdo ureja koga.
+ */
+final class MemberManager
+{
+    public function __construct(
+        private AddMember $addMember,
+        private CompanyContextResolver $contexts,
+    ) {}
+
+    /**
+     * Vloge, ki jih akter sme dodeliti: lastnikovo samo lastnik/superadmin,
+     * ostale le, če vse njihove pravice ima tudi akter.
+     *
+     * @return list<Role>
+     */
+    public function assignableRoles(CompanyContext $actor): array
+    {
+        return array_values($this->company($actor)->roles()->get()
+            ->filter(fn (Role $role) => $this->canAssign($actor, $role))
+            ->all());
+    }
+
+    public function canAssign(CompanyContext $actor, Role $role): bool
+    {
+        if ($role->isOwner()) {
+            return RoleManager::actsAsOwner($actor);
+        }
+
+        return RoleManager::actsAsOwner($actor)
+            || array_diff(RoleManager::effectivePermissions($role, $this->company($actor)), $actor->permissions()) === [];
+    }
+
+    /**
+     * Akter ne ureja sebe (razen superadmin), lastnika ureja samo lastnik,
+     * drugega zaposlenega le, če ima vse pravice njegove vloge.
+     */
+    public function canManage(CompanyContext $actor, Membership $member): bool
+    {
+        if ($member->user_id === $actor->user->id && ! $actor->user->is_superadmin) {
+            return false;
+        }
+
+        return $this->canAssign($actor, $member->role);
+    }
+
+    public function changeRole(CompanyContext $actor, Membership $member, Role $role): void
+    {
+        $this->ensureCanManage($actor, $member);
+        $this->ensureCanAssign($actor, $role);
+
+        if ($member->role->isOwner() && ! $role->isOwner()) {
+            $this->ensureAnotherActiveOwner($member);
+        }
+
+        $this->updateMembership($member, ['role_id' => $role->id]);
+    }
+
+    public function setActive(CompanyContext $actor, Membership $member, bool $active): void
+    {
+        $this->ensureCanManage($actor, $member);
+
+        if (! $active && $member->role->isOwner()) {
+            $this->ensureAnotherActiveOwner($member);
+        }
+
+        $this->updateMembership($member, ['is_active' => $active]);
+    }
+
+    public function remove(CompanyContext $actor, Membership $member): void
+    {
+        $this->ensureCanManage($actor, $member);
+
+        if ($member->role->isOwner()) {
+            $this->ensureAnotherActiveOwner($member);
+        }
+
+        DB::transaction(function () use ($member) {
+            Membership::query()
+                ->where('company_id', $member->company_id)
+                ->where('user_id', $member->user_id)
+                ->delete();
+
+            // Odstranjeni uporabnik bo ob naslednji zahtevi preklopljen v drugo podjetje
+            User::query()
+                ->whereKey($member->user_id)
+                ->where('current_company_id', $member->company_id)
+                ->update(['current_company_id' => null]);
+        });
+
+        $this->contexts->forget($member->user_id);
+    }
+
+    /**
+     * Povabi e-naslov z vlogo. Obstoječe čakajoče vabilo se obnovi (nov žeton in rok).
+     */
+    public function invite(CompanyContext $actor, string $email, Role $role): Invitation
+    {
+        $company = $this->company($actor);
+        $email = Str::lower(trim($email));
+
+        $this->ensureCanAssign($actor, $role);
+
+        $alreadyMember = $company->members()->whereRaw('lower(users.email) = ?', [$email])->exists();
+
+        if ($alreadyMember) {
+            throw ValidationException::withMessages(['email' => 'Uporabnik s tem e-naslovom je že med zaposlenimi.']);
+        }
+
+        $invitation = Invitation::withoutGlobalScopes()
+            ->where('company_id', $company->id)
+            ->where('email', $email)
+            ->pending()
+            ->first() ?? new Invitation(['company_id' => $company->id, 'email' => $email]);
+
+        return $this->send($invitation, $role, $actor->user);
+    }
+
+    public function resend(CompanyContext $actor, Invitation $invitation): Invitation
+    {
+        $role = $invitation->role;
+        $this->ensureCanAssign($actor, $role);
+
+        return $this->send($invitation, $role, $actor->user);
+    }
+
+    public function cancel(CompanyContext $actor, Invitation $invitation): void
+    {
+        $this->ensureCanAssign($actor, $invitation->role);
+
+        $invitation->delete();
+    }
+
+    /**
+     * Prijavljen uporabnik sprejme vabilo: postane član in podjetje postane njegovo aktivno.
+     */
+    public function accept(Invitation $invitation, User $user): Company
+    {
+        $problem = self::acceptProblem($invitation, $user);
+
+        if ($problem !== null) {
+            throw ValidationException::withMessages(['invitation' => $problem]);
+        }
+
+        /** @var Company $company */
+        $company = Company::findOrFail($invitation->company_id);
+
+        DB::transaction(function () use ($invitation, $user, $company) {
+            $this->addMember->handle($company, $user, $invitation->role);
+            $invitation->forceFill(['accepted_at' => now()])->save();
+            $user->forceFill(['current_company_id' => $company->id])->save();
+        });
+
+        $this->contexts->forget($user);
+
+        return $company;
+    }
+
+    /**
+     * Zakaj vabila ni mogoče sprejeti (null = lahko ga sprejme).
+     */
+    public static function acceptProblem(Invitation $invitation, ?User $user): ?string
+    {
+        return match (true) {
+            $invitation->accepted_at !== null => 'Vabilo je že bilo sprejeto.',
+            $invitation->isExpired() => 'Vabilo je poteklo. Prosite za novo vabilo.',
+            $user === null => null,
+            Str::lower($user->email) !== $invitation->email => "Vabilo je namenjeno naslovu {$invitation->email}. Prijavite se s tem naslovom.",
+            ! $user->hasVerifiedEmail() => 'Najprej potrdite svoj e-naslov.',
+            default => null,
+        };
+    }
+
+    private function send(Invitation $invitation, Role $role, User $inviter): Invitation
+    {
+        $token = Str::random(48);
+
+        $invitation->fill([
+            'role_id' => $role->id,
+            'token_hash' => Invitation::hashToken($token),
+            'invited_by' => $inviter->id,
+            'expires_at' => now()->addDays(Invitation::VALID_DAYS),
+        ])->save();
+
+        Notification::route('mail', $invitation->email)
+            ->notify(new CompanyInvitation($invitation, $token));
+
+        return $invitation;
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function updateMembership(Membership $member, array $attributes): void
+    {
+        Membership::query()
+            ->where('company_id', $member->company_id)
+            ->where('user_id', $member->user_id)
+            ->update([...$attributes, 'updated_at' => now()]);
+
+        $this->contexts->forget($member->user_id);
+    }
+
+    private function ensureCanManage(CompanyContext $actor, Membership $member): void
+    {
+        if (! $this->canManage($actor, $member)) {
+            throw ValidationException::withMessages(['member' => $member->user_id === $actor->user->id
+                ? 'Sebe ne morete urejati.'
+                : 'Tega zaposlenega ne morete urejati, ker ima pravice, ki jih vi nimate.']);
+        }
+    }
+
+    private function ensureCanAssign(CompanyContext $actor, Role $role): void
+    {
+        if ($role->company_id !== $this->company($actor)->id) {
+            throw ValidationException::withMessages(['role_id' => 'Vloga ne pripada podjetju.']);
+        }
+
+        if (! $this->canAssign($actor, $role)) {
+            throw ValidationException::withMessages(['role_id' => $role->isOwner()
+                ? 'Vlogo lastnika lahko dodeli samo lastnik.'
+                : 'Te vloge ne morete dodeliti, ker ima pravice, ki jih vi nimate.']);
+        }
+    }
+
+    private function ensureAnotherActiveOwner(Membership $member): void
+    {
+        $others = Membership::query()
+            ->where('company_id', $member->company_id)
+            ->where('user_id', '!=', $member->user_id)
+            ->where('is_active', true)
+            ->whereIn('role_id', Role::withoutGlobalScopes()
+                ->select('id')
+                ->where('company_id', $member->company_id)
+                ->where('type', RoleType::Owner->value))
+            ->exists();
+
+        if (! $others) {
+            throw ValidationException::withMessages(['member' => 'Podjetje mora imeti vsaj enega aktivnega lastnika.']);
+        }
+    }
+
+    private function company(CompanyContext $actor): Company
+    {
+        return $actor->company ?? throw new \LogicException('Ni aktivnega podjetja.');
+    }
+}
