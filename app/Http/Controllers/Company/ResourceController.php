@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers\Company;
+
+use App\Models\Resource;
+use App\Models\ResourceType;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+/**
+ * Viri tipa ponudbe (frizer, konj, soba, igrišče …).
+ */
+class ResourceController extends Controller
+{
+    public function store(Request $request, ResourceType $resourceType): RedirectResponse
+    {
+        $resource = new Resource($this->validated($request));
+        $resource->resource_type_id = $resourceType->id;
+        $resource->display_order = (int) Resource::query()->where('resource_type_id', $resourceType->id)->max('display_order') + 1;
+        $resource->save();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vir je dodan.']);
+
+        return back();
+    }
+
+    public function update(Request $request, Resource $resource): RedirectResponse
+    {
+        $resource->update($this->validated($request));
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vir je shranjen.']);
+
+        return back();
+    }
+
+    public function destroy(Resource $resource): RedirectResponse
+    {
+        if (ResourceTypeController::hasUpcoming('resource_id', $resource->id)) {
+            return back()->withErrors(['resource' => "{$resource->name} ima prihodnje rezervacije. Namesto izbrisa ga izklopite."]);
+        }
+
+        $resource->delete();
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vir je izbrisan.']);
+
+        return back();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function validated(Request $request): array
+    {
+        $memberIds = $this->company($request)->members()->pluck('users.id')->all();
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'capacity' => ['required', 'integer', 'min:1', 'max:1000'],
+            'max_guests' => ['nullable', 'integer', 'min:1', 'max:1000'],
+            'price' => ['nullable', 'numeric', 'min:0', 'max:99999999'],
+            // Zaposleni mora biti član podjetja
+            'user_id' => ['nullable', 'integer', Rule::in($memberIds)],
+            'properties' => ['nullable', 'array', 'max:20'],
+            'properties.*.label' => ['required', 'string', 'max:60'],
+            'properties.*.value' => ['required', 'string', 'max:255'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $data['properties'] = array_values($data['properties'] ?? []);
+
+        return $data;
+    }
+}

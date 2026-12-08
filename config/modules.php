@@ -27,10 +27,11 @@ return [
             'nav' => ['route' => 'company.customers.index', 'icon' => 'contact', 'order' => 20],
         ],
 
+        // Tipi rezervacij (termini, storitve, nočitve, urni najem) z viri, storitvami in termini
         'services' => [
-            'label' => 'Storitve',
+            'label' => 'Ponudba',
             'actions' => ['view', 'create', 'edit', 'delete'],
-            'nav' => ['route' => 'company.services.index', 'icon' => 'list', 'order' => 30],
+            'nav' => ['route' => 'company.resource-types.index', 'icon' => 'list', 'order' => 30],
         ],
 
         'schedule' => [

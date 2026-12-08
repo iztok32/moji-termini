@@ -4,7 +4,12 @@ use App\Http\Controllers\AcceptInvitationController;
 use App\Http\Controllers\Company\AuditLogController as CompanyAuditLogController;
 use App\Http\Controllers\Company\InvitationController;
 use App\Http\Controllers\Company\MemberController;
+use App\Http\Controllers\Company\ResourceController;
+use App\Http\Controllers\Company\ResourceTypeController;
 use App\Http\Controllers\Company\RoleController;
+use App\Http\Controllers\Company\ServiceController;
+use App\Http\Controllers\Company\TimeslotController;
+use App\Http\Controllers\Company\WorkingHoursController;
 use App\Http\Controllers\Platform\AuditLogController as PlatformAuditLogController;
 use App\Http\Controllers\Platform\CompanyController as PlatformCompanyController;
 use App\Http\Controllers\Platform\ModuleController as PlatformModuleController;
@@ -39,6 +44,28 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('roles', [RoleController::class, 'store'])->can('roles.manage')->name('roles.store');
         Route::put('roles/{role}', [RoleController::class, 'update'])->can('roles.manage')->name('roles.update');
         Route::delete('roles/{role}', [RoleController::class, 'destroy'])->can('roles.manage')->name('roles.destroy');
+
+        // Ponudba: tipi rezervacij, viri, storitve, termini in delovni čas
+        Route::get('offer', [ResourceTypeController::class, 'index'])->can('services.view')->name('resource-types.index');
+        Route::get('offer/create', [ResourceTypeController::class, 'create'])->can('services.create')->name('resource-types.create');
+        Route::post('offer', [ResourceTypeController::class, 'store'])->can('services.create')->name('resource-types.store');
+        Route::get('offer/{resourceType}', [ResourceTypeController::class, 'edit'])->can('services.view')->name('resource-types.edit');
+        Route::put('offer/{resourceType}', [ResourceTypeController::class, 'update'])->can('services.edit')->name('resource-types.update');
+        Route::delete('offer/{resourceType}', [ResourceTypeController::class, 'destroy'])->can('services.delete')->name('resource-types.destroy');
+
+        Route::post('offer/{resourceType}/resources', [ResourceController::class, 'store'])->can('services.edit')->name('resources.store');
+        Route::put('resources/{resource}', [ResourceController::class, 'update'])->can('services.edit')->name('resources.update');
+        Route::delete('resources/{resource}', [ResourceController::class, 'destroy'])->can('services.edit')->name('resources.destroy');
+
+        Route::post('offer/{resourceType}/services', [ServiceController::class, 'store'])->can('services.edit')->name('services.store');
+        Route::put('services/{service}', [ServiceController::class, 'update'])->can('services.edit')->name('services.update');
+        Route::delete('services/{service}', [ServiceController::class, 'destroy'])->can('services.edit')->name('services.destroy');
+
+        Route::post('offer/{resourceType}/timeslots', [TimeslotController::class, 'store'])->can('services.edit')->name('timeslots.store');
+        Route::put('timeslots/{timeslot}', [TimeslotController::class, 'update'])->can('services.edit')->name('timeslots.update');
+        Route::delete('timeslots/{timeslot}', [TimeslotController::class, 'destroy'])->can('services.edit')->name('timeslots.destroy');
+
+        Route::put('offer/{resourceType}/working-hours', [WorkingHoursController::class, 'update'])->can('schedule.edit')->name('working-hours.update');
 
         Route::get('audit', [CompanyAuditLogController::class, 'index'])->can('audit.view')->name('audit.index');
     });

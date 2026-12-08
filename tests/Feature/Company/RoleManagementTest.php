@@ -173,12 +173,15 @@ class RoleManagementTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->where('selected.name', RoleTemplates::STAFF)
                 ->where('selected.can_edit', true)
-                ->where('selected.menu_preview', []));
+                ->where('selected.menu_preview', [
+                    ['title' => 'Ponudba', 'href' => '/company/offer', 'icon' => 'list'],
+                ]));
 
         $this->actingAs($this->owner)
             ->get(route('company.roles.index', ['role' => $this->role(RoleTemplates::MANAGER)->id]))
             ->assertInertia(fn ($page) => $page
-                ->where('selected.menu_preview.0.title', 'Zaposleni')
-                ->where('selected.menu_preview.1.title', 'Vloge in pravice'));
+                ->where('selected.menu_preview.0.title', 'Ponudba')
+                ->where('selected.menu_preview.1.title', 'Zaposleni')
+                ->where('selected.menu_preview.2.title', 'Vloge in pravice'));
     }
 }

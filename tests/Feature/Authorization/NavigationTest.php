@@ -39,8 +39,8 @@ class NavigationTest extends TestCase
     {
         $company = $this->createCompany();
 
-        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Zaposleni', 'Vloge in pravice', 'Dnevnik sprememb', 'Paket in plačila'], $this->titles($this->ownerOf($company)));
-        $this->assertSame(['Nadzorna plošča', 'Rezervacije'], $this->titles($this->memberOf($company, RoleTemplates::STAFF)));
+        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Ponudba', 'Zaposleni', 'Vloge in pravice', 'Dnevnik sprememb', 'Paket in plačila'], $this->titles($this->ownerOf($company)));
+        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Ponudba'], $this->titles($this->memberOf($company, RoleTemplates::STAFF)));
     }
 
     public function test_disabled_module_disappears_from_the_menu(): void
