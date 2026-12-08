@@ -17,7 +17,12 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
 - Administrator določa pravila in delovanje vsakega podjetja posebej (nastavitve na ravni podjetja).
 - Predstavitvena stran podjetja je na poddomeni (`firma.moji-termini.si`) ali poti (`/firma`) —
   odvisno od nastavitev in mesečnega paketa podjetja.
-- Podatki podjetij so ločeni: vsaka poizvedba po podatkih podjetja mora biti omejena na aktivno podjetje.
+- Podatki podjetij so ločeni: vsaka poizvedba po podatkih podjetja mora biti omejena na aktivno podjetje
+  (modeli podjetja uporabljajo trait `BelongsToCompany`).
+- Vloge in pravice: zasnova je v `docs/zasnova/vloge-in-pravice.md`. Moduli in pravice (`modul.akcija`)
+  so v `config/modules.php`; po spremembi poženi `php artisan permissions:types`. Poti podjetja so v
+  skupini `company` v `routes/web.php` in vsaka ima `->can('modul.akcija')`. Superadmin je
+  `users.is_superadmin`. Testni uporabniki so v `DatabaseSeeder` (geslo `password`).
 
 ## Okolje
 

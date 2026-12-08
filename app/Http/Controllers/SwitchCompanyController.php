@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Authorization\CompanyContextResolver;
+use App\Models\Company;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+
+class SwitchCompanyController extends Controller
+{
+    /**
+     * Zamenja aktivno podjetje uporabnika.
+     */
+    public function __invoke(Request $request, Company $company, CompanyContextResolver $contexts): RedirectResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        abort_unless($contexts->canEnter($user, $company), 403);
+
+        $user->forceFill(['current_company_id' => $company->id])->save();
+        $contexts->forget($user);
+
+        return redirect()->route('dashboard');
+    }
+}

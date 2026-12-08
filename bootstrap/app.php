@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureCompanySelected;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // Za reverse proxyjem (Traefik v Dokployu) — vsebnik ni neposredno dosegljiv,
         // zato zaupamo X-Forwarded-* glavam (HTTPS, gostitelj) za pravilne URL-je.
         $middleware->trustProxies(at: '*');
+
+        $middleware->alias([
+            'company' => EnsureCompanySelected::class,
+        ]);
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
 

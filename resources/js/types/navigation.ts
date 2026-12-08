@@ -12,3 +12,16 @@ export type NavItem = {
     icon?: LucideIcon | null;
     isActive?: boolean;
 };
+
+/** Element menija, kot ga pošlje strežnik (NavigationBuilder) */
+export type ServerNavItem = {
+    title: string;
+    href: string;
+    icon: string;
+};
+
+export type NavGroup = {
+    key: string;
+    label: string;
+    items: ServerNavItem[];
+};

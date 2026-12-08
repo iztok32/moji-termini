@@ -1,4 +1,5 @@
 import type { Auth } from '@/types/auth';
+import type { NavGroup } from '@/types/navigation';
 
 declare module 'react' {
     interface InputHTMLAttributes<T> {
@@ -11,6 +12,7 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            navigation: NavGroup[];
             sidebarOpen: boolean;
             [key: string]: unknown;
         };

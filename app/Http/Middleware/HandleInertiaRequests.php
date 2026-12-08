@@ -2,6 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Authorization\CompanyContextResolver;
+use App\Authorization\NavigationBuilder;
+use App\Models\Company;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,13 +39,47 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
+            'auth' => fn () => $user instanceof User ? $this->auth($user) : [
+                'user' => null,
+                'company' => null,
+                'companies' => [],
+                'permissions' => [],
             ],
+            'navigation' => fn () => $user instanceof User ? app(NavigationBuilder::class)->forUser($user) : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+        ];
+    }
+
+    /**
+     * Uporabnik, aktivno podjetje z vlogo, podjetja za preklop in pravice v aktivnem podjetju.
+     *
+     * @return array<string, mixed>
+     */
+    private function auth(User $user): array
+    {
+        $contexts = app(CompanyContextResolver::class);
+        $context = $contexts->for($user);
+        $company = $context->company;
+        $role = $context->role();
+
+        return [
+            'user' => $user,
+            'company' => $company ? [
+                'id' => $company->id,
+                'name' => $company->name,
+                'slug' => $company->slug,
+                'plan' => $company->plan->value,
+                'role' => $role ? ['id' => $role->id, 'name' => $role->name, 'type' => $role->type->value] : null,
+            ] : null,
+            'companies' => $contexts->accessibleCompanies($user)
+                ->map(fn (Company $c) => ['id' => $c->id, 'name' => $c->name, 'slug' => $c->slug])
+                ->all(),
+            'permissions' => $context->permissions(),
         ];
     }
 }

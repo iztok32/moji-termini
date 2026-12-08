@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Actions\Companies;
+
+use App\Authorization\RoleTemplates;
+use App\Enums\Plan;
+use App\Models\Company;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Ustvari podjetje z vlogami iz predlog in lastnikom.
+ */
+final class CreateCompany
+{
+    public function __construct(private AddMember $addMember) {}
+
+    public function handle(string $name, string $slug, Plan $plan, User $owner): Company
+    {
+        return DB::transaction(function () use ($name, $slug, $plan, $owner) {
+            $company = Company::create([
+                'name' => $name,
+                'slug' => $slug,
+                'plan' => $plan,
+                'is_active' => true,
+            ]);
+
+            foreach (RoleTemplates::all() as $order => $template) {
+                $role = $company->roles()->create([
+                    'name' => $template['name'],
+                    'type' => $template['type'],
+                    'description' => $template['description'],
+                    'sort_order' => $order,
+                ]);
+
+                $role->syncPermissions($template['permissions']);
+            }
+
+            $this->addMember->handle($company, $owner, RoleTemplates::OWNER);
+
+            return $company;
+        });
+    }
+}
