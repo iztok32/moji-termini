@@ -78,10 +78,10 @@ COPY --from=assets /var/www/html/public/build ./public/build
 # Dokončaj autoloader
 RUN composer dump-autoload --optimize --no-dev
 
-# Pravice
-RUN chown -R www-data:www-data /var/www/html \
-    && chmod -R 755 /var/www/html/storage \
-    && chmod -R 755 /var/www/html/bootstrap/cache
+# Pravice: www-data piše samo v storage in bootstrap/cache (chown čez vso kodo bi
+# podvojil vse datoteke v novo plast slike in je v Docker Desktopu zelo počasen)
+RUN chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
+    && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
 # Docker nastavitve
 COPY docker/nginx/default.conf /etc/nginx/sites-available/default

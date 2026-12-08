@@ -18,14 +18,24 @@ Aplikacija: http://moji-termini.test (mapa `D:\web-project` je v Herdu parkirana
 
 ## Produkcija (Dokploy)
 
-1. V Dokployu ustvarite storitev **Docker Compose**, vir je repozitorij `iztok32/moji-termini` (veja `main`), datoteka `docker-compose.yml`.
-2. V zavihku **Environment** nastavite spremenljivke po predlogi `.env.dokploy.example`
-   (`APP_KEY` dobite s `php artisan key:generate --show`).
-3. V zavihku **Domains** dodajte domeno: storitev `app`, vrata `80`, HTTPS.
-4. Deploy. Migracije se izvedejo ob zagonu vsebnika.
+Produkcija je https://moji-termini.si (projekt `moji-termini` v Dokployu): aplikacija iz slike
+`iztokvozlic/moji-termini:latest` na Docker Hubu in baza PostgreSQL 17 kot ločena Dokployeva storitev.
+
+Nova različica:
+
+```sh
+docker build --platform linux/amd64 -t iztokvozlic/moji-termini:latest .
+docker push iztokvozlic/moji-termini:latest
+```
+
+nato v Dokployu za aplikacijo `web-app` sprožite **Deploy**. Migracije se izvedejo ob zagonu vsebnika.
+
+Prva postavitev: spremenljivke po predlogi `.env.dokploy.example` (`APP_KEY` dobite s
+`php artisan key:generate --show`, `DB_HOST` je interno ime Dokployeve baze), domena z vrati `80` in
+HTTPS (Let's Encrypt), nosilec za `/var/www/html/storage/app/public`. Superadmina ustvarite v vsebniku s
+`php artisan db:seed --class=SuperadminSeeder --force`.
 
 V vsebniku tečejo nginx, PHP-FPM, queue worker in razporejevalnik (supervisord).
-Baza in naložene datoteke so v Docker volumnih `postgres_data` in `storage_uploads`.
 
 Lokalni preizkus produkcijske slike:
 

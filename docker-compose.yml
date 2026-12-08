@@ -1,6 +1,5 @@
-# Produkcija na Dokployu (storitev tipa "Docker Compose", vir: git repozitorij).
-# Spremenljivke nastavite v Dokployu (zavihek Environment), predloga je .env.dokploy.example.
-# Domeno dodelite v Dokployu (zavihek Domains): storitev "app", vrata 80, HTTPS (Let's Encrypt).
+# Produkcijska slika z bazo v enem compose (produkcija na Dokployu je opisana v README.md:
+# slika z Docker Huba in ločena Dokployeva baza).
 #
 # Lokalni preizkus produkcijske slike:
 #   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build

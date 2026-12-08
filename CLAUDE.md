@@ -32,9 +32,12 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
   (127.0.0.1:5432, `root`, brez gesla, baza `moji_termini`); testi tečejo na SQLite v pomnilniku.
 - Lokalni `.env` ima `QUEUE_CONNECTION=sync` (Herd nima queue workerja); v produkciji je `database`
   z workerjem in razporejevalnikom v supervisord. Pošta gre v Herdov lovilnik (SMTP 2525).
-- Produkcija: Dokploy gradi sliko iz git repozitorija `iztok32/moji-termini` (storitev "Docker Compose",
-  `docker-compose.yml`: aplikacija + PostgreSQL). Spremenljivke so v Dokployu (predloga
-  `.env.dokploy.example`), domeno in HTTPS ureja Dokployev Traefik.
+- Produkcija: https://moji-termini.si na Dokployu (VPS, SSH `dokploy-vps`), projekt `moji-termini`:
+  aplikacija `web-app` iz slike `iztokvozlic/moji-termini:latest` (Docker Hub) in baza `moji-termini-db`
+  (PostgreSQL 17). Sliko zgradiš lokalno (`docker build --platform linux/amd64 -t
+  iztokvozlic/moji-termini:latest .`), pushneš in v Dokployu sprožiš Deploy. Spremenljivke so v Dokployu
+  (predloga `.env.dokploy.example`), domeno in HTTPS ureja Dokployev Traefik. Superadmina ustvariš z
+  `php artisan db:seed --class=SuperadminSeeder --force` v vsebniku (ne `db:seed` — ta doda testne podatke).
 - Ne poganjaj artisan v Dockerju z bind mountom projekta — `storage:link` v vsebniku pokvari
   `public/storage`. Docker je lokalno samo za preizkus produkcijske slike.
 - Node je lokalen: `npm run types:check`, `npm run build`, `npm run check` (lint + format).
