@@ -26,6 +26,8 @@ class BookingEvent extends Model
 
     public const RESOURCE = 'resource';
 
+    public const NOTES = 'notes';
+
     public const UPDATED_AT = null;
 
     protected function casts(): array

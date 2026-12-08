@@ -174,14 +174,18 @@ class RoleManagementTest extends TestCase
                 ->where('selected.name', RoleTemplates::STAFF)
                 ->where('selected.can_edit', true)
                 ->where('selected.menu_preview', [
+                    ['title' => 'Rezervacije', 'href' => '/company/bookings', 'icon' => 'calendar'],
                     ['title' => 'Ponudba', 'href' => '/company/offer', 'icon' => 'list'],
+                    ['title' => 'Urnik', 'href' => '/company/schedule', 'icon' => 'clock'],
                 ]));
 
         $this->actingAs($this->owner)
             ->get(route('company.roles.index', ['role' => $this->role(RoleTemplates::MANAGER)->id]))
             ->assertInertia(fn ($page) => $page
-                ->where('selected.menu_preview.0.title', 'Ponudba')
-                ->where('selected.menu_preview.1.title', 'Zaposleni')
-                ->where('selected.menu_preview.2.title', 'Vloge in pravice'));
+                ->where('selected.menu_preview.0.title', 'Rezervacije')
+                ->where('selected.menu_preview.1.title', 'Ponudba')
+                ->where('selected.menu_preview.2.title', 'Urnik')
+                ->where('selected.menu_preview.3.title', 'Zaposleni')
+                ->where('selected.menu_preview.4.title', 'Vloge in pravice'));
     }
 }

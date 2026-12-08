@@ -1,6 +1,6 @@
 # Zasnova: tipi rezervacij
 
-Status: **1. faza izvedena** (8. 12. 2026). Prenos rešitve iz `rezervacije-app` v model več podjetij.
+Status: **1. in 2. faza izvedeni** (8. 12. 2026). Prenos rešitve iz `rezervacije-app` v model več podjetij.
 
 ## 1. Pojmi
 
@@ -49,14 +49,18 @@ tudi stranka, ki ni član podjetja. Zato je vsaka poizvedba izrecno omejena na p
 
 ## 3. Pravice
 
-| Pravica           | Kaj omogoča                                         |
-| ----------------- | --------------------------------------------------- |
-| `services.view`   | ogled ponudbe (modul se v meniju imenuje »Ponudba«) |
-| `services.create` | nova ponudba (iz predloge ali prazna)               |
-| `services.edit`   | nastavitve, viri, storitve, termini                 |
-| `services.delete` | izbris ponudbe                                      |
-| `schedule.edit`   | delovni čas                                         |
-| `bookings.create` | rezervacija v imenu stranke (osebje)                |
+| Pravica             | Kaj omogoča                                                |
+| ------------------- | ---------------------------------------------------------- |
+| `services.view`     | ogled ponudbe (modul se v meniju imenuje »Ponudba«)        |
+| `services.create`   | nova ponudba (iz predloge ali prazna)                      |
+| `services.edit`     | nastavitve, viri, storitve, termini                        |
+| `services.delete`   | izbris ponudbe                                             |
+| `schedule.view`     | ogled urnika (zaprtja)                                     |
+| `schedule.edit`     | delovni čas in zaprtja                                     |
+| `bookings.view`     | seznam, podrobnosti in koledar svojih rezervacij           |
+| `bookings.view_all` | vse rezervacije podjetja                                   |
+| `bookings.create`   | rezervacija v imenu stranke (osebje)                       |
+| `bookings.edit`     | status, dodelitev vira, interne opombe, odpoved ob zaprtju |
 
 Ponudbe, vira ali termina s prihodnjimi rezervacijami ni mogoče izbrisati, prav tako ni mogoče
 spremeniti načina rezervacije ali začetka termina.
@@ -69,11 +73,15 @@ spremeniti načina rezervacije ali začetka termina.
     - administracija ponudbe z zavihki: nastavitve, viri, storitve, termini, delovni čas;
     - predloge (jahanje, vadba, frizer, posveti, najem avtov, glamping, sobe, igrišča);
     - testi.
-2. **Rezervacije za osebje:**
-    - seznam in koledar;
-    - nova rezervacija z izbirniki za vse štiri načine;
-    - sprememba statusa in dodelitev vira;
-    - zaprtja (stran »Urnik«).
+2. **Izvedeno — rezervacije za osebje:**
+    - seznam z iskanjem in filtri ter koledar (teden in časovnica po virih);
+    - nova rezervacija z izbirniki za vse štiri načine (osebje do 365 dni vnaprej, brez okna za stranke);
+    - podrobnosti: sprememba statusa, dodelitev vira, interne opombe, zgodovina;
+    - zaprtja (stran »Urnik«) s predogledom in po želji odpovedjo prizadetih rezervacij.
+
+    Vidnost: z `bookings.view_all` vse rezervacije podjetja; samo z `bookings.view` le tiste na
+    svojem viru, v terminih, ki jih vodi, ali ki jih je vnesel sam (`Booking::visibleTo`).
+
 3. **Javna rezervacija** na predstavitveni strani podjetja:
     - izbirniki;
     - gostje;

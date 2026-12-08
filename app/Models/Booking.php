@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Authorization\CompanyContext;
 use App\Enums\BookingStatus;
 use App\Models\Concerns\BelongsToCompany;
 use App\Models\Concerns\InheritsCompanyFromType;
@@ -46,6 +47,8 @@ use Illuminate\Support\Str;
  * @property-read \App\Models\Resource|null $resource
  * @property-read Service|null $service
  * @property-read Timeslot|null $timeslot
+ * @property-read User|null $user
+ * @property-read User|null $createdBy
  */
 #[Fillable([
     'company_id', 'reference', 'access_token',
@@ -144,6 +147,14 @@ class Booking extends Model
     }
 
     /**
+     * @return BelongsTo<User, $this>
+     */
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_user_id');
+    }
+
+    /**
      * Zgodovina sprememb (najnovejše zadnje).
      *
      * @return HasMany<BookingEvent, $this>
@@ -183,6 +194,42 @@ class Booking extends Model
     public function scopeOverlapping(Builder $query, Carbon $from, Carbon $to): void
     {
         $query->where('starts_at', '<', $to)->where('blocks_until', '>', $from);
+    }
+
+    /**
+     * Rezervacije, ki jih član osebja sme videti: z bookings.view_all vse, z bookings.view samo
+     * svoje (njegov vir, termin, ki ga vodi, ali rezervacija, ki jo je vnesel).
+     *
+     * @param  Builder<Booking>  $query
+     */
+    public function scopeVisibleTo(Builder $query, CompanyContext $context): void
+    {
+        if ($context->allows('bookings.view_all')) {
+            return;
+        }
+
+        if (! $context->allows('bookings.view')) {
+            $query->whereRaw('1 = 0');
+
+            return;
+        }
+
+        $userId = $context->user->id;
+
+        $query->where(fn (Builder $q) => $q
+            ->whereHas('resource', fn (Builder $r) => $r->where('user_id', $userId))
+            ->orWhereHas('timeslot.staff', fn (Builder $s) => $s->where('users.id', $userId))
+            ->orWhere('created_by_user_id', $userId));
+    }
+
+    public function isVisibleTo(CompanyContext $context): bool
+    {
+        return static::query()->visibleTo($context)->whereKey($this->id)->exists();
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'reference';
     }
 
     public function isActive(): bool

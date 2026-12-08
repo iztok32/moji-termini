@@ -36,6 +36,14 @@ class Closure extends Model
     }
 
     /**
+     * @return BelongsTo<ResourceType, $this>
+     */
+    public function type(): BelongsTo
+    {
+        return $this->belongsTo(ResourceType::class, 'resource_type_id')->withTrashed();
+    }
+
+    /**
      * @return BelongsTo<\App\Models\Resource, $this>
      */
     public function resource(): BelongsTo

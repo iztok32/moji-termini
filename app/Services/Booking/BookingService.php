@@ -7,6 +7,7 @@ use App\Enums\BookingMode;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\BookingEvent;
+use App\Models\Resource;
 use App\Models\ResourceType;
 use App\Models\User;
 use App\Services\Booking\Modes\BookingModeHandler;
@@ -14,6 +15,7 @@ use App\Services\Booking\Modes\HourlyHandler;
 use App\Services\Booking\Modes\NightlyHandler;
 use App\Services\Booking\Modes\ServiceHandler;
 use App\Services\Booking\Modes\TimeslotHandler;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -32,6 +34,8 @@ class BookingService
         'cancelled' => [],
         'rejected' => [],
     ];
+
+    public function __construct(private Availability $availability) {}
 
     public function handler(ResourceType $type): BookingModeHandler
     {
@@ -186,6 +190,74 @@ class BookingService
     public function allowedTransitions(Booking $booking): array
     {
         return self::TRANSITIONS[$booking->status->value];
+    }
+
+    /**
+     * Dodelitev ali odstranitev vira (osebje). Vir mora biti istega tipa in v času aktivne
+     * rezervacije prost (brez zaprtja, s prostorom).
+     *
+     * @throws BookingException
+     */
+    public function assignResource(Booking $booking, ?int $resourceId, User $actor): Booking
+    {
+        if ($resourceId === $booking->resource_id) {
+            return $booking;
+        }
+
+        $previous = $booking->resource?->name;
+
+        if ($resourceId === null) {
+            $booking->update(['resource_id' => null]);
+            $booking->recordEvent(BookingEvent::RESOURCE, $actor, array_filter(['from' => $previous]));
+            $booking->unsetRelation('resource');
+
+            return $booking;
+        }
+
+        $resource = Resource::withoutGlobalScope('company')
+            ->where('resource_type_id', $booking->resource_type_id)
+            ->find($resourceId);
+        if (! $resource instanceof Resource) {
+            throw new BookingException('resource_id', 'Neveljaven vir.');
+        }
+
+        DB::transaction(function () use ($booking, $resource, $actor, $previous) {
+            ResourceType::withoutGlobalScope('company')->whereKey($booking->resource_type_id)->lockForUpdate()->first();
+
+            $type = $booking->type;
+            $from = Carbon::instance($booking->starts_at);
+            $to = Carbon::instance($booking->ends_at);
+            $until = Carbon::instance($booking->blocks_until);
+
+            if ($type && $booking->isActive()) {
+                $bookings = $this->availability->bookings([$resource->id], $from, $until, $booking);
+                $closures = $this->availability->closures($type, [$resource->id], $from, $to);
+
+                if ($this->availability->isClosed($closures, $resource->id, $from, $to)
+                    || ! $this->availability->hasRoom($bookings, $resource, $from, $until)) {
+                    throw new BookingException('resource_id', "{$resource->name} v tem času ni na voljo.");
+                }
+            }
+
+            $booking->update(['resource_id' => $resource->id]);
+            $booking->recordEvent(BookingEvent::RESOURCE, $actor, array_filter(['from' => $previous, 'to' => $resource->name]));
+        });
+        $booking->unsetRelation('resource');
+
+        return $booking;
+    }
+
+    /** Interna opomba osebja (stranka je ne vidi). */
+    public function updateInternalNotes(Booking $booking, ?string $notes, User $actor): Booking
+    {
+        $notes = $notes !== null && trim($notes) !== '' ? trim($notes) : null;
+
+        if ($notes !== $booking->internal_notes) {
+            $booking->update(['internal_notes' => $notes]);
+            $booking->recordEvent(BookingEvent::NOTES, $actor);
+        }
+
+        return $booking;
     }
 
     private function transition(Booking $booking, BookingStatus $status, ?User $actor, ?string $reason): Booking

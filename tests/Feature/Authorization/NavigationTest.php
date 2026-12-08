@@ -19,7 +19,6 @@ class NavigationTest extends TestCase
         parent::setUp();
 
         // Poti modulov še ne obstajajo; za test jih ustvarimo
-        Route::get('/company/bookings', fn () => '')->name('company.bookings.index');
         Route::get('/company/billing', fn () => '')->name('company.billing.index');
         Route::get('/platform/companies', fn () => '')->name('platform.companies.index');
         Route::getRoutes()->refreshNameLookups();
@@ -39,8 +38,8 @@ class NavigationTest extends TestCase
     {
         $company = $this->createCompany();
 
-        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Ponudba', 'Zaposleni', 'Vloge in pravice', 'Dnevnik sprememb', 'Paket in plačila'], $this->titles($this->ownerOf($company)));
-        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Ponudba'], $this->titles($this->memberOf($company, RoleTemplates::STAFF)));
+        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Ponudba', 'Urnik', 'Zaposleni', 'Vloge in pravice', 'Dnevnik sprememb', 'Paket in plačila'], $this->titles($this->ownerOf($company)));
+        $this->assertSame(['Nadzorna plošča', 'Rezervacije', 'Ponudba', 'Urnik'], $this->titles($this->memberOf($company, RoleTemplates::STAFF)));
     }
 
     public function test_disabled_module_disappears_from_the_menu(): void

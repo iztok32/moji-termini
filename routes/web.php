@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\AcceptInvitationController;
 use App\Http\Controllers\Company\AuditLogController as CompanyAuditLogController;
+use App\Http\Controllers\Company\BookingController;
+use App\Http\Controllers\Company\CalendarController;
+use App\Http\Controllers\Company\ClosureController;
 use App\Http\Controllers\Company\InvitationController;
 use App\Http\Controllers\Company\MemberController;
 use App\Http\Controllers\Company\ResourceController;
@@ -66,6 +69,22 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::delete('timeslots/{timeslot}', [TimeslotController::class, 'destroy'])->can('services.edit')->name('timeslots.destroy');
 
         Route::put('offer/{resourceType}/working-hours', [WorkingHoursController::class, 'update'])->can('schedule.edit')->name('working-hours.update');
+
+        // Rezervacije (osebje)
+        Route::get('bookings', [BookingController::class, 'index'])->can('bookings.view')->name('bookings.index');
+        Route::get('bookings/calendar', [CalendarController::class, 'index'])->can('bookings.view')->name('bookings.calendar');
+        Route::get('bookings/create', [BookingController::class, 'create'])->can('bookings.create')->name('bookings.create');
+        Route::get('bookings/availability/{resourceType}', [BookingController::class, 'availability'])->can('bookings.create')->name('bookings.availability');
+        Route::post('bookings', [BookingController::class, 'store'])->can('bookings.create')->name('bookings.store');
+        Route::get('bookings/{booking}', [BookingController::class, 'show'])->can('bookings.view')->name('bookings.show');
+        Route::patch('bookings/{booking}', [BookingController::class, 'update'])->can('bookings.edit')->name('bookings.update');
+        Route::post('bookings/{booking}/status', [BookingController::class, 'status'])->can('bookings.edit')->name('bookings.status');
+
+        // Urnik: zaprtja in odsotnosti
+        Route::get('schedule', [ClosureController::class, 'index'])->can('schedule.view')->name('schedule.index');
+        Route::get('closures/affected', [ClosureController::class, 'affected'])->can('schedule.edit')->name('closures.affected');
+        Route::post('closures', [ClosureController::class, 'store'])->can('schedule.edit')->name('closures.store');
+        Route::delete('closures/{closure}', [ClosureController::class, 'destroy'])->can('schedule.edit')->name('closures.destroy');
 
         Route::get('audit', [CompanyAuditLogController::class, 'index'])->can('audit.view')->name('audit.index');
     });
