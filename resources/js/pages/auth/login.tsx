@@ -1,16 +1,19 @@
 import { Form, Head } from '@inertiajs/react';
+import { Mail } from 'lucide-react';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
+import PasskeyVerify from '@/components/passkey-verify';
+import {
+    IconInput,
+    PasswordInput,
+    StatusMessage,
+    SubmitButton,
+} from '@/components/public/auth-inputs';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
-import PasskeyVerify from '@/components/passkey-verify';
 
 type Props = {
     status?: string;
@@ -20,9 +23,15 @@ type Props = {
 export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
-            <Head title="Log in" />
+            <Head title="Prijava" />
 
-            <PasskeyVerify />
+            {status && <StatusMessage>{status}</StatusMessage>}
+
+            <PasskeyVerify
+                label="Prijava s ključem za dostop"
+                loadingLabel="Preverjanje …"
+                separator="ali z e-pošto"
+            />
 
             <Form
                 {...store.form()}
@@ -31,10 +40,11 @@ export default function Login({ status, canResetPassword }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
+                        <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
+                                <Label htmlFor="email">E-pošta</Label>
+                                <IconInput
+                                    icon={Mail}
                                     id="email"
                                     type="email"
                                     name="email"
@@ -42,21 +52,21 @@ export default function Login({ status, canResetPassword }: Props) {
                                     autoFocus
                                     tabIndex={1}
                                     autoComplete="email"
-                                    placeholder="email@example.com"
+                                    placeholder="ime@primer.si"
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Password</Label>
+                                    <Label htmlFor="password">Geslo</Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Forgot your password?
+                                            Pozabljeno geslo?
                                         </TextLink>
                                     )}
                                 </div>
@@ -66,7 +76,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Password"
+                                    placeholder="Vaše geslo"
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -77,41 +87,35 @@ export default function Login({ status, canResetPassword }: Props) {
                                     name="remember"
                                     tabIndex={3}
                                 />
-                                <Label htmlFor="remember">Remember me</Label>
+                                <Label htmlFor="remember">
+                                    Ostani prijavljen
+                                </Label>
                             </div>
 
-                            <Button
-                                type="submit"
-                                className="mt-4 w-full"
+                            <SubmitButton
+                                className="mt-2"
                                 tabIndex={4}
-                                disabled={processing}
+                                processing={processing}
                                 data-test="login-button"
                             >
-                                {processing && <Spinner />}
-                                Log in
-                            </Button>
+                                Prijava
+                            </SubmitButton>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
-                            Don't have an account?{' '}
+                            Še nimate računa?{' '}
                             <TextLink href={register()} tabIndex={5}>
-                                Sign up
+                                Registracija
                             </TextLink>
                         </div>
                     </>
                 )}
             </Form>
-
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
         </>
     );
 }
 
 Login.layout = {
-    title: 'Log in to your account',
-    description: 'Enter your email and password below to log in',
+    title: 'Dobrodošli nazaj',
+    description: 'Prijavite se in upravljajte svoje rezervacije.',
 };

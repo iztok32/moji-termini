@@ -1,5 +1,6 @@
 import { Form, Head, setLayoutProps } from '@inertiajs/react';
 import { REGEXP_ONLY_DIGITS } from 'input-otp';
+import { Smartphone } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import InputError from '@/components/input-error';
 import { Button } from '@/components/ui/button';
@@ -23,24 +24,30 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Recovery code',
+                title: 'Obnovitvena koda',
                 description:
-                    'Please confirm access to your account by entering one of your emergency recovery codes.',
-                toggleText: 'login using an authentication code',
+                    'Dostop do računa potrdite z eno od obnovitvenih kod, ki ste jih shranili.',
+                toggleText: 'prijavite s kodo iz aplikacije',
             };
         }
 
         return {
-            title: 'Authentication code',
+            title: 'Koda za prijavo',
             description:
-                'Enter the authentication code provided by your authenticator application.',
-            toggleText: 'login using a recovery code',
+                'Vpišite kodo, ki jo prikazuje vaša aplikacija za preverjanje pristnosti.',
+            toggleText: 'prijavite z obnovitveno kodo',
         };
     }, [showRecoveryInput]);
 
     setLayoutProps({
         title: authConfigContent.title,
         description: authConfigContent.description,
+        icon: Smartphone,
+        visual: 'password',
+        badge: 'Dvostopenjska prijava',
+        headline: 'Še zadnji korak do vašega računa.',
+        subline:
+            'Dvostopenjska prijava ščiti vaš račun, tudi če kdo izve vaše geslo.',
     });
 
     const toggleRecoveryMode = (clearErrors: () => void): void => {
@@ -51,7 +58,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Two-factor authentication" />
+            <Head title="Dvostopenjska prijava" />
 
             <div className="space-y-6">
                 <Form
@@ -67,7 +74,7 @@ export default function TwoFactorChallenge() {
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder="Enter recovery code"
+                                        placeholder="Vpišite obnovitveno kodo"
                                         autoFocus={showRecoveryInput}
                                         required
                                     />
@@ -109,11 +116,11 @@ export default function TwoFactorChallenge() {
                                 className="w-full"
                                 disabled={processing}
                             >
-                                Continue
+                                Nadaljuj
                             </Button>
 
                             <div className="text-center text-sm text-muted-foreground">
-                                <span>or you can </span>
+                                <span>ali pa se </span>
                                 <button
                                     type="button"
                                     className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"

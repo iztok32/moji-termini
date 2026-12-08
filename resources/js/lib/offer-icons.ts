@@ -43,8 +43,8 @@ export const OFFER_ICONS: Record<string, LucideIcon> = {
     'graduation-cap': GraduationCap,
 };
 
-export function offerIcon(name: string): LucideIcon {
-    return OFFER_ICONS[name] ?? Calendar;
+export function offerIcon(name: string | null | undefined): LucideIcon {
+    return (name && OFFER_ICONS[name]) || Calendar;
 }
 
 export const MODE_ICONS: Record<BookingMode, LucideIcon> = {

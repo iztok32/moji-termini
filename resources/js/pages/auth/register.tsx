@@ -1,11 +1,13 @@
 import { Form, Head } from '@inertiajs/react';
+import { Mail, User, UserPlus } from 'lucide-react';
 import InputError from '@/components/input-error';
-import PasswordInput from '@/components/password-input';
+import {
+    IconInput,
+    PasswordInput,
+    SubmitButton,
+} from '@/components/public/auth-inputs';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Spinner } from '@/components/ui/spinner';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
 
@@ -16,7 +18,7 @@ type Props = {
 export default function Register({ passwordRules }: Props) {
     return (
         <>
-            <Head title="Register" />
+            <Head title="Registracija" />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -25,10 +27,11 @@ export default function Register({ passwordRules }: Props) {
             >
                 {({ processing, errors }) => (
                     <>
-                        <div className="grid gap-6">
+                        <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Name</Label>
-                                <Input
+                                <Label htmlFor="name">Ime in priimek</Label>
+                                <IconInput
+                                    icon={User}
                                     id="name"
                                     type="text"
                                     required
@@ -36,37 +39,35 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={1}
                                     autoComplete="name"
                                     name="name"
-                                    placeholder="Full name"
+                                    placeholder="Ana Novak"
                                 />
-                                <InputError
-                                    message={errors.name}
-                                    className="mt-2"
-                                />
+                                <InputError message={errors.name} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
+                                <Label htmlFor="email">E-pošta</Label>
+                                <IconInput
+                                    icon={Mail}
                                     id="email"
                                     type="email"
                                     required
                                     tabIndex={2}
                                     autoComplete="email"
                                     name="email"
-                                    placeholder="email@example.com"
+                                    placeholder="ime@primer.si"
                                 />
                                 <InputError message={errors.email} />
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Password</Label>
+                                <Label htmlFor="password">Geslo</Label>
                                 <PasswordInput
                                     id="password"
                                     required
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Password"
+                                    placeholder="Izberite geslo"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -74,7 +75,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Confirm password
+                                    Ponovite geslo
                                 </Label>
                                 <PasswordInput
                                     id="password_confirmation"
@@ -82,7 +83,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Confirm password"
+                                    placeholder="Še enkrat vnesite geslo"
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -90,21 +91,20 @@ export default function Register({ passwordRules }: Props) {
                                 />
                             </div>
 
-                            <Button
-                                type="submit"
-                                className="mt-2 w-full"
+                            <SubmitButton
+                                className="mt-2"
                                 tabIndex={5}
+                                processing={processing}
                                 data-test="register-user-button"
                             >
-                                {processing && <Spinner />}
-                                Create account
-                            </Button>
+                                Ustvari račun
+                            </SubmitButton>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
-                            Already have an account?{' '}
+                            Že imate račun?{' '}
                             <TextLink href={login()} tabIndex={6}>
-                                Log in
+                                Prijava
                             </TextLink>
                         </div>
                     </>
@@ -115,6 +115,12 @@ export default function Register({ passwordRules }: Props) {
 }
 
 Register.layout = {
-    title: 'Create an account',
-    description: 'Enter your details below to create your account',
+    icon: UserPlus,
+    visual: 'offer',
+    badge: 'Brezplačno za stranke',
+    headline: 'En račun za vse vaše rezervacije.',
+    subline:
+        'Z enim računom rezervirate pri vseh podjetjih na platformi Moji termini.',
+    title: 'Ustvarite račun',
+    description: 'Vpišite svoje podatke in začnite rezervirati.',
 };

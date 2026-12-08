@@ -13,6 +13,7 @@ use App\Http\Controllers\Company\RoleController;
 use App\Http\Controllers\Company\ServiceController;
 use App\Http\Controllers\Company\TimeslotController;
 use App\Http\Controllers\Company\WorkingHoursController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Platform\AuditLogController as PlatformAuditLogController;
 use App\Http\Controllers\Platform\CompanyController as PlatformCompanyController;
 use App\Http\Controllers\Platform\ModuleController as PlatformModuleController;
@@ -24,7 +25,7 @@ use App\Http\Controllers\Site\MyBookingsController;
 use App\Http\Controllers\SwitchCompanyController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'welcome')->name('home');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Vabilo v podjetje: stran je javna, sprejem zahteva prijavo s potrjenim e-naslovom vabila
 Route::get('invitations/{token}', [AcceptInvitationController::class, 'show'])->name('invitations.show');

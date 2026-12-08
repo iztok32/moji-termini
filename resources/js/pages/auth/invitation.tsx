@@ -115,6 +115,7 @@ export default function Invitation({ token, invitation, problem }: Props) {
 }
 
 Invitation.layout = {
+    visual: 'offer',
     title: 'Vabilo v podjetje',
     description: 'Pridružite se podjetju na platformi Moji termini.',
 };

@@ -1,10 +1,12 @@
-// Components
 import { Form, Head } from '@inertiajs/react';
-import { LoaderCircle } from 'lucide-react';
+import { KeyRound, Mail } from 'lucide-react';
 import InputError from '@/components/input-error';
+import {
+    IconInput,
+    StatusMessage,
+    SubmitButton,
+} from '@/components/public/auth-inputs';
 import TextLink from '@/components/text-link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
@@ -12,51 +14,41 @@ import { email } from '@/routes/password';
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Forgot password" />
+            <Head title="Pozabljeno geslo" />
 
-            {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    {status}
-                </div>
-            )}
+            {status && <StatusMessage>{status}</StatusMessage>}
 
             <div className="space-y-6">
-                <Form {...email.form()}>
+                <Form {...email.form()} className="grid gap-5">
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email address</Label>
-                                <Input
+                                <Label htmlFor="email">E-pošta</Label>
+                                <IconInput
+                                    icon={Mail}
                                     id="email"
                                     type="email"
                                     name="email"
                                     autoComplete="off"
                                     autoFocus
-                                    placeholder="email@example.com"
+                                    placeholder="ime@primer.si"
                                 />
-
                                 <InputError message={errors.email} />
                             </div>
 
-                            <div className="my-6 flex items-center justify-start">
-                                <Button
-                                    className="w-full"
-                                    disabled={processing}
-                                    data-test="email-password-reset-link-button"
-                                >
-                                    {processing && (
-                                        <LoaderCircle className="h-4 w-4 animate-spin" />
-                                    )}
-                                    Email password reset link
-                                </Button>
-                            </div>
+                            <SubmitButton
+                                processing={processing}
+                                data-test="email-password-reset-link-button"
+                            >
+                                Pošlji povezavo
+                            </SubmitButton>
                         </>
                     )}
                 </Form>
 
-                <div className="space-x-1 text-center text-sm text-muted-foreground">
-                    <span>Or, return to</span>
-                    <TextLink href={login()}>log in</TextLink>
+                <div className="text-center text-sm text-muted-foreground">
+                    Ste se spomnili gesla?{' '}
+                    <TextLink href={login()}>Prijava</TextLink>
                 </div>
             </div>
         </>
@@ -64,6 +56,11 @@ export default function ForgotPassword({ status }: { status?: string }) {
 }
 
 ForgotPassword.layout = {
-    title: 'Forgot password',
-    description: 'Enter your email to receive a password reset link',
+    icon: KeyRound,
+    visual: 'email',
+    badge: 'Povezava velja 60 minut',
+    headline: 'Pozabljeno geslo? Ni težav.',
+    subline: 'Pošljemo vam povezavo, s katero nastavite novo geslo.',
+    title: 'Pozabljeno geslo',
+    description: 'Vpišite e-pošto in poslali vam bomo povezavo za novo geslo.',
 };
