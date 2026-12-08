@@ -27,5 +27,6 @@ export type Permission =
     | 'website.edit'
     | 'settings.view'
     | 'settings.edit'
+    | 'audit.view'
     | 'billing.view'
     | 'billing.manage';

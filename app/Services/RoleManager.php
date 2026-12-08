@@ -72,6 +72,10 @@ final class RoleManager
 
             $role->syncPermissions($permissions);
 
+            Audit::record('role.created', $company, "Ustvarjena vloga {$name}.", $role, [
+                'permissions' => ['added' => $permissions, 'removed' => []],
+            ]);
+
             return $role;
         });
     }
@@ -86,11 +90,30 @@ final class RoleManager
         $company = $this->company($actor);
         $this->ensureEditable($actor, $role);
         $this->ensureUniqueName($company, $name, $role->id);
-        $this->ensureCanChange($actor, $role->storedPermissions(), $permissions);
+        $current = $role->storedPermissions();
+        $this->ensureCanChange($actor, $current, $permissions);
 
-        DB::transaction(function () use ($role, $name, $description, $permissions) {
+        $changes = Audit::diff(
+            ['name' => $role->name, 'description' => $role->description],
+            ['name' => $name, 'description' => $description],
+        );
+        $added = array_values(array_diff($permissions, $current));
+        $removed = array_values(array_diff($current, $permissions));
+
+        if ($added !== [] || $removed !== []) {
+            $changes['permissions'] = ['added' => $added, 'removed' => $removed];
+        }
+
+        if ($changes === []) {
+            return;
+        }
+
+        DB::transaction(function () use ($company, $role, $name, $description, $permissions, $changes) {
+            $oldName = $role->name;
             $role->update(['name' => $name, 'description' => $description]);
             $role->syncPermissions($permissions);
+
+            Audit::record('role.updated', $company, "Spremenjena vloga {$oldName}.", $role, $changes);
         });
     }
 
@@ -104,7 +127,12 @@ final class RoleManager
             throw ValidationException::withMessages(['role' => 'Vlogo imajo zaposleni; najprej jim dodelite drugo vlogo.']);
         }
 
+        $permissions = $role->storedPermissions();
         $role->delete();
+
+        Audit::record('role.deleted', $this->company($actor), "Izbrisana vloga {$role->name}.", $role, [
+            'permissions' => ['added' => [], 'removed' => $permissions],
+        ]);
     }
 
     private function ensureEditable(CompanyContext $actor, Role $role): void

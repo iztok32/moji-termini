@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Authorization\CompanyContextResolver;
 use App\Models\Company;
 use App\Models\User;
+use App\Services\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -22,6 +23,12 @@ class SwitchCompanyController extends Controller
 
         $user->forceFill(['current_company_id' => $company->id])->save();
         $contexts->forget($user);
+
+        // Vstop superadmina v podjetje, kjer ni član, je viden v dnevniku podjetja
+        if ($user->is_superadmin && $contexts->for($user)->membership === null) {
+            Audit::record('superadmin.entered_company', $company,
+                "Superadmin {$user->name} ({$user->email}) je vstopil v podjetje.", $company);
+        }
 
         return redirect()->route('dashboard');
     }

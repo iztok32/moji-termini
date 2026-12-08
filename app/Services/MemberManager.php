@@ -73,7 +73,16 @@ final class MemberManager
             $this->ensureAnotherActiveOwner($member);
         }
 
+        if ($member->role_id === $role->id) {
+            return;
+        }
+
         $this->updateMembership($member, ['role_id' => $role->id]);
+
+        Audit::record('member.role_changed', $this->company($actor),
+            "{$this->label($member)}: vloga {$member->role->name} → {$role->name}.", $member->user, [
+                'role' => [$member->role->name, $role->name],
+            ]);
     }
 
     public function setActive(CompanyContext $actor, Membership $member, bool $active): void
@@ -84,7 +93,14 @@ final class MemberManager
             $this->ensureAnotherActiveOwner($member);
         }
 
+        if ($member->is_active === $active) {
+            return;
+        }
+
         $this->updateMembership($member, ['is_active' => $active]);
+
+        Audit::record($active ? 'member.activated' : 'member.deactivated', $this->company($actor),
+            $this->label($member).($active ? ': dostop omogočen.' : ': dostop onemogočen.'), $member->user);
     }
 
     public function remove(CompanyContext $actor, Membership $member): void
@@ -109,6 +125,14 @@ final class MemberManager
         });
 
         $this->contexts->forget($member->user_id);
+
+        Audit::record('member.removed', $this->company($actor),
+            "{$this->label($member)} odstranjen iz podjetja (vloga {$member->role->name}).", $member->user);
+    }
+
+    private function label(Membership $member): string
+    {
+        return "{$member->user->name} ({$member->user->email})";
     }
 
     /**
@@ -144,7 +168,13 @@ final class MemberManager
             ->pending()
             ->first() ?? new Invitation(['company_id' => $company->id, 'email' => $email]);
 
-        return $this->send($invitation, $role, $inviter);
+        $renewed = $invitation->exists;
+        $invitation = $this->send($invitation, $role, $inviter);
+
+        Audit::record($renewed ? 'invitation.resent' : 'invitation.sent', $company,
+            "Vabilo za {$email} z vlogo {$role->name}".($renewed ? ' poslano znova.' : ' poslano.'), $invitation, actor: $inviter);
+
+        return $invitation;
     }
 
     public function resend(CompanyContext $actor, Invitation $invitation): Invitation
@@ -152,7 +182,12 @@ final class MemberManager
         $role = $invitation->role;
         $this->ensureCanAssign($actor, $role);
 
-        return $this->send($invitation, $role, $actor->user);
+        $invitation = $this->send($invitation, $role, $actor->user);
+
+        Audit::record('invitation.resent', $this->company($actor),
+            "Vabilo za {$invitation->email} z vlogo {$role->name} poslano znova.", $invitation);
+
+        return $invitation;
     }
 
     public function cancel(CompanyContext $actor, Invitation $invitation): void
@@ -160,6 +195,9 @@ final class MemberManager
         $this->ensureCanAssign($actor, $invitation->role);
 
         $invitation->delete();
+
+        Audit::record('invitation.cancelled', $this->company($actor),
+            "Preklicano vabilo za {$invitation->email}.", $invitation);
     }
 
     /**
@@ -180,6 +218,9 @@ final class MemberManager
             $this->addMember->handle($company, $user, $invitation->role);
             $invitation->forceFill(['accepted_at' => now()])->save();
             $user->forceFill(['current_company_id' => $company->id])->save();
+
+            Audit::record('member.joined', $company,
+                "{$user->name} ({$user->email}) se je pridružil z vlogo {$invitation->role->name}.", $user, actor: $user);
         });
 
         $this->contexts->forget($user);

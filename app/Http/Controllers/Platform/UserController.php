@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Platform;
 use App\Http\Controllers\Controller;
 use App\Models\Membership;
 use App\Models\User;
+use App\Services\Audit;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -68,7 +69,14 @@ class UserController extends Controller
             throw ValidationException::withMessages(['is_superadmin' => 'Sebi ne morete spremeniti vloge superadmina.']);
         }
 
-        $user->forceFill(['is_superadmin' => (bool) $data['is_superadmin']])->save();
+        $granted = (bool) $data['is_superadmin'];
+
+        if ($user->is_superadmin !== $granted) {
+            $user->forceFill(['is_superadmin' => $granted])->save();
+
+            Audit::record($granted ? 'user.superadmin_granted' : 'user.superadmin_revoked', null,
+                "{$user->name} ({$user->email}) ".($granted ? 'je postal superadmin.' : 'ni več superadmin.'), $user);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $user->is_superadmin
             ? "{$user->name} je superadmin."

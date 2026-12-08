@@ -64,6 +64,12 @@ return [
             'nav' => ['route' => 'company.settings.edit', 'icon' => 'settings', 'order' => 80],
         ],
 
+        'audit' => [
+            'label' => 'Dnevnik sprememb',
+            'actions' => ['view'],
+            'nav' => ['route' => 'company.audit.index', 'icon' => 'history', 'order' => 85],
+        ],
+
         'billing' => [
             'label' => 'Paket in plačila',
             'actions' => ['view', 'manage'],
@@ -90,6 +96,7 @@ return [
         ['label' => 'Podjetja', 'route' => 'platform.companies.index', 'icon' => 'building'],
         ['label' => 'Uporabniki', 'route' => 'platform.users.index', 'icon' => 'users'],
         ['label' => 'Moduli in paketi', 'route' => 'platform.modules.index', 'icon' => 'blocks'],
+        ['label' => 'Dnevnik sprememb', 'route' => 'platform.audit.index', 'icon' => 'history'],
     ],
 
 ];

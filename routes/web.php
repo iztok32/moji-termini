@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AcceptInvitationController;
+use App\Http\Controllers\Company\AuditLogController as CompanyAuditLogController;
 use App\Http\Controllers\Company\InvitationController;
 use App\Http\Controllers\Company\MemberController;
 use App\Http\Controllers\Company\RoleController;
+use App\Http\Controllers\Platform\AuditLogController as PlatformAuditLogController;
 use App\Http\Controllers\Platform\CompanyController as PlatformCompanyController;
 use App\Http\Controllers\Platform\ModuleController as PlatformModuleController;
 use App\Http\Controllers\Platform\UserController as PlatformUserController;
@@ -37,6 +39,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('roles', [RoleController::class, 'store'])->can('roles.manage')->name('roles.store');
         Route::put('roles/{role}', [RoleController::class, 'update'])->can('roles.manage')->name('roles.update');
         Route::delete('roles/{role}', [RoleController::class, 'destroy'])->can('roles.manage')->name('roles.destroy');
+
+        Route::get('audit', [CompanyAuditLogController::class, 'index'])->can('audit.view')->name('audit.index');
     });
 });
 
@@ -52,6 +56,7 @@ Route::middleware(['auth', 'verified', 'superadmin'])->prefix('platform')->name(
     Route::patch('users/{user}', [PlatformUserController::class, 'update'])->name('users.update');
 
     Route::get('modules', [PlatformModuleController::class, 'index'])->name('modules.index');
+    Route::get('audit', [PlatformAuditLogController::class, 'index'])->name('audit.index');
 });
 
 require __DIR__.'/settings.php';

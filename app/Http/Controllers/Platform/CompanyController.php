@@ -12,6 +12,7 @@ use App\Models\Invitation;
 use App\Models\Membership;
 use App\Models\User;
 use App\Rules\CompanySlug;
+use App\Services\Audit;
 use App\Services\MemberManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -80,6 +81,10 @@ class CompanyController extends Controller
                 Plan::from((string) $data['plan']),
                 $owner,
             );
+
+            Audit::record('company.created', $company,
+                "Ustvarjeno podjetje {$company->name} (paket {$company->plan->label()}), lastnik ".($owner ? "{$owner->name} ({$owner->email})" : "{$email} (vabilo)").'.',
+                $company);
 
             if ($owner === null) {
                 $members->inviteToCompany($company, $email, $company->roles()->where('type', RoleType::Owner->value)->firstOrFail(), $admin);
@@ -158,12 +163,20 @@ class CompanyController extends Controller
             'is_active' => ['required', 'boolean'],
         ]);
 
+        $before = self::auditAttributes($company);
+
         $company->update([
             'name' => trim((string) $data['name']),
             'slug' => (string) $data['slug'],
             'plan' => Plan::from((string) $data['plan']),
             'is_active' => (bool) $data['is_active'],
         ]);
+
+        $changes = Audit::diff($before, self::auditAttributes($company));
+
+        if ($changes !== []) {
+            Audit::record('company.updated', $company, "Spremenjeni podatki podjetja {$company->name}.", $company, $changes);
+        }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Podjetje je shranjeno.']);
 
@@ -185,7 +198,16 @@ class CompanyController extends Controller
         /** @var array<string, string> $settings */
         $settings = $data['modules'];
 
-        DB::transaction(function () use ($company, $settings, $keys) {
+        $settingOf = fn () => collect($keys)->mapWithKeys(fn (string $key) => [
+            $key => match ($company->moduleOverrides->firstWhere('module', $key)?->enabled) {
+                true => 'on',
+                false => 'off',
+                null => 'plan',
+            },
+        ])->all();
+        $before = $settingOf();
+
+        DB::transaction(function () use ($company, $settings, $keys, $settingOf, $before) {
             foreach ($settings as $module => $setting) {
                 if (in_array($module, $keys, true)) {
                     $company->setModule($module, match ($setting) {
@@ -194,6 +216,13 @@ class CompanyController extends Controller
                         default => null,
                     });
                 }
+            }
+
+            $company->load('moduleOverrides');
+            $changes = Audit::diff($before, $settingOf());
+
+            if ($changes !== []) {
+                Audit::record('company.modules_updated', $company, "Spremenjeni moduli podjetja {$company->name}.", $company, $changes);
             }
         });
 
@@ -225,6 +254,21 @@ class CompanyController extends Controller
             });
 
         return $owners;
+    }
+
+    /**
+     * Atributi podjetja, katerih spremembe se beležijo.
+     *
+     * @return array<string, mixed>
+     */
+    private static function auditAttributes(Company $company): array
+    {
+        return [
+            'name' => $company->name,
+            'slug' => $company->slug,
+            'plan' => $company->plan->value,
+            'is_active' => $company->is_active,
+        ];
     }
 
     /**

@@ -1,5 +1,5 @@
-import { Head, router, useForm } from '@inertiajs/react';
-import { LogIn } from 'lucide-react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { History, LogIn } from 'lucide-react';
 import CompanyController from '@/actions/App/Http/Controllers/Platform/CompanyController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/table';
 import { formatDate } from '@/lib/format';
 import { switchMethod } from '@/routes/companies';
+import { index as auditIndex } from '@/routes/platform/audit';
 import { index as companiesIndex } from '@/routes/platform/companies';
 import type { PlanOption } from '@/types';
 
@@ -82,15 +83,27 @@ export default function EditCompany({
                         title={company.name}
                         description={`moji-termini.si/${company.slug} · ustvarjeno ${formatDate(company.created_at)}`}
                     />
-                    <Button
-                        variant="outline"
-                        onClick={() =>
-                            router.post(switchMethod(company.id).url)
-                        }
-                    >
-                        <LogIn />
-                        Vstopi v podjetje
-                    </Button>
+                    <div className="flex gap-2">
+                        <Button variant="outline" asChild>
+                            <Link
+                                href={auditIndex({
+                                    query: { company: company.id },
+                                })}
+                            >
+                                <History />
+                                Dnevnik
+                            </Link>
+                        </Button>
+                        <Button
+                            variant="outline"
+                            onClick={() =>
+                                router.post(switchMethod(company.id).url)
+                            }
+                        >
+                            <LogIn />
+                            Vstopi v podjetje
+                        </Button>
+                    </div>
                 </div>
 
                 <DetailsForm company={company} plans={plans} />

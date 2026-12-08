@@ -56,7 +56,7 @@ class PlatformAccessTest extends TestCase
                 ->has('companies.data.0.owners', 1));
 
         $this->actingAs($admin)->get(route('platform.companies.edit', $company))
-            ->assertInertia(fn ($page) => $page->component('platform/companies/edit')->has('members', 2)->has('modules', 9));
+            ->assertInertia(fn ($page) => $page->component('platform/companies/edit')->has('members', 2)->has('modules', 10));
 
         $this->actingAs($admin)->get(route('platform.users.index', ['q' => $this->ownerOf($company)->email]))
             ->assertInertia(fn ($page) => $page

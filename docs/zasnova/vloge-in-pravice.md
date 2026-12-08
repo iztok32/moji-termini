@@ -1,6 +1,6 @@
 # Zasnova: vloge, pravice, moduli in meni
 
-Status: **sprejeto** (8. 12. 2026), izvedene faze 1–3. Odstopanja se zapišejo sem.
+Status: **sprejeto** (8. 12. 2026), izvedene faze 1–4. Odstopanja se zapišejo sem.
 
 ## 1. Izhodišča
 
@@ -228,6 +228,13 @@ vsaka pot platforme.
 Vsaka sprememba vlog, pravic vlog, članstev, lastništva, `is_superadmin` in `company_modules` se zapiše
 v `audit_logs` (kdo, podjetje, kaj, pred/po, čas, IP). Prikaz v podjetju (_Dnevnik_) in na platformi.
 
+Izvedba: `App\Services\Audit::record()` kličejo servisi (`RoleManager`, `MemberManager`) in krmilniki
+platforme. Dogodki: `role.created|updated|deleted`, `member.role_changed|activated|deactivated|removed|joined`,
+`invitation.sent|resent|cancelled`, `company.created|updated|modules_updated`,
+`user.superadmin_granted|revoked`, `superadmin.entered_company`. Ime izvajalca se shrani ob zapisu
+(ostane tudi po izbrisu računa). Dnevnik podjetja je modul `audit` (pravica `audit.view`), dnevnik
+platforme (`/platform/audit`) vidi samo superadmin. Pravila hrambe (brisanje starih zapisov) še ni.
+
 ## 10. Testi
 
 - **Matrični test** (`PermissionMatrixTest`): za vsako pravico iz registra, vsako predlogo vloge in vsak
@@ -252,9 +259,8 @@ v `audit_logs` (kdo, podjetje, kaj, pred/po, čas, IP). Prikaz v podjetju (_Dnev
 2. **Ena vloga na člana.** Več vlog se lahko doda kasneje brez spremembe pravila (unija pravic).
 3. **Zaposleni ima vedno uporabniški račun**; neaktiven član nima dostopa do podjetja.
 4. **Vstop superadmina v podjetje se beleži** v revizijski dnevnik (4. faza).
-
-Odprto: **revizija** – lasten preprost `audit_logs` ali paket (npr. `owen-it/laravel-auditing`)? Odloči se
-pred 4. fazo.
+5. **Revizija je lastna tabela `audit_logs`** (servis `App\Services\Audit`), brez paketa: beležimo
+   poslovne dogodke s pomenom (npr. »spremenjena vloga«), ne surovih sprememb modelov.
 
 ### Zakaj ne `spatie/laravel-permission`
 
