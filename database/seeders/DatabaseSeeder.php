@@ -18,11 +18,11 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Testni podatki (vsa gesla: password). Ponovni zagon ničesar ne podvoji.
+     * Testni podatki (gesla testnih uporabnikov: password; superadmin iz .env). Ponovni zagon ničesar ne podvoji.
      */
     public function run(CreateCompany $createCompany, AddMember $addMember): void
     {
-        $this->user('superadmin@moji-termini.test', 'Superadmin', superadmin: true);
+        $this->superadmin();
 
         $owner = $this->user('test@example.com', 'Test User');
         $manager = $this->user('upravitelj@example.com', 'Uršula Upravitelj');
@@ -61,7 +61,35 @@ class DatabaseSeeder extends Seeder
         }
     }
 
-    private function user(string $email, string $name, bool $superadmin = false): User
+    /**
+     * Superadmin iz .env (SUPERADMIN_EMAIL, SUPERADMIN_PASSWORD – geslo ali bcrypt hash), da
+     * pravi e-naslov in geslo nista v gitu. Brez nastavitev testni superadmin@moji-termini.test.
+     * Geslo obstoječega superadmina se spremeni samo, če je SUPERADMIN_PASSWORD nastavljen.
+     */
+    private function superadmin(): void
+    {
+        $email = config()->string('app.superadmin.email', '') ?: 'superadmin@moji-termini.test';
+        $password = config('app.superadmin.password');
+
+        $user = User::query()->firstOrNew(['email' => $email]);
+
+        $user->forceFill([
+            'name' => $user->name ?? 'Superadmin',
+            'email_verified_at' => $user->email_verified_at ?? now(),
+            'is_superadmin' => true,
+        ]);
+
+        // Cast "hashed" že zgoščenega gesla ne zgosti ponovno
+        if (is_string($password) && $password !== '') {
+            $user->password = $password;
+        } elseif (! $user->exists) {
+            $user->password = 'password';
+        }
+
+        $user->save();
+    }
+
+    private function user(string $email, string $name): User
     {
         $user = User::query()->firstOrNew(['email' => $email]);
 
@@ -69,7 +97,7 @@ class DatabaseSeeder extends Seeder
             'name' => $name,
             'password' => 'password',
             'email_verified_at' => now(),
-            'is_superadmin' => $superadmin,
+            'is_superadmin' => false,
         ])->save();
 
         return $user;

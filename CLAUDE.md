@@ -22,7 +22,8 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
 - Vloge in pravice: zasnova je v `docs/zasnova/vloge-in-pravice.md`. Moduli in pravice (`modul.akcija`)
   so v `config/modules.php`; po spremembi poženi `php artisan permissions:types`. Poti podjetja so v
   skupini `company` v `routes/web.php` in vsaka ima `->can('modul.akcija')`. Superadmin je
-  `users.is_superadmin`. Testni uporabniki so v `DatabaseSeeder` (geslo `password`).
+  `users.is_superadmin`. Testni uporabniki so v `DatabaseSeeder` (geslo `password`);
+  superadmin je iz `.env` (`SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` – geslo ali bcrypt hash).
 
 ## Okolje
 

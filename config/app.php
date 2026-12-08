@@ -123,4 +123,14 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    /*
+    | Superadmin za DatabaseSeeder: pravi e-naslov in geslo (ali bcrypt hash) sta samo v .env.
+    | Prazno = testni superadmin@moji-termini.test z geslom "password".
+    */
+
+    'superadmin' => [
+        'email' => env('SUPERADMIN_EMAIL'),
+        'password' => env('SUPERADMIN_PASSWORD'),
+    ],
+
 ];
