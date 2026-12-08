@@ -1,0 +1,237 @@
+<?php
+
+namespace App\Http\Controllers\Platform;
+
+use App\Actions\Companies\CreateCompany;
+use App\Authorization\ModuleRegistry;
+use App\Enums\Plan;
+use App\Enums\RoleType;
+use App\Http\Controllers\Controller;
+use App\Models\Company;
+use App\Models\Invitation;
+use App\Models\Membership;
+use App\Models\User;
+use App\Rules\CompanySlug;
+use App\Services\MemberManager;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/**
+ * Podjetja na platformi (samo superadmin).
+ */
+class CompanyController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $search = trim($request->string('q')->toString());
+
+        $companies = Company::query()
+            ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
+                ->whereRaw('lower(name) like ?', ['%'.mb_strtolower($search).'%'])
+                ->orWhere('slug', 'like', '%'.mb_strtolower($search).'%')))
+            ->withCount(['members as active_members_count' => fn ($q) => $q->where('company_user.is_active', true)])
+            ->orderBy('name')
+            ->paginate(25)
+            ->withQueryString();
+
+        $owners = $this->ownerNames(array_values(array_map(fn (Company $c) => $c->id, $companies->items())));
+
+        return Inertia::render('platform/companies/index', [
+            'companies' => $companies->through(fn (Company $company) => [
+                'id' => $company->id,
+                'name' => $company->name,
+                'slug' => $company->slug,
+                'plan' => $company->plan->value,
+                'is_active' => $company->is_active,
+                'members_count' => (int) $company->getAttribute('active_members_count'),
+                'owners' => $owners[$company->id] ?? [],
+                'created_at' => $company->created_at?->format('Y-m-d'),
+            ]),
+            'filters' => ['q' => $search],
+            'plans' => self::plans(),
+        ]);
+    }
+
+    /**
+     * Novo podjetje: obstoječi uporabnik postane lastnik, sicer lastnik dobi vabilo.
+     */
+    public function store(Request $request, CreateCompany $createCompany, MemberManager $members): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'slug' => ['required', 'string', new CompanySlug, Rule::unique('companies', 'slug')],
+            'plan' => ['required', Rule::enum(Plan::class)],
+            'owner_email' => ['required', 'string', 'email', 'max:255'],
+        ]);
+
+        /** @var User $admin */
+        $admin = $request->user();
+        $email = mb_strtolower(trim((string) $data['owner_email']));
+        $owner = User::query()->whereRaw('lower(email) = ?', [$email])->first();
+
+        $company = DB::transaction(function () use ($data, $owner, $email, $createCompany, $members, $admin) {
+            $company = $createCompany->handle(
+                trim((string) $data['name']),
+                (string) $data['slug'],
+                Plan::from((string) $data['plan']),
+                $owner,
+            );
+
+            if ($owner === null) {
+                $members->inviteToCompany($company, $email, $company->roles()->where('type', RoleType::Owner->value)->firstOrFail(), $admin);
+            }
+
+            return $company;
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => $owner
+            ? "Podjetje je ustvarjeno, lastnik je {$owner->name}."
+            : "Podjetje je ustvarjeno, lastniku smo poslali vabilo na {$email}."]);
+
+        return to_route('platform.companies.edit', $company);
+    }
+
+    public function edit(Company $company): Response
+    {
+        $memberships = Membership::query()
+            ->where('company_id', $company->id)
+            ->with(['user', 'role'])
+            ->get()
+            ->sortBy(fn (Membership $m) => [$m->role->sort_order, mb_strtolower($m->user->name)])
+            ->values();
+
+        $planModules = ModuleRegistry::modulesForPlan($company->plan);
+        $overrides = $company->moduleOverrides->pluck('enabled', 'module');
+
+        return Inertia::render('platform/companies/edit', [
+            'company' => [
+                'id' => $company->id,
+                'name' => $company->name,
+                'slug' => $company->slug,
+                'plan' => $company->plan->value,
+                'is_active' => $company->is_active,
+                'created_at' => $company->created_at?->format('Y-m-d'),
+            ],
+            'modules' => collect(ModuleRegistry::modules())->map(fn (array $module, string $key) => [
+                'key' => $key,
+                'label' => $module['label'],
+                'in_plan' => in_array($key, $planModules, true),
+                // 'plan' = velja paket, 'on'/'off' = izjema
+                'setting' => $overrides->has($key) ? ($overrides[$key] ? 'on' : 'off') : 'plan',
+                'enabled' => $company->hasModule($key),
+            ])->values(),
+            'members' => $memberships->map(fn (Membership $m) => [
+                'user_id' => $m->user_id,
+                'name' => $m->user->name,
+                'email' => $m->user->email,
+                'role' => $m->role->name,
+                'is_owner' => $m->role->isOwner(),
+                'is_active' => $m->is_active,
+            ]),
+            'invitations' => Invitation::withoutGlobalScopes()
+                ->where('company_id', $company->id)
+                ->pending()
+                ->with('role')
+                ->orderBy('email')
+                ->get()
+                ->map(fn (Invitation $i) => [
+                    'id' => $i->id,
+                    'email' => $i->email,
+                    'role' => $i->role->name,
+                    'expires_at' => $i->expires_at->format('Y-m-d'),
+                    'is_expired' => $i->isExpired(),
+                ]),
+            'plans' => self::plans(),
+        ]);
+    }
+
+    public function update(Request $request, Company $company): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'slug' => ['required', 'string', new CompanySlug, Rule::unique('companies', 'slug')->ignore($company->id)],
+            'plan' => ['required', Rule::enum(Plan::class)],
+            'is_active' => ['required', 'boolean'],
+        ]);
+
+        $company->update([
+            'name' => trim((string) $data['name']),
+            'slug' => (string) $data['slug'],
+            'plan' => Plan::from((string) $data['plan']),
+            'is_active' => (bool) $data['is_active'],
+        ]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Podjetje je shranjeno.']);
+
+        return back();
+    }
+
+    /**
+     * Izjeme od paketa: za vsak modul 'plan' (velja paket), 'on' ali 'off'.
+     */
+    public function updateModules(Request $request, Company $company): RedirectResponse
+    {
+        $keys = array_keys(ModuleRegistry::modules());
+
+        $data = $request->validate([
+            'modules' => ['required', 'array'],
+            'modules.*' => ['required', Rule::in(['plan', 'on', 'off'])],
+        ]);
+
+        /** @var array<string, string> $settings */
+        $settings = $data['modules'];
+
+        DB::transaction(function () use ($company, $settings, $keys) {
+            foreach ($settings as $module => $setting) {
+                if (in_array($module, $keys, true)) {
+                    $company->setModule($module, match ($setting) {
+                        'on' => true,
+                        'off' => false,
+                        default => null,
+                    });
+                }
+            }
+        });
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Moduli so shranjeni.']);
+
+        return back();
+    }
+
+    /**
+     * Imena aktivnih lastnikov po podjetjih.
+     *
+     * @param  list<int>  $companyIds
+     * @return array<int, list<string>>
+     */
+    private function ownerNames(array $companyIds): array
+    {
+        $owners = [];
+
+        Membership::query()
+            ->whereIn('company_user.company_id', $companyIds)
+            ->where('company_user.is_active', true)
+            ->join('roles', 'roles.id', '=', 'company_user.role_id')
+            ->join('users', 'users.id', '=', 'company_user.user_id')
+            ->where('roles.type', RoleType::Owner->value)
+            ->orderBy('users.name')
+            ->get(['company_user.company_id', 'users.name'])
+            ->each(function (Membership $row) use (&$owners) {
+                $owners[$row->company_id][] = (string) $row->getAttribute('name');
+            });
+
+        return $owners;
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    public static function plans(): array
+    {
+        return array_map(fn (Plan $plan) => ['value' => $plan->value, 'label' => $plan->label()], Plan::cases());
+    }
+}

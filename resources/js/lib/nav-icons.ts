@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+    Blocks,
     Building2,
     Calendar,
     Circle,
@@ -16,6 +17,7 @@ import {
 
 // Ikone, ki jih register modulov (config/modules.php) navaja po imenu
 const icons: Record<string, LucideIcon> = {
+    blocks: Blocks,
     building: Building2,
     calendar: Calendar,
     clock: Clock,

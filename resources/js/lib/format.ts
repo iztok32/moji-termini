@@ -17,3 +17,15 @@ export function formatDate(value: string | null | undefined): string {
 export function firstError(errors: Record<string, string>): string {
     return Object.values(errors)[0] ?? 'Prišlo je do napake.';
 }
+
+/**
+ * Naslov (slug) iz imena: brez šumnikov, male črke, vezaji.
+ */
+export function slugify(value: string): string {
+    return value
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}

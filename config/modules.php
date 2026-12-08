@@ -85,10 +85,11 @@ return [
         'manage' => 'Upravljanje',
     ],
 
-    // Meni platforme (samo superadmin); poti nastanejo v 3. fazi
+    // Meni platforme (samo superadmin)
     'platform_nav' => [
         ['label' => 'Podjetja', 'route' => 'platform.companies.index', 'icon' => 'building'],
         ['label' => 'Uporabniki', 'route' => 'platform.users.index', 'icon' => 'users'],
+        ['label' => 'Moduli in paketi', 'route' => 'platform.modules.index', 'icon' => 'blocks'],
     ],
 
 ];

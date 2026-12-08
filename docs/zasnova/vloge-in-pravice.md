@@ -1,6 +1,6 @@
 # Zasnova: vloge, pravice, moduli in meni
 
-Status: **sprejeto** (8. 12. 2026), izvedeni 1. in 2. faza. Odstopanja se zapišejo sem.
+Status: **sprejeto** (8. 12. 2026), izvedene faze 1–3. Odstopanja se zapišejo sem.
 
 ## 1. Izhodišča
 
@@ -205,6 +205,16 @@ Izvedba (2. faza, `app/Services`):
   aktivno/neaktivno, vstop v podjetje (preklop aktivnega podjetja).
 - _Uporabniki_: seznam vseh, članstva, `is_superadmin`.
 - _Moduli_: pregled registra (samo branje) – kateri paketi jih vsebujejo.
+
+Izvedba (3. faza): poti `/platform/...` (`platform.*`) z middlewarom `superadmin`; test preveri, da ga ima
+vsaka pot platforme.
+
+- Novo podjetje: če uporabnik z e-naslovom lastnika obstaja, postane lastnik; sicer se podjetje ustvari
+  brez članov in lastnik dobi vabilo z vlogo Lastnik.
+- Slug podjetja (`App\Rules\CompanySlug`): male črke brez šumnikov, številke in vezaji, 3–63 znakov;
+  ne sme biti prvi del katerekoli poti aplikacije ali rezervirano ime (`www`, `api`, `admin` …).
+- Superadmin si vloge superadmina ne more odvzeti sam – tako vedno ostane vsaj eden.
+- Sprememba paketa, izjeme modulov in deaktivacija podjetja veljajo takoj (ob naslednji zahtevi).
 
 **Podjetje** (po pravicah)
 

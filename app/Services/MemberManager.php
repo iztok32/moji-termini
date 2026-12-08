@@ -116,10 +116,21 @@ final class MemberManager
      */
     public function invite(CompanyContext $actor, string $email, Role $role): Invitation
     {
-        $company = $this->company($actor);
+        $this->ensureCanAssign($actor, $role);
+
+        return $this->inviteToCompany($this->company($actor), $email, $role, $actor->user);
+    }
+
+    /**
+     * Vabilo brez preverjanja akterja (platforma: lastnik novega podjetja).
+     */
+    public function inviteToCompany(Company $company, string $email, Role $role, User $inviter): Invitation
+    {
         $email = Str::lower(trim($email));
 
-        $this->ensureCanAssign($actor, $role);
+        if ($role->company_id !== $company->id) {
+            throw ValidationException::withMessages(['role_id' => 'Vloga ne pripada podjetju.']);
+        }
 
         $alreadyMember = $company->members()->whereRaw('lower(users.email) = ?', [$email])->exists();
 
@@ -133,7 +144,7 @@ final class MemberManager
             ->pending()
             ->first() ?? new Invitation(['company_id' => $company->id, 'email' => $email]);
 
-        return $this->send($invitation, $role, $actor->user);
+        return $this->send($invitation, $role, $inviter);
     }
 
     public function resend(CompanyContext $actor, Invitation $invitation): Invitation

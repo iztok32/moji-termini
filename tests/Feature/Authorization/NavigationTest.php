@@ -55,7 +55,7 @@ class NavigationTest extends TestCase
     {
         $company = $this->createCompany();
 
-        $this->assertSame(['Podjetja'], $this->titles(User::factory()->superadmin()->create(), 'platform'));
+        $this->assertSame(['Podjetja', 'Uporabniki', 'Moduli in paketi'], $this->titles(User::factory()->superadmin()->create(), 'platform'));
         $this->assertSame([], $this->titles($this->ownerOf($company), 'platform'));
     }
 }

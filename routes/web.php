@@ -4,6 +4,9 @@ use App\Http\Controllers\AcceptInvitationController;
 use App\Http\Controllers\Company\InvitationController;
 use App\Http\Controllers\Company\MemberController;
 use App\Http\Controllers\Company\RoleController;
+use App\Http\Controllers\Platform\CompanyController as PlatformCompanyController;
+use App\Http\Controllers\Platform\ModuleController as PlatformModuleController;
+use App\Http\Controllers\Platform\UserController as PlatformUserController;
 use App\Http\Controllers\SwitchCompanyController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +38,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::put('roles/{role}', [RoleController::class, 'update'])->can('roles.manage')->name('roles.update');
         Route::delete('roles/{role}', [RoleController::class, 'destroy'])->can('roles.manage')->name('roles.destroy');
     });
+});
+
+// Administracija platforme (samo superadmin)
+Route::middleware(['auth', 'verified', 'superadmin'])->prefix('platform')->name('platform.')->group(function () {
+    Route::get('companies', [PlatformCompanyController::class, 'index'])->name('companies.index');
+    Route::post('companies', [PlatformCompanyController::class, 'store'])->name('companies.store');
+    Route::get('companies/{company}', [PlatformCompanyController::class, 'edit'])->name('companies.edit');
+    Route::put('companies/{company}', [PlatformCompanyController::class, 'update'])->name('companies.update');
+    Route::put('companies/{company}/modules', [PlatformCompanyController::class, 'updateModules'])->name('companies.modules.update');
+
+    Route::get('users', [PlatformUserController::class, 'index'])->name('users.index');
+    Route::patch('users/{user}', [PlatformUserController::class, 'update'])->name('users.update');
+
+    Route::get('modules', [PlatformModuleController::class, 'index'])->name('modules.index');
 });
 
 require __DIR__.'/settings.php';
