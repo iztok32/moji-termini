@@ -29,3 +29,15 @@ export function slugify(value: string): string {
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-+|-+$/g, '');
 }
+
+/**
+ * Cena v centih v slovenski zapis "24,90 €" (cele evre brez decimalk: "10 €").
+ */
+export function formatPrice(cents: number): string {
+    const euros = cents / 100;
+
+    return `${euros.toLocaleString('sl-SI', {
+        minimumFractionDigits: Number.isInteger(euros) ? 0 : 2,
+        maximumFractionDigits: 2,
+    })} €`;
+}

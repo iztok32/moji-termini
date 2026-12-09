@@ -2,8 +2,8 @@
 
 namespace Database\Factories;
 
-use App\Enums\Plan;
 use App\Models\Company;
+use App\Models\Plan;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -24,14 +24,14 @@ class CompanyFactory extends Factory
         return [
             'name' => $name,
             'slug' => Str::slug($name).'-'.Str::lower(Str::random(4)),
-            'plan' => Plan::Business,
+            'plan_id' => fn () => Plan::byKey('business')->id,
             'is_active' => true,
         ];
     }
 
-    public function plan(Plan $plan): static
+    public function plan(string $key): static
     {
-        return $this->state(fn () => ['plan' => $plan]);
+        return $this->state(fn () => ['plan_id' => Plan::byKey($key)->id]);
     }
 
     public function inactive(): static

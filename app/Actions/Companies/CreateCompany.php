@@ -3,8 +3,8 @@
 namespace App\Actions\Companies;
 
 use App\Authorization\RoleTemplates;
-use App\Enums\Plan;
 use App\Models\Company;
+use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
@@ -21,7 +21,7 @@ final class CreateCompany
             $company = Company::create([
                 'name' => $name,
                 'slug' => $slug,
-                'plan' => $plan,
+                'plan_id' => $plan->id,
                 'is_active' => true,
             ]);
 

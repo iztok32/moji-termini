@@ -77,6 +77,6 @@ class PlatformAccessTest extends TestCase
             ->assertInertia(fn ($page) => $page
                 ->where('navigation.1.label', 'Platforma')
                 ->where('navigation.1.items.0.title', 'Podjetja')
-                ->where('navigation.1.items.2.title', 'Moduli in paketi'));
+                ->where('navigation.1.items.2.title', 'Paketi'));
     }
 }

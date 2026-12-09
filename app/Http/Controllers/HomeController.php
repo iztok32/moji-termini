@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Models\Plan;
 use App\Models\ResourceType;
 use Illuminate\Support\Collection;
 use Inertia\Inertia;
@@ -33,6 +34,19 @@ class HomeController extends Controller
             ->groupBy('company_id');
 
         return Inertia::render('welcome', [
+            // Cenik za podjetja: samo aktivni in javni paketi
+            'plans' => Plan::query()->where('is_active', true)->where('is_public', true)->ordered()->get()
+                ->map(fn (Plan $plan) => [
+                    'key' => $plan->key,
+                    'name' => $plan->name,
+                    'description' => $plan->description,
+                    'price_monthly' => $plan->price_monthly,
+                    'price_yearly' => $plan->price_yearly,
+                    'features' => $plan->features,
+                    'max_members' => $plan->max_members,
+                    'max_offers' => $plan->max_offers,
+                    'is_featured' => $plan->is_featured,
+                ]),
             'companies' => $companies
                 ->filter(fn (Company $c) => $types->has($c->id))
                 ->take(self::COMPANY_LIMIT)

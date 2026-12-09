@@ -3,6 +3,11 @@ import { History, LogIn } from 'lucide-react';
 import CompanyController from '@/actions/App/Http/Controllers/Platform/CompanyController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import CompanyMembers from '@/components/platform/company-members';
+import type {
+    PlatformInvitation,
+    PlatformMember,
+} from '@/components/platform/company-members';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -48,21 +53,9 @@ type Props = {
         setting: ModuleSetting;
         enabled: boolean;
     }[];
-    members: {
-        user_id: number;
-        name: string;
-        email: string;
-        role: string;
-        is_owner: boolean;
-        is_active: boolean;
-    }[];
-    invitations: {
-        id: number;
-        email: string;
-        role: string;
-        expires_at: string;
-        is_expired: boolean;
-    }[];
+    members: PlatformMember[];
+    invitations: PlatformInvitation[];
+    roles: { id: number; name: string }[];
     plans: PlanOption[];
 };
 
@@ -71,6 +64,7 @@ export default function EditCompany({
     modules,
     members,
     invitations,
+    roles,
     plans,
 }: Props) {
     return (
@@ -109,71 +103,12 @@ export default function EditCompany({
                 <DetailsForm company={company} plans={plans} />
                 <ModulesForm company={company} modules={modules} />
 
-                <section className="space-y-3">
-                    <Heading variant="small" title="Zaposleni" />
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Zaposleni</TableHead>
-                                <TableHead>Vloga</TableHead>
-                                <TableHead>Stanje</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {members.length === 0 && (
-                                <TableRow>
-                                    <TableCell
-                                        colSpan={3}
-                                        className="text-muted-foreground"
-                                    >
-                                        Podjetje še nima zaposlenih.
-                                    </TableCell>
-                                </TableRow>
-                            )}
-                            {members.map((member) => (
-                                <TableRow key={member.user_id}>
-                                    <TableCell>
-                                        <div className="font-medium">
-                                            {member.name}
-                                        </div>
-                                        <div className="text-xs text-muted-foreground">
-                                            {member.email}
-                                        </div>
-                                    </TableCell>
-                                    <TableCell>{member.role}</TableCell>
-                                    <TableCell>
-                                        {member.is_active ? (
-                                            <Badge variant="secondary">
-                                                Aktiven
-                                            </Badge>
-                                        ) : (
-                                            <Badge variant="outline">
-                                                Onemogočen
-                                            </Badge>
-                                        )}
-                                    </TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-
-                    {invitations.length > 0 && (
-                        <div className="space-y-1 text-sm">
-                            <div className="font-medium">Čakajoča vabila</div>
-                            {invitations.map((invitation) => (
-                                <div
-                                    key={invitation.id}
-                                    className="text-muted-foreground"
-                                >
-                                    {invitation.email} · {invitation.role} ·{' '}
-                                    {invitation.is_expired
-                                        ? 'poteklo'
-                                        : `velja do ${formatDate(invitation.expires_at)}`}
-                                </div>
-                            ))}
-                        </div>
-                    )}
-                </section>
+                <CompanyMembers
+                    companyId={company.id}
+                    members={members}
+                    invitations={invitations}
+                    roles={roles}
+                />
             </div>
         </>
     );

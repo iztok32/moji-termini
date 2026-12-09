@@ -4,18 +4,18 @@ namespace Tests\Concerns;
 
 use App\Actions\Companies\AddMember;
 use App\Actions\Companies\CreateCompany;
-use App\Enums\Plan;
 use App\Models\Company;
+use App\Models\Plan;
 use App\Models\User;
 use Illuminate\Support\Str;
 
 trait CreatesCompanies
 {
-    protected function createCompany(Plan $plan = Plan::Business, ?User $owner = null, ?string $name = null): Company
+    protected function createCompany(string $plan = 'business', ?User $owner = null, ?string $name = null): Company
     {
         $name ??= 'Podjetje '.Str::random(6);
 
-        return app(CreateCompany::class)->handle($name, Str::slug($name), $plan, $owner ?? User::factory()->create());
+        return app(CreateCompany::class)->handle($name, Str::slug($name), Plan::byKey($plan), $owner ?? User::factory()->create());
     }
 
     /**

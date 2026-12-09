@@ -5,8 +5,8 @@ namespace Tests\Feature\Authorization;
 use App\Actions\Companies\AddMember;
 use App\Authorization\ModuleRegistry;
 use App\Authorization\RoleTemplates;
-use App\Enums\Plan;
 use App\Enums\RoleType;
+use App\Models\Plan;
 use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -20,15 +20,15 @@ class PermissionMatrixTest extends TestCase
     use CreatesCompanies, RefreshDatabase;
 
     /**
-     * @return array<string, array{string, Plan}>
+     * @return array<string, array{string, string}>
      */
     public static function templates(): array
     {
         $cases = [];
 
         foreach ([RoleTemplates::OWNER, RoleTemplates::MANAGER, RoleTemplates::STAFF] as $role) {
-            foreach (Plan::cases() as $plan) {
-                $cases["{$role} / {$plan->value}"] = [$role, $plan];
+            foreach (['basic', 'pro', 'business'] as $plan) {
+                $cases["{$role} / {$plan}"] = [$role, $plan];
             }
         }
 
@@ -39,9 +39,10 @@ class PermissionMatrixTest extends TestCase
      * Vsaka pravica iz registra za vsako predlogo vloge in vsak paket.
      */
     #[DataProvider('templates')]
-    public function test_role_templates_grant_exactly_their_permissions(string $roleName, Plan $plan): void
+    public function test_role_templates_grant_exactly_their_permissions(string $roleName, string $planKey): void
     {
-        $company = $this->createCompany($plan);
+        $company = $this->createCompany($planKey);
+        $plan = Plan::byKey($planKey);
         $user = $roleName === RoleTemplates::OWNER ? $this->ownerOf($company) : $this->memberOf($company, $roleName);
 
         $template = collect(RoleTemplates::all())->firstWhere('name', $roleName);
@@ -51,7 +52,7 @@ class PermissionMatrixTest extends TestCase
             $inPlan = in_array(ModuleRegistry::moduleOf($permission), $planModules, true);
             $granted = $template['type'] === RoleType::Owner || in_array($permission, $template['permissions'], true);
 
-            $this->assertSame($inPlan && $granted, $user->can($permission), "{$roleName} / {$plan->value}: {$permission}");
+            $this->assertSame($inPlan && $granted, $user->can($permission), "{$roleName} / {$planKey}: {$permission}");
         }
     }
 
@@ -101,7 +102,7 @@ class PermissionMatrixTest extends TestCase
 
     public function test_module_override_enables_and_disables_modules_regardless_of_plan(): void
     {
-        $company = $this->createCompany(Plan::Basic);
+        $company = $this->createCompany('basic');
         $owner = $this->ownerOf($company);
         $company->setModule('website', true);
         $company->setModule('billing', false);
@@ -112,7 +113,7 @@ class PermissionMatrixTest extends TestCase
 
     public function test_stored_permission_of_a_module_outside_the_plan_is_ignored(): void
     {
-        $company = $this->createCompany(Plan::Basic);
+        $company = $this->createCompany('basic');
         $role = Role::factory()->create(['company_id' => $company->id]);
         $role->syncPermissions(['website.edit']);
 

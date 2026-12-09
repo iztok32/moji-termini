@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Platform;
 
 use App\Actions\Companies\CreateCompany;
 use App\Authorization\ModuleRegistry;
-use App\Enums\Plan;
 use App\Enums\RoleType;
 use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\Invitation;
 use App\Models\Membership;
+use App\Models\Plan;
+use App\Models\Role;
 use App\Models\User;
 use App\Rules\CompanySlug;
 use App\Services\Audit;
@@ -46,7 +47,7 @@ class CompanyController extends Controller
                 'id' => $company->id,
                 'name' => $company->name,
                 'slug' => $company->slug,
-                'plan' => $company->plan->value,
+                'plan' => $company->plan->key,
                 'is_active' => $company->is_active,
                 'members_count' => (int) $company->getAttribute('active_members_count'),
                 'owners' => $owners[$company->id] ?? [],
@@ -65,7 +66,7 @@ class CompanyController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'slug' => ['required', 'string', new CompanySlug, Rule::unique('companies', 'slug')],
-            'plan' => ['required', Rule::enum(Plan::class)],
+            'plan' => ['required', 'string', Rule::exists('plans', 'key')->where('is_active', true)],
             'owner_email' => ['required', 'string', 'email', 'max:255'],
         ]);
 
@@ -78,12 +79,12 @@ class CompanyController extends Controller
             $company = $createCompany->handle(
                 trim((string) $data['name']),
                 (string) $data['slug'],
-                Plan::from((string) $data['plan']),
+                Plan::byKey((string) $data['plan']),
                 $owner,
             );
 
             Audit::record('company.created', $company,
-                "Ustvarjeno podjetje {$company->name} (paket {$company->plan->label()}), lastnik ".($owner ? "{$owner->name} ({$owner->email})" : "{$email} (vabilo)").'.',
+                "Ustvarjeno podjetje {$company->name} (paket {$company->plan->name}), lastnik ".($owner ? "{$owner->name} ({$owner->email})" : "{$email} (vabilo)").'.',
                 $company);
 
             if ($owner === null) {
@@ -117,7 +118,7 @@ class CompanyController extends Controller
                 'id' => $company->id,
                 'name' => $company->name,
                 'slug' => $company->slug,
-                'plan' => $company->plan->value,
+                'plan' => $company->plan->key,
                 'is_active' => $company->is_active,
                 'created_at' => $company->created_at?->format('Y-m-d'),
             ],
@@ -134,9 +135,13 @@ class CompanyController extends Controller
                 'name' => $m->user->name,
                 'email' => $m->user->email,
                 'role' => $m->role->name,
+                'role_id' => $m->role_id,
                 'is_owner' => $m->role->isOwner(),
                 'is_active' => $m->is_active,
+                'joined_at' => $m->joined_at?->format('Y-m-d'),
             ]),
+            // Superadmin sme dodeliti vsako vlogo podjetja
+            'roles' => $company->roles->map(fn (Role $role) => ['id' => $role->id, 'name' => $role->name])->values(),
             'invitations' => Invitation::withoutGlobalScopes()
                 ->where('company_id', $company->id)
                 ->pending()
@@ -159,7 +164,7 @@ class CompanyController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'slug' => ['required', 'string', new CompanySlug, Rule::unique('companies', 'slug')->ignore($company->id)],
-            'plan' => ['required', Rule::enum(Plan::class)],
+            'plan' => ['required', 'string', Rule::exists('plans', 'key')],
             'is_active' => ['required', 'boolean'],
         ]);
 
@@ -168,9 +173,10 @@ class CompanyController extends Controller
         $company->update([
             'name' => trim((string) $data['name']),
             'slug' => (string) $data['slug'],
-            'plan' => Plan::from((string) $data['plan']),
+            'plan_id' => Plan::byKey((string) $data['plan'])->id,
             'is_active' => (bool) $data['is_active'],
         ]);
+        $company->load('plan');
 
         $changes = Audit::diff($before, self::auditAttributes($company));
 
@@ -266,16 +272,23 @@ class CompanyController extends Controller
         return [
             'name' => $company->name,
             'slug' => $company->slug,
-            'plan' => $company->plan->value,
+            'plan' => $company->plan->key,
             'is_active' => $company->is_active,
         ];
     }
 
     /**
+     * Paketi za izbiro pri podjetju; neaktivni so označeni (podjetje ga lahko še ima).
+     *
      * @return list<array{value: string, label: string}>
      */
     public static function plans(): array
     {
-        return array_map(fn (Plan $plan) => ['value' => $plan->value, 'label' => $plan->label()], Plan::cases());
+        return array_values(Plan::query()->ordered()->get()
+            ->map(fn (Plan $plan) => [
+                'value' => $plan->key,
+                'label' => $plan->is_active ? $plan->name : "{$plan->name} (neaktiven)",
+            ])
+            ->all());
     }
 }

@@ -26,12 +26,12 @@ type Props = {
 export default function Modules({ plans, companies_per_plan, modules }: Props) {
     return (
         <>
-            <Head title="Moduli in paketi" />
+            <Head title="Moduli" />
 
             <div className="flex flex-col gap-6 p-4">
                 <Heading
-                    title="Moduli in paketi"
-                    description="Moduli in pravice so določeni v kodi (config/modules.php); posameznemu podjetju jih lahko vklopite ali izklopite pri podjetju."
+                    title="Moduli"
+                    description="Moduli in pravice so določeni v kodi (config/modules.php). Katere module vsebuje paket, nastavite pri paketu; posameznemu podjetju jih lahko vklopite ali izklopite pri podjetju."
                 />
 
                 <Table>
@@ -89,5 +89,5 @@ export default function Modules({ plans, companies_per_plan, modules }: Props) {
 }
 
 Modules.layout = {
-    breadcrumbs: [{ title: 'Moduli in paketi', href: modulesIndex() }],
+    breadcrumbs: [{ title: 'Moduli', href: modulesIndex() }],
 };

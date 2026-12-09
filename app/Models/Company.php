@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Authorization\ModuleRegistry;
-use App\Enums\Plan;
 use Database\Factories\CompanyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
@@ -16,12 +16,13 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string $slug
- * @property Plan $plan
+ * @property int $plan_id
+ * @property-read Plan $plan
  * @property bool $is_active
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'slug', 'plan', 'is_active'])]
+#[Fillable(['name', 'slug', 'plan_id', 'is_active'])]
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
@@ -33,9 +34,45 @@ class Company extends Model
     protected function casts(): array
     {
         return [
-            'plan' => Plan::class,
             'is_active' => 'boolean',
         ];
+    }
+
+    /**
+     * @return BelongsTo<Plan, $this>
+     */
+    public function plan(): BelongsTo
+    {
+        return $this->belongsTo(Plan::class);
+    }
+
+    /**
+     * Ali paket dovoli še enega zaposlenega (aktivni člani + odprta vabila).
+     */
+    public function canAddMember(): bool
+    {
+        $limit = $this->plan->max_members;
+
+        if ($limit === null) {
+            return true;
+        }
+
+        $members = $this->members()->wherePivot('is_active', true)->count();
+        $invitations = Invitation::withoutGlobalScopes()->where('company_id', $this->id)->pending()
+            ->where('expires_at', '>', now())->count();
+
+        return $members + $invitations < $limit;
+    }
+
+    /**
+     * Ali paket dovoli še eno ponudbo (tip rezervacij).
+     */
+    public function canAddOffer(): bool
+    {
+        $limit = $this->plan->max_offers;
+
+        return $limit === null
+            || ResourceType::withoutGlobalScopes()->where('company_id', $this->id)->count() < $limit;
     }
 
     /**

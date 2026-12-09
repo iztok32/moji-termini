@@ -1,4 +1,5 @@
 import { Head, Link, usePage } from '@inertiajs/react';
+import { useState } from 'react';
 import {
     ArrowRight,
     Building2,
@@ -7,6 +8,8 @@ import {
     ShieldCheck,
     Sparkles,
 } from 'lucide-react';
+import PlanCard from '@/components/plan-card';
+import type { Billing } from '@/components/plan-card';
 import AuroraBackground from '@/components/public/aurora-background';
 import { WeekVisual } from '@/components/public/auth-visuals';
 import PublicHeader from '@/components/public/public-header';
@@ -15,6 +18,7 @@ import { tint } from '@/lib/colors';
 import { MODE_ICONS, offerIcon } from '@/lib/offer-icons';
 import { dashboard, login, register } from '@/routes';
 import { company as companyPage } from '@/routes/site';
+import type { PublicPlan } from '@/types';
 import type { BookingMode } from '@/types/offer';
 
 type CompanyCard = {
@@ -79,8 +83,16 @@ const BENEFITS = [
     },
 ];
 
-export default function Welcome({ companies }: { companies: CompanyCard[] }) {
+export default function Welcome({
+    companies,
+    plans,
+}: {
+    companies: CompanyCard[];
+    plans: PublicPlan[];
+}) {
     const { auth } = usePage().props;
+    const [billing, setBilling] = useState<Billing>('monthly');
+    const hasYearly = plans.some((plan) => plan.price_yearly !== null);
 
     return (
         <>
@@ -266,6 +278,95 @@ export default function Welcome({ companies }: { companies: CompanyCard[] }) {
                                             )}
                                         </div>
                                     </Link>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                )}
+
+                {/* Cenik za podjetja */}
+                {plans.length > 0 && (
+                    <section id="cenik" className="relative overflow-hidden">
+                        <AuroraBackground
+                            icons={false}
+                            className="opacity-60"
+                        />
+                        <div className="relative mx-auto max-w-6xl px-4 py-20">
+                            <div className="mx-auto max-w-2xl text-center">
+                                <h2 className="text-3xl font-semibold tracking-tight">
+                                    Paketi za podjetja
+                                </h2>
+                                <p className="mt-3 text-muted-foreground">
+                                    Za stranke je rezerviranje brezplačno.
+                                    Podjetje izbere paket, ki ustreza njegovi
+                                    velikosti.
+                                </p>
+
+                                {hasYearly && (
+                                    <div className="mt-6 inline-flex rounded-full border bg-card/70 p-1 text-sm backdrop-blur">
+                                        {(['monthly', 'yearly'] as const).map(
+                                            (value) => (
+                                                <button
+                                                    key={value}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        setBilling(value)
+                                                    }
+                                                    className={
+                                                        billing === value
+                                                            ? 'rounded-full bg-primary px-4 py-1.5 font-medium text-primary-foreground'
+                                                            : 'rounded-full px-4 py-1.5 text-muted-foreground hover:text-foreground'
+                                                    }
+                                                >
+                                                    {value === 'monthly'
+                                                        ? 'Mesečno'
+                                                        : 'Letno'}
+                                                </button>
+                                            ),
+                                        )}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div
+                                className={`mx-auto mt-12 grid max-w-5xl gap-6 ${
+                                    plans.length >= 3
+                                        ? 'md:grid-cols-3'
+                                        : plans.length === 2
+                                          ? 'md:grid-cols-2'
+                                          : 'max-w-sm'
+                                }`}
+                            >
+                                {plans.map((plan) => (
+                                    <PlanCard
+                                        key={plan.key}
+                                        plan={plan}
+                                        billing={billing}
+                                        className="bg-card/85 backdrop-blur"
+                                        action={
+                                            <Button
+                                                asChild
+                                                className="w-full"
+                                                variant={
+                                                    plan.is_featured
+                                                        ? 'default'
+                                                        : 'outline'
+                                                }
+                                            >
+                                                <Link
+                                                    href={
+                                                        auth.user
+                                                            ? dashboard()
+                                                            : register()
+                                                    }
+                                                >
+                                                    {auth.user
+                                                        ? 'Nadzorna plošča'
+                                                        : 'Začnite zdaj'}
+                                                </Link>
+                                            </Button>
+                                        }
+                                    />
                                 ))}
                             </div>
                         </div>

@@ -202,8 +202,11 @@ Izvedba (2. faza, `app/Services`):
 **Platforma** (samo superadmin)
 
 - _Podjetja_: seznam, ustvarjanje (z lastnikom), paket, vklop/izklop modulov (`company_modules`),
-  aktivno/neaktivno, vstop v podjetje (preklop aktivnega podjetja).
+  aktivno/neaktivno, vstop v podjetje (preklop aktivnega podjetja), urejanje zaposlenih (vloga, dostop,
+  odstranitev) in vabil brez vstopa v podjetje – superadmin deluje kot lastnik, podjetje mora obdržati
+  aktivnega lastnika.
 - _Uporabniki_: seznam vseh, članstva, `is_superadmin`.
+- _Paketi_: cena (mesečna, letna), ugodnosti za cenik, moduli, omejitve, aktiven/v ceniku/priporočen.
 - _Moduli_: pregled registra (samo branje) – kateri paketi jih vsebujejo.
 
 Izvedba (3. faza): poti `/platform/...` (`platform.*`) z middlewarom `superadmin`; test preveri, da ga ima
@@ -254,8 +257,8 @@ platforme (`/platform/audit`) vidi samo superadmin. Pravila hrambe (brisanje sta
 
 ## 12. Odločitve (8. 12. 2026)
 
-1. **Paketi** so v kodi (`App\Enums\Plan` + `plans` v `config/modules.php`); izjeme za posamezno podjetje
-   so v `company_modules`.
+1. **Paketi** so v tabeli `plans` (od 9. 12. 2026; prej v kodi): cena, ugodnosti, moduli in omejitve
+   (zaposleni, ponudbe) se urejajo v Platformi → Paketi. Izjeme za posamezno podjetje so v `company_modules`.
 2. **Ena vloga na člana.** Več vlog se lahko doda kasneje brez spremembe pravila (unija pravic).
 3. **Zaposleni ima vedno uporabniški račun**; neaktiven član nima dostopa do podjetja.
 4. **Vstop superadmina v podjetje se beleži** v revizijski dnevnik (4. faza).

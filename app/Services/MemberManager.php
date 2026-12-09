@@ -169,6 +169,11 @@ final class MemberManager
             ->first() ?? new Invitation(['company_id' => $company->id, 'email' => $email]);
 
         $renewed = $invitation->exists;
+
+        if (! $renewed && ! $company->canAddMember()) {
+            throw ValidationException::withMessages(['email' => "Paket {$company->plan->name} dovoli največ {$company->plan->max_members} zaposlenih (skupaj z odprtimi vabili)."]);
+        }
+
         $invitation = $this->send($invitation, $role, $inviter);
 
         Audit::record($renewed ? 'invitation.resent' : 'invitation.sent', $company,

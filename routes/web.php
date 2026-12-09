@@ -16,7 +16,9 @@ use App\Http\Controllers\Company\WorkingHoursController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Platform\AuditLogController as PlatformAuditLogController;
 use App\Http\Controllers\Platform\CompanyController as PlatformCompanyController;
+use App\Http\Controllers\Platform\CompanyMemberController as PlatformCompanyMemberController;
 use App\Http\Controllers\Platform\ModuleController as PlatformModuleController;
+use App\Http\Controllers\Platform\PlanController as PlatformPlanController;
 use App\Http\Controllers\Platform\UserController as PlatformUserController;
 use App\Http\Controllers\Site\BookingFlowController;
 use App\Http\Controllers\Site\CompanyPageController;
@@ -102,9 +104,21 @@ Route::middleware(['auth', 'verified', 'superadmin'])->prefix('platform')->name(
     Route::get('companies/{company}', [PlatformCompanyController::class, 'edit'])->name('companies.edit');
     Route::put('companies/{company}', [PlatformCompanyController::class, 'update'])->name('companies.update');
     Route::put('companies/{company}/modules', [PlatformCompanyController::class, 'updateModules'])->name('companies.modules.update');
+    Route::patch('companies/{company}/members/{member}', [PlatformCompanyMemberController::class, 'update'])->name('companies.members.update');
+    Route::delete('companies/{company}/members/{member}', [PlatformCompanyMemberController::class, 'destroy'])->name('companies.members.destroy');
+    Route::post('companies/{company}/invitations', [PlatformCompanyMemberController::class, 'invite'])->name('companies.invitations.store');
+    Route::post('companies/{company}/invitations/{invitation}/resend', [PlatformCompanyMemberController::class, 'resendInvitation'])->name('companies.invitations.resend');
+    Route::delete('companies/{company}/invitations/{invitation}', [PlatformCompanyMemberController::class, 'cancelInvitation'])->name('companies.invitations.destroy');
 
     Route::get('users', [PlatformUserController::class, 'index'])->name('users.index');
     Route::patch('users/{user}', [PlatformUserController::class, 'update'])->name('users.update');
+
+    Route::get('plans', [PlatformPlanController::class, 'index'])->name('plans.index');
+    Route::get('plans/create', [PlatformPlanController::class, 'create'])->name('plans.create');
+    Route::post('plans', [PlatformPlanController::class, 'store'])->name('plans.store');
+    Route::get('plans/{plan}', [PlatformPlanController::class, 'edit'])->name('plans.edit');
+    Route::put('plans/{plan}', [PlatformPlanController::class, 'update'])->name('plans.update');
+    Route::delete('plans/{plan}', [PlatformPlanController::class, 'destroy'])->name('plans.destroy');
 
     Route::get('modules', [PlatformModuleController::class, 'index'])->name('modules.index');
     Route::get('audit', [PlatformAuditLogController::class, 'index'])->name('audit.index');

@@ -15,6 +15,7 @@ use App\Support\BookingPresets;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -71,6 +72,10 @@ class ResourceTypeController extends Controller
         ]);
 
         $company = $this->company($request);
+
+        if (! $company->canAddOffer()) {
+            throw ValidationException::withMessages(['name' => "Paket {$company->plan->name} dovoli največ {$company->plan->max_offers} ponudb. Za več ponudb izberite večji paket."]);
+        }
 
         if (! empty($data['preset'])) {
             $type = BookingPresets::apply($company, $data['preset'], (bool) ($data['with_samples'] ?? false), ['name' => $data['name']]);

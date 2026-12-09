@@ -3,7 +3,6 @@
 namespace Tests\Feature\Platform;
 
 use App\Authorization\RoleTemplates;
-use App\Enums\Plan;
 use App\Models\Company;
 use App\Models\Invitation;
 use App\Models\User;
@@ -52,7 +51,7 @@ class CompanyAdministrationTest extends TestCase
             ->assertRedirect();
 
         $company = Company::where('slug', 'frizerstvo-ceh')->firstOrFail();
-        $this->assertSame(Plan::Pro, $company->plan);
+        $this->assertSame('pro', $company->plan->key);
         $this->assertTrue($owner->refresh()->can('settings.edit'));
         $this->assertSame($company->id, $owner->current_company_id);
         $this->assertCount(3, $company->roles);
@@ -118,7 +117,7 @@ class CompanyAdministrationTest extends TestCase
 
     public function test_plan_change_and_deactivation_apply_immediately(): void
     {
-        $company = $this->createCompany(Plan::Business);
+        $company = $this->createCompany('business');
         $owner = $this->ownerOf($company);
 
         $this->actingAs($this->admin)->put(route('platform.companies.update', $company), [
@@ -134,7 +133,7 @@ class CompanyAdministrationTest extends TestCase
 
     public function test_module_overrides(): void
     {
-        $company = $this->createCompany(Plan::Basic);
+        $company = $this->createCompany('basic');
         $owner = $this->ownerOf($company);
 
         $this->actingAs($this->admin)->put(route('platform.companies.modules.update', $company), [

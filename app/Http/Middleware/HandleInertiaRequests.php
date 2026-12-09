@@ -73,7 +73,7 @@ class HandleInertiaRequests extends Middleware
                 'id' => $company->id,
                 'name' => $company->name,
                 'slug' => $company->slug,
-                'plan' => $company->plan->value,
+                'plan' => $company->plan->key,
                 'role' => $role ? ['id' => $role->id, 'name' => $role->name, 'type' => $role->type->value] : null,
             ] : null,
             'companies' => $contexts->accessibleCompanies($user)

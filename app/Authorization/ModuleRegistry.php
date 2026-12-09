@@ -2,14 +2,14 @@
 
 namespace App\Authorization;
 
-use App\Enums\Plan;
+use App\Models\Plan;
 use Illuminate\Support\Str;
 
 /**
  * Branje registra modulov in pravic iz config/modules.php.
  *
  * @phpstan-type NavDefinition array{route: string, icon: string, order: int}
- * @phpstan-type ModuleDefinition array{label: string, actions: list<string>, nav?: NavDefinition, plans?: list<string>}
+ * @phpstan-type ModuleDefinition array{label: string, actions: list<string>, nav?: NavDefinition}
  */
 final class ModuleRegistry
 {
@@ -87,20 +87,12 @@ final class ModuleRegistry
     }
 
     /**
-     * Moduli, ki jih vsebuje paket.
+     * Moduli, ki jih vsebuje paket (v vrstnem redu registra; neznani moduli se preskočijo).
      *
      * @return list<string>
      */
     public static function modulesForPlan(Plan $plan): array
     {
-        $modules = [];
-
-        foreach (self::modules() as $key => $module) {
-            if (! isset($module['plans']) || in_array($plan->value, $module['plans'], true)) {
-                $modules[] = $key;
-            }
-        }
-
-        return $modules;
+        return array_values(array_intersect(array_keys(self::modules()), $plan->modules));
     }
 }

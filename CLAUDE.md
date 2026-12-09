@@ -17,6 +17,9 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
 - Administrator določa pravila in delovanje vsakega podjetja posebej (nastavitve na ravni podjetja).
 - Predstavitvena stran podjetja je na poddomeni (`firma.moji-termini.si`) ali poti (`/firma`) —
   odvisno od nastavitev in mesečnega paketa podjetja.
+- Paketi so v tabeli `plans` (model `Plan`, ključ `key` je stalen): cena v centih, ugodnosti, moduli
+  (`modules`) in omejitve (`max_members`, `max_offers`; null = neomejeno). Ureja jih superadmin v
+  Platformi → Paketi; javni aktivni paketi so v ceniku na domači strani.
 - Podatki podjetij so ločeni: vsaka poizvedba po podatkih podjetja mora biti omejena na aktivno podjetje
   (modeli podjetja uporabljajo trait `BelongsToCompany`).
 - Vloge in pravice: zasnova je v `docs/zasnova/vloge-in-pravice.md`. Moduli in pravice (`modul.akcija`)

@@ -8,7 +8,6 @@
  *
  * - actions: akcije modula
  * - nav:     element menija (ime poti, ikona, vrstni red); poti, ki še ne obstaja, meni preskoči
- * - plans:   paketi, ki modul vsebujejo; brez ključa = vsi paketi
  */
 
 return [
@@ -56,7 +55,6 @@ return [
             'label' => 'Predstavitvena stran',
             'actions' => ['view', 'edit'],
             'nav' => ['route' => 'company.website.edit', 'icon' => 'globe', 'order' => 70],
-            'plans' => ['pro', 'business'],
         ],
 
         'settings' => [
@@ -96,7 +94,8 @@ return [
     'platform_nav' => [
         ['label' => 'Podjetja', 'route' => 'platform.companies.index', 'icon' => 'building'],
         ['label' => 'Uporabniki', 'route' => 'platform.users.index', 'icon' => 'users'],
-        ['label' => 'Moduli in paketi', 'route' => 'platform.modules.index', 'icon' => 'blocks'],
+        ['label' => 'Paketi', 'route' => 'platform.plans.index', 'icon' => 'package'],
+        ['label' => 'Moduli', 'route' => 'platform.modules.index', 'icon' => 'blocks'],
         ['label' => 'Dnevnik sprememb', 'route' => 'platform.audit.index', 'icon' => 'history'],
     ],
 
