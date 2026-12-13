@@ -22,6 +22,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import type { OfferEditProps, OfferService } from '@/types/offer';
+import { t } from '@/lib/i18n';
 
 /** Storitve s trajanjem (frizer: striženje 30 min, barvanje 90 min …). */
 export default function ServicesTab(props: OfferEditProps) {
@@ -29,14 +30,16 @@ export default function ServicesTab(props: OfferEditProps) {
     const [editing, setEditing] = useState<OfferService | 'new' | null>(null);
     const resourceNames = (ids: number[]) =>
         ids.length === 0
-            ? `vsi (${type.resource_label_display.toLowerCase()})`
+            ? t('vsi (:resources)', {
+                  resources: type.resource_label_display.toLowerCase(),
+              })
             : resources
                   .filter((r) => ids.includes(r.id))
                   .map((r) => r.name)
                   .join(', ');
 
     const destroy = (service: OfferService) => {
-        if (confirm(`Izbrišem storitev ${service.name}?`)) {
+        if (confirm(t('Izbrišem storitev :name?', { name: service.name }))) {
             router.delete(ServiceController.destroy(service.id).url, {
                 preserveScroll: true,
             });
@@ -47,20 +50,21 @@ export default function ServicesTab(props: OfferEditProps) {
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
                 <p className="text-sm text-muted-foreground">
-                    Stranka izbere storitev, sistem pa ponudi proste začetke
-                    glede na delovni čas in obstoječe rezervacije.
+                    {t(
+                        'Stranka izbere storitev, sistem pa ponudi proste začetke glede na delovni čas in obstoječe rezervacije.',
+                    )}
                 </p>
                 {can.edit && (
                     <Button size="sm" onClick={() => setEditing('new')}>
                         <Plus />
-                        Dodaj storitev
+                        {t('Dodaj storitev')}
                     </Button>
                 )}
             </div>
 
             {services.length === 0 ? (
                 <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                    Ni še storitev.
+                    {t('Ni še storitev.')}
                 </div>
             ) : (
                 <div className="divide-y rounded-xl border">
@@ -76,21 +80,26 @@ export default function ServicesTab(props: OfferEditProps) {
                                     </span>
                                     {!service.is_active && (
                                         <Badge variant="secondary">
-                                            Izklopljena
+                                            {t('Izklopljena')}
                                         </Badge>
                                     )}
                                 </div>
                                 <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
-                                    <span>{service.duration_minutes} min</span>
+                                    <span>
+                                        {t(':count min', {
+                                            count: service.duration_minutes,
+                                        })}
+                                    </span>
                                     {service.buffer_minutes > 0 && (
                                         <span>
-                                            + {service.buffer_minutes} min
-                                            priprave
+                                            {t('+ :count min priprave', {
+                                                count: service.buffer_minutes,
+                                            })}
                                         </span>
                                     )}
                                     <span>{formatPrice(service.price)}</span>
                                     <span>
-                                        Izvajalci:{' '}
+                                        {t('Izvajalci:')}{' '}
                                         {resourceNames(service.resource_ids)}
                                     </span>
                                 </p>
@@ -100,7 +109,7 @@ export default function ServicesTab(props: OfferEditProps) {
                                     <Button
                                         size="icon"
                                         variant="ghost"
-                                        aria-label="Uredi"
+                                        aria-label={t('Uredi')}
                                         onClick={() => setEditing(service)}
                                     >
                                         <Pencil />
@@ -108,7 +117,7 @@ export default function ServicesTab(props: OfferEditProps) {
                                     <Button
                                         size="icon"
                                         variant="ghost"
-                                        aria-label="Izbriši"
+                                        aria-label={t('Izbriši')}
                                         onClick={() => destroy(service)}
                                     >
                                         <Trash2 />
@@ -166,11 +175,11 @@ function ServiceDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {service ? service.name : 'Nova storitev'}
+                            {service ? service.name : t('Nova storitev')}
                         </DialogTitle>
                     </DialogHeader>
 
-                    <Field label="Ime" htmlFor="s-name" error={e.name}>
+                    <Field label={t('Ime')} htmlFor="s-name" error={e.name}>
                         <Input
                             id="s-name"
                             value={d.name}
@@ -180,7 +189,7 @@ function ServiceDialog({
                         />
                     </Field>
                     <Field
-                        label="Opis"
+                        label={t('Opis')}
                         htmlFor="s-description"
                         error={e.description}
                     >
@@ -195,7 +204,7 @@ function ServiceDialog({
                     </Field>
                     <div className="grid gap-4 sm:grid-cols-3">
                         <Field
-                            label="Trajanje (min)"
+                            label={t('Trajanje (min)')}
                             htmlFor="s-duration"
                             error={e.duration_minutes}
                         >
@@ -214,10 +223,10 @@ function ServiceDialog({
                             />
                         </Field>
                         <Field
-                            label="Priprava (min)"
+                            label={t('Priprava (min)')}
                             htmlFor="s-buffer"
                             error={e.buffer_minutes}
-                            hint="Vir je še zaseden."
+                            hint={t('Vir je še zaseden.')}
                         >
                             <Input
                                 id="s-buffer"
@@ -234,7 +243,7 @@ function ServiceDialog({
                             />
                         </Field>
                         <Field
-                            label="Cena (€)"
+                            label={t('Cena (€)')}
                             htmlFor="s-price"
                             error={e.price}
                         >
@@ -255,10 +264,10 @@ function ServiceDialog({
                     </div>
                     {resources.length > 0 && (
                         <Field
-                            label="Izvajalci"
+                            label={t('Izvajalci')}
                             hint={
                                 d.resource_ids.length === 0
-                                    ? 'Brez izbire storitev izvajajo vsi.'
+                                    ? t('Brez izbire storitev izvajajo vsi.')
                                     : undefined
                             }
                         >
@@ -278,15 +287,15 @@ function ServiceDialog({
                         id="s-active"
                         checked={d.is_active}
                         onChange={(v) => form.setData('is_active', v)}
-                        label="Vklopljena"
+                        label={t('Vklopljena')}
                     />
 
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Prekliči
+                            {t('Prekliči')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            Shrani
+                            {t('Shrani')}
                         </Button>
                     </DialogFooter>
                 </form>

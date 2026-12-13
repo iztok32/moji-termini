@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/input-otp';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { store } from '@/routes/two-factor/login';
+import { t } from '@/lib/i18n';
 
 export default function TwoFactorChallenge() {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
@@ -24,18 +25,20 @@ export default function TwoFactorChallenge() {
     }>(() => {
         if (showRecoveryInput) {
             return {
-                title: 'Obnovitvena koda',
-                description:
+                title: t('Obnovitvena koda'),
+                description: t(
                     'Dostop do računa potrdite z eno od obnovitvenih kod, ki ste jih shranili.',
-                toggleText: 'prijavite s kodo iz aplikacije',
+                ),
+                toggleText: t('prijavite s kodo iz aplikacije'),
             };
         }
 
         return {
-            title: 'Koda za prijavo',
-            description:
+            title: t('Koda za prijavo'),
+            description: t(
                 'Vpišite kodo, ki jo prikazuje vaša aplikacija za preverjanje pristnosti.',
-            toggleText: 'prijavite z obnovitveno kodo',
+            ),
+            toggleText: t('prijavite z obnovitveno kodo'),
         };
     }, [showRecoveryInput]);
 
@@ -44,10 +47,11 @@ export default function TwoFactorChallenge() {
         description: authConfigContent.description,
         icon: Smartphone,
         visual: 'password',
-        badge: 'Dvostopenjska prijava',
-        headline: 'Še zadnji korak do vašega računa.',
-        subline:
+        badge: t('Dvostopenjska prijava'),
+        headline: t('Še zadnji korak do vašega računa.'),
+        subline: t(
             'Dvostopenjska prijava ščiti vaš račun, tudi če kdo izve vaše geslo.',
+        ),
     });
 
     const toggleRecoveryMode = (clearErrors: () => void): void => {
@@ -58,7 +62,7 @@ export default function TwoFactorChallenge() {
 
     return (
         <>
-            <Head title="Dvostopenjska prijava" />
+            <Head title={t('Dvostopenjska prijava')} />
 
             <div className="space-y-6">
                 <Form
@@ -74,7 +78,9 @@ export default function TwoFactorChallenge() {
                                     <Input
                                         name="recovery_code"
                                         type="text"
-                                        placeholder="Vpišite obnovitveno kodo"
+                                        placeholder={t(
+                                            'Vpišite obnovitveno kodo',
+                                        )}
                                         autoFocus={showRecoveryInput}
                                         required
                                     />
@@ -116,11 +122,11 @@ export default function TwoFactorChallenge() {
                                 className="w-full"
                                 disabled={processing}
                             >
-                                Nadaljuj
+                                {t('Nadaljuj')}
                             </Button>
 
                             <div className="text-center text-sm text-muted-foreground">
-                                <span>ali pa se </span>
+                                <span>{t('ali pa se')} </span>
                                 <button
                                     type="button"
                                     className="cursor-pointer text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"

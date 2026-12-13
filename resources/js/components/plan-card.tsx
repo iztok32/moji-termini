@@ -3,20 +3,24 @@ import type { ReactNode } from 'react';
 import { formatPrice } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { PublicPlan } from '@/types';
+import { lt, t } from '@/lib/i18n';
 
 export type Billing = 'monthly' | 'yearly';
 
 /** Ugodnosti paketa: vpisane ugodnosti in omejitve. */
 function benefits(plan: PublicPlan): string[] {
-    const limit = (value: number | null, one: string, many: string) =>
-        value === null
-            ? `Neomejeno ${many}`
-            : `Do ${value} ${value === 1 ? one : many}`;
+    const limit = (label: string, value: number | null) =>
+        t(label, {
+            count:
+                value === null
+                    ? t('neomejeno')
+                    : t('do :count', { count: value }),
+        });
 
     return [
         ...plan.features,
-        limit(plan.max_members, 'zaposleni', 'zaposlenih'),
-        limit(plan.max_offers, 'ponudba', 'ponudb'),
+        limit(lt('Zaposleni: :count'), plan.max_members),
+        limit(lt('Ponudbe: :count'), plan.max_offers),
     ];
 }
 
@@ -63,12 +67,12 @@ export default function PlanCard({
             {plan.is_featured && (
                 <span className="absolute -top-3 left-1/2 inline-flex -translate-x-1/2 items-center gap-1 rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground">
                     <Sparkles className="size-3" />
-                    Priporočeno
+                    {t('Priporočeno')}
                 </span>
             )}
 
             <h3 className="text-lg font-semibold">
-                {plan.name || 'Ime paketa'}
+                {plan.name || t('Ime paketa')}
             </h3>
             {plan.description && (
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -79,7 +83,7 @@ export default function PlanCard({
             <div className="mt-6 flex items-baseline gap-1.5">
                 {price === 0 ? (
                     <span className="text-4xl font-semibold tracking-tight">
-                        Brezplačno
+                        {t('Brezplačno')}
                     </span>
                 ) : (
                     <>
@@ -95,13 +99,13 @@ export default function PlanCard({
             <div className="mt-1 h-5 text-xs text-muted-foreground">
                 {saving !== null && (
                     <span className="font-medium text-emerald-600 dark:text-emerald-400">
-                        Prihranek {saving} %
+                        {t('Prihranek :saving %', { saving })}
                     </span>
                 )}
                 {billing === 'yearly' &&
                     plan.price_yearly === null &&
                     price > 0 &&
-                    'Samo mesečno plačilo'}
+                    t('Samo mesečno plačilo')}
             </div>
 
             <ul className="mt-6 flex-1 space-y-2.5 text-sm">

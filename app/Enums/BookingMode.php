@@ -22,20 +22,20 @@ enum BookingMode: string
     public function label(): string
     {
         return match ($this) {
-            self::Timeslot => 'Termini s kapaciteto',
-            self::Service => 'Storitve s trajanjem',
-            self::Nightly => 'Dnevi / nočitve (od–do)',
-            self::Hourly => 'Urni najem',
+            self::Timeslot => __('Termini s kapaciteto'),
+            self::Service => __('Storitve s trajanjem'),
+            self::Nightly => __('Dnevi / nočitve (od–do)'),
+            self::Hourly => __('Urni najem'),
         };
     }
 
     public function example(): string
     {
         return match ($this) {
-            self::Timeslot => 'Ure jahanja, skupinska vadba, delavnice',
-            self::Service => 'Frizer, masaža, posveti',
-            self::Nightly => 'Sobe, počitniške hiške, najem avta ali opreme',
-            self::Hourly => 'Igrišča, dvorane, sejne sobe',
+            self::Timeslot => __('Ure jahanja, skupinska vadba, delavnice'),
+            self::Service => __('Frizer, masaža, posveti'),
+            self::Nightly => __('Sobe, počitniške hiške, najem avta ali opreme'),
+            self::Hourly => __('Igrišča, dvorane, sejne sobe'),
         };
     }
 

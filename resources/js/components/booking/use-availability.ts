@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { t } from '@/lib/i18n';
 
 type Params = Record<string, string | number | null | undefined>;
 
@@ -45,7 +46,9 @@ export function useAvailability<T>(
                 const body = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(body?.message ?? 'Napaka pri nalaganju.');
+                    throw new Error(
+                        body?.message ?? t('Napaka pri nalaganju.'),
+                    );
                 }
 
                 setData(body as T);

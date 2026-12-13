@@ -19,6 +19,7 @@ import {
 } from '@/routes/company/closures';
 import { edit as offerEdit } from '@/routes/company/resource-types';
 import { index } from '@/routes/company/schedule';
+import { t, lt } from '@/lib/i18n';
 
 type ClosureRow = {
     id: number;
@@ -58,27 +59,31 @@ export default function ScheduleIndex({
 }: Props) {
     return (
         <>
-            <Head title="Urnik" />
+            <Head title={t('Urnik')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <Heading
-                    title="Urnik"
-                    description="Prazniki, dopusti, servis … V času zaprtja ni mogoče rezervirati."
+                    title={t('Urnik')}
+                    description={t(
+                        'Prazniki, dopusti, servis … V času zaprtja ni mogoče rezervirati.',
+                    )}
                 />
 
                 {can_edit_offer && types.length > 0 && (
                     <div className="rounded-lg border bg-muted/30 p-3 text-sm">
                         <span className="text-muted-foreground">
-                            Delovni čas nastavite pri posamezni ponudbi:{' '}
+                            {t(
+                                'Delovni čas nastavite pri posamezni ponudbi:',
+                            )}{' '}
                         </span>
-                        {types.map((t, i) => (
-                            <span key={t.id}>
+                        {types.map((item, i) => (
+                            <span key={item.id}>
                                 {i > 0 && ', '}
                                 <Link
-                                    href={offerEdit(t.slug)}
+                                    href={offerEdit(item.slug)}
                                     className="font-medium underline-offset-4 hover:underline"
                                 >
-                                    {t.name}
+                                    {item.name}
                                 </Link>
                             </span>
                         ))}
@@ -90,7 +95,7 @@ export default function ScheduleIndex({
                 )}
 
                 <section className="space-y-3">
-                    <h2 className="text-base font-semibold">Zaprtja</h2>
+                    <h2 className="text-base font-semibold">{t('Zaprtja')}</h2>
                     <ClosureList closures={closures} canEdit={can_edit} />
                 </section>
             </div>
@@ -99,7 +104,7 @@ export default function ScheduleIndex({
 }
 
 ScheduleIndex.layout = {
-    breadcrumbs: [{ title: 'Urnik', href: index() }],
+    breadcrumbs: [{ title: lt('Urnik'), href: index() }],
 };
 
 /**
@@ -169,7 +174,7 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
         if (
             d.cancel_bookings &&
             affected?.count &&
-            !confirm(`Odpovem ${affected.count} rezervacij?`)
+            !confirm(t('Odpovem :count rezervacij?', { count: affected.count }))
         ) {
             return;
         }
@@ -195,7 +200,7 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
             className="grid gap-4 rounded-lg border bg-card p-4 md:grid-cols-2"
         >
             <Field
-                label="Velja za"
+                label={t('Velja za')}
                 htmlFor="resource_type_id"
                 error={form.errors.resource_type_id}
             >
@@ -211,16 +216,16 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                         })
                     }
                 >
-                    <option value="">Celotno podjetje</option>
-                    {types.map((t) => (
-                        <option key={t.id} value={t.id}>
-                            {t.name}
+                    <option value="">{t('Celotno podjetje')}</option>
+                    {types.map((item) => (
+                        <option key={item.id} value={item.id}>
+                            {item.name}
                         </option>
                     ))}
                 </select>
             </Field>
             <Field
-                label="Vir"
+                label={t('Vir')}
                 htmlFor="resource_id"
                 error={form.errors.resource_id}
             >
@@ -236,7 +241,7 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                     }
                 >
                     <option value="">
-                        {d.resource_type_id ? 'Vsi viri te ponudbe' : '—'}
+                        {d.resource_type_id ? t('Vsi viri te ponudbe') : '—'}
                     </option>
                     {visibleResources.map((r) => (
                         <option key={r.id} value={r.id}>
@@ -257,12 +262,14 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                             ends_at: '',
                         })
                     }
-                    label="Cel dan"
-                    description="Zaprto od začetka prvega do konca zadnjega dne."
+                    label={t('Cel dan')}
+                    description={t(
+                        'Zaprto od začetka prvega do konca zadnjega dne.',
+                    )}
                 />
             </div>
             <Field
-                label={d.all_day ? 'Prvi dan' : 'Od'}
+                label={d.all_day ? t('Prvi dan') : t('Od')}
                 htmlFor="starts_at"
                 error={form.errors.starts_at}
             >
@@ -274,7 +281,7 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                 />
             </Field>
             <Field
-                label={d.all_day ? 'Zadnji dan' : 'Do'}
+                label={d.all_day ? t('Zadnji dan') : t('Do')}
                 htmlFor="ends_at"
                 error={form.errors.ends_at}
             >
@@ -286,7 +293,7 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                 />
             </Field>
             <Field
-                label="Razlog"
+                label={t('Razlog')}
                 htmlFor="reason"
                 error={form.errors.reason}
                 className="md:col-span-2"
@@ -295,7 +302,7 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                     id="reason"
                     value={d.reason}
                     onChange={(e) => form.setData('reason', e.target.value)}
-                    placeholder="npr. dopust, servis, praznik"
+                    placeholder={t('npr. dopust, servis, praznik')}
                 />
             </Field>
 
@@ -303,7 +310,8 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                 <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm md:col-span-2 dark:border-amber-500/40 dark:bg-amber-500/10">
                     <p className="flex items-center gap-2 font-medium text-amber-900 dark:text-amber-200">
                         <AlertTriangle className="size-4" />
-                        Aktivne rezervacije v tem obdobju: {affected.count}
+                        {t('Aktivne rezervacije v tem obdobju:')}{' '}
+                        {affected.count}
                     </p>
                     <ul className="space-y-0.5 text-xs text-amber-900/80 dark:text-amber-100/80">
                         {affected.bookings.map((b) => (
@@ -320,13 +328,16 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                             id="cancel_bookings"
                             checked={d.cancel_bookings}
                             onChange={(v) => form.setData('cancel_bookings', v)}
-                            label="Odpovej te rezervacije"
-                            description="Sicer rezervacije ostanejo in stranke obvestite sami."
+                            label={t('Odpovej te rezervacije')}
+                            description={t(
+                                'Sicer rezervacije ostanejo in stranke obvestite sami.',
+                            )}
                         />
                     ) : (
                         <p className="text-xs text-amber-900/80 dark:text-amber-100/80">
-                            Rezervacije ostanejo. Obvestite stranke ali prosite
-                            nekoga, ki upravlja rezervacije.
+                            {t(
+                                'Rezervacije ostanejo. Obvestite stranke ali prosite nekoga, ki upravlja rezervacije.',
+                            )}
                         </p>
                     )}
                 </div>
@@ -339,8 +350,10 @@ function ClosureForm({ types, resources }: Pick<Props, 'types' | 'resources'>) {
                     disabled={form.processing}
                 >
                     {d.cancel_bookings && affected?.count
-                        ? `Dodaj zaprtje in odpovej rezervacije (${affected.count})`
-                        : 'Dodaj zaprtje'}
+                        ? t('Dodaj zaprtje in odpovej rezervacije (:count)', {
+                              count: affected.count,
+                          })
+                        : t('Dodaj zaprtje')}
                 </Button>
             </div>
         </form>
@@ -356,7 +369,9 @@ function ClosureList({
     canEdit: boolean;
 }) {
     if (closures.length === 0) {
-        return <p className="text-sm text-muted-foreground">Ni zaprtij.</p>;
+        return (
+            <p className="text-sm text-muted-foreground">{t('Ni zaprtij.')}</p>
+        );
     }
 
     const describe = (c: ClosureRow) => {
@@ -385,7 +400,7 @@ function ClosureList({
                         <p className="font-medium">{describe(c)}</p>
                         <p className="text-xs text-muted-foreground">
                             {[
-                                c.resource ?? c.type ?? 'Celotno podjetje',
+                                c.resource ?? c.type ?? t('Celotno podjetje'),
                                 c.reason,
                             ]
                                 .filter(Boolean)
@@ -396,9 +411,9 @@ function ClosureList({
                         <Button
                             size="icon"
                             variant="ghost"
-                            aria-label="Izbriši zaprtje"
+                            aria-label={t('Izbriši zaprtje')}
                             onClick={() =>
-                                confirm('Izbrišem zaprtje?') &&
+                                confirm(t('Izbrišem zaprtje?')) &&
                                 router.delete(destroy.url(c.id), {
                                     preserveScroll: true,
                                 })

@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/table';
 import { firstError, formatDate } from '@/lib/format';
 import { index as usersIndex } from '@/routes/platform/users';
+import { t, lt } from '@/lib/i18n';
 
 type UserRow = {
     id: number;
@@ -43,8 +44,11 @@ type Props = {
 export default function Users({ users, filters }: Props) {
     const toggleSuperadmin = (user: UserRow) => {
         const message = user.is_superadmin
-            ? `Odvzamem ${user.name} vlogo superadmina?`
-            : `${user.name} bo imel(a) dostop do vseh podjetij in administracije platforme. Nadaljujem?`;
+            ? t('Odvzamem :name vlogo superadmina?', { name: user.name })
+            : t(
+                  ':name bo imel(a) dostop do vseh podjetij in administracije platforme. Nadaljujem?',
+                  { name: user.name },
+              );
 
         if (confirm(message)) {
             router.patch(
@@ -60,28 +64,30 @@ export default function Users({ users, filters }: Props) {
 
     return (
         <>
-            <Head title="Uporabniki" />
+            <Head title={t('Uporabniki')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <Heading
-                    title="Uporabniki"
-                    description="Vsi računi na platformi in njihova članstva v podjetjih."
+                    title={t('Uporabniki')}
+                    description={t(
+                        'Vsi računi na platformi in njihova članstva v podjetjih.',
+                    )}
                 />
 
                 <SearchForm
                     url={usersIndex().url}
                     value={filters.q}
-                    placeholder="Ime ali e-naslov"
+                    placeholder={t('Ime ali e-naslov')}
                 />
 
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Uporabnik</TableHead>
-                            <TableHead>Podjetja</TableHead>
-                            <TableHead>Registriran</TableHead>
+                            <TableHead>{t('Uporabnik')}</TableHead>
+                            <TableHead>{t('Podjetja')}</TableHead>
+                            <TableHead>{t('Registriran')}</TableHead>
                             <TableHead className="text-right">
-                                Superadmin
+                                {t('Superadmin')}
                             </TableHead>
                         </TableRow>
                     </TableHeader>
@@ -92,7 +98,7 @@ export default function Users({ users, filters }: Props) {
                                     colSpan={4}
                                     className="py-6 text-center text-muted-foreground"
                                 >
-                                    Ni uporabnikov.
+                                    {t('Ni uporabnikov.')}
                                 </TableCell>
                             </TableRow>
                         )}
@@ -103,14 +109,14 @@ export default function Users({ users, filters }: Props) {
                                         {user.name}
                                         {user.is_self && (
                                             <span className="ml-1 font-normal text-muted-foreground">
-                                                (vi)
+                                                {t('(vi)')}
                                             </span>
                                         )}
                                     </div>
                                     <div className="text-xs text-muted-foreground">
                                         {user.email}
                                         {!user.email_verified &&
-                                            ' · nepotrjen e-naslov'}
+                                            t(' · nepotrjen e-naslov')}
                                     </div>
                                 </TableCell>
                                 <TableCell className="whitespace-normal">
@@ -145,7 +151,7 @@ export default function Users({ users, filters }: Props) {
                                 </TableCell>
                                 <TableCell className="text-right">
                                     {user.is_self ? (
-                                        <Badge>Superadmin</Badge>
+                                        <Badge>{t('Superadmin')}</Badge>
                                     ) : (
                                         <Button
                                             variant={
@@ -158,7 +164,9 @@ export default function Users({ users, filters }: Props) {
                                                 toggleSuperadmin(user)
                                             }
                                         >
-                                            {user.is_superadmin ? 'Da' : 'Ne'}
+                                            {user.is_superadmin
+                                                ? t('Da')
+                                                : t('Ne')}
                                         </Button>
                                     )}
                                 </TableCell>
@@ -174,5 +182,5 @@ export default function Users({ users, filters }: Props) {
 }
 
 Users.layout = {
-    breadcrumbs: [{ title: 'Uporabniki', href: usersIndex() }],
+    breadcrumbs: [{ title: lt('Uporabniki'), href: usersIndex() }],
 };

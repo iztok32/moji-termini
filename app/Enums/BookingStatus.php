@@ -30,12 +30,12 @@ enum BookingStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'Čaka na potrditev',
-            self::Confirmed => 'Potrjena',
-            self::Cancelled => 'Odpovedana',
-            self::Rejected => 'Zavrnjena',
-            self::Completed => 'Zaključena',
-            self::NoShow => 'Ni prišel',
+            self::Pending => __('Čaka na potrditev'),
+            self::Confirmed => __('Potrjena'),
+            self::Cancelled => __('Odpovedana'),
+            self::Rejected => __('Zavrnjena'),
+            self::Completed => __('Zaključena'),
+            self::NoShow => __('Ni prišel'),
         };
     }
 }

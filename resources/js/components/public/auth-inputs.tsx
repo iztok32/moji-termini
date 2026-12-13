@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 type InputProps = ComponentProps<typeof Input>;
 
@@ -48,7 +49,7 @@ export function PasswordInput(props: Omit<InputProps, 'type'>) {
                     type="button"
                     tabIndex={-1}
                     onClick={() => setVisible((v) => !v)}
-                    aria-label={visible ? 'Skrij geslo' : 'Prikaži geslo'}
+                    aria-label={visible ? t('Skrij geslo') : t('Prikaži geslo')}
                     className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
                 >
                     {visible ? (

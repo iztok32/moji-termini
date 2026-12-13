@@ -8,6 +8,7 @@ import { offerIcon } from '@/lib/offer-icons';
 import { myBookings } from '@/routes';
 import { manage } from '@/routes/bookings';
 import type { Booking } from '@/types/booking';
+import { t, lt } from '@/lib/i18n';
 
 type MyBooking = Booking & { company: { name: string; slug: string } | null };
 
@@ -21,19 +22,23 @@ export default function MyBookings({
 }) {
     return (
         <>
-            <Head title="Moje rezervacije" />
+            <Head title={t('Moje rezervacije')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <Heading
-                    title="Moje rezervacije"
-                    description="Rezervacije, ki ste jih oddali kot stranka."
+                    title={t('Moje rezervacije')}
+                    description={t(
+                        'Rezervacije, ki ste jih oddali kot stranka.',
+                    )}
                 />
 
                 <section className="space-y-2">
-                    <h2 className="text-base font-semibold">Prihajajoče</h2>
+                    <h2 className="text-base font-semibold">
+                        {t('Prihajajoče')}
+                    </h2>
                     {upcoming.length === 0 ? (
                         <p className="text-sm text-muted-foreground">
-                            Nimate prihajajočih rezervacij.
+                            {t('Nimate prihajajočih rezervacij.')}
                         </p>
                     ) : (
                         upcoming.map((b) => <Row key={b.id} booking={b} />)
@@ -42,7 +47,9 @@ export default function MyBookings({
 
                 {past.length > 0 && (
                     <section className="space-y-2">
-                        <h2 className="text-base font-semibold">Pretekle</h2>
+                        <h2 className="text-base font-semibold">
+                            {t('Pretekle')}
+                        </h2>
                         {past.map((b) => (
                             <Row key={b.id} booking={b} />
                         ))}
@@ -54,7 +61,7 @@ export default function MyBookings({
 }
 
 MyBookings.layout = {
-    breadcrumbs: [{ title: 'Moje rezervacije', href: myBookings() }],
+    breadcrumbs: [{ title: lt('Moje rezervacije'), href: myBookings() }],
 };
 
 function Row({ booking }: { booking: MyBooking }) {

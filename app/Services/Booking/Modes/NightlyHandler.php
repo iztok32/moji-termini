@@ -106,16 +106,19 @@ class NightlyHandler implements BookingModeHandler
         $units = $type->countsDays()
             ? (int) $startDate->diffInDays($endDate) + 1
             : (int) $startDate->diffInDays($endDate);
-        $unitName = $type->countsDays() ? 'dni' : 'noči';
 
         if ($units < 1) {
-            throw new BookingException('end_date', 'Datum odhoda mora biti po datumu prihoda.');
+            throw new BookingException('end_date', __('Datum odhoda mora biti po datumu prihoda.'));
         }
         if ($units < max(1, $type->min_units)) {
-            throw new BookingException('end_date', "Najmanjše število {$unitName}: {$type->min_units}.");
+            throw new BookingException('end_date', $type->countsDays()
+                ? __('Najmanjše število dni: :count.', ['count' => $type->min_units])
+                : __('Najmanjše število noči: :count.', ['count' => $type->min_units]));
         }
         if ($type->max_units && $units > $type->max_units) {
-            throw new BookingException('end_date', "Največje število {$unitName}: {$type->max_units}.");
+            throw new BookingException('end_date', $type->countsDays()
+                ? __('Največje število dni: :count.', ['count' => $type->max_units])
+                : __('Največje število noči: :count.', ['count' => $type->max_units]));
         }
 
         $start = Carbon::parse($startDate->toDateString().' '.self::checkIn($type));
@@ -127,7 +130,7 @@ class NightlyHandler implements BookingModeHandler
         }
 
         if ($end->lte($start)) {
-            throw new BookingException('end_date', 'Datum odhoda mora biti po datumu prihoda.');
+            throw new BookingException('end_date', __('Datum odhoda mora biti po datumu prihoda.'));
         }
         if (! $privileged && ($error = $this->availability->advanceWindowError($type, $start))) {
             throw new BookingException('start_date', $error);
@@ -136,7 +139,7 @@ class NightlyHandler implements BookingModeHandler
         $label = mb_strtolower($type->resourceLabel());
         $requested = isset($input['resource_id']) ? (int) $input['resource_id'] : null;
         if (! $requested && $type->resource_selection === ResourceSelection::Customer) {
-            throw new BookingException('resource_id', "Izberite: {$label}.");
+            throw new BookingException('resource_id', __('Izberite: :label.', ['label' => $label]));
         }
 
         $quantity = (int) ($input['quantity'] ?? 1);
@@ -145,7 +148,7 @@ class NightlyHandler implements BookingModeHandler
 
         $first = $candidates->first();
         if (! $first) {
-            throw new BookingException('resource_id', "Izbrani vir ({$label}) ni na voljo.");
+            throw new BookingException('resource_id', __('Izbrani vir (:label) ni na voljo.', ['label' => $label]));
         }
 
         $ids = Availability::ids($candidates);
@@ -159,10 +162,10 @@ class NightlyHandler implements BookingModeHandler
 
         if (! $free) {
             if ($requested && ! $fitsGuests($first)) {
-                throw new BookingException('quantity', "Največje število oseb: {$first->max_guests}.");
+                throw new BookingException('quantity', __('Največje število oseb: :count.', ['count' => $first->max_guests]));
             }
 
-            throw new BookingException('start_date', 'Za izbrane datume ni prostega vira.');
+            throw new BookingException('start_date', __('Za izbrane datume ni prostega vira.'));
         }
 
         return new BookingDraft(

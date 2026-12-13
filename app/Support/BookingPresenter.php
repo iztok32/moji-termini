@@ -132,7 +132,7 @@ class BookingPresenter
                 'id' => $e->id,
                 'event' => $e->event,
                 'at' => $e->created_at?->format('Y-m-d\TH:i'),
-                'actor' => $e->user->name ?? $booking->customer_name.' (stranka)',
+                'actor' => $e->user->name ?? __(':name (stranka)', ['name' => $booking->customer_name]),
                 'text' => self::eventText($e),
                 'note' => isset($e->data['reason']) ? (string) $e->data['reason'] : null,
             ])
@@ -146,13 +146,13 @@ class BookingPresenter
 
         return match ($e->event) {
             BookingEvent::CREATED => ($data['for_customer'] ?? false)
-                ? 'Rezervacijo je vnesel član osebja ('.$status($data['status'] ?? null).')'
-                : 'Rezervacija oddana ('.$status($data['status'] ?? null).')',
-            BookingEvent::STATUS => 'Status: '.$status($data['from'] ?? null).' → '.$status($data['to'] ?? null),
+                ? __('Rezervacijo je vnesel član osebja (:status)', ['status' => $status($data['status'] ?? null)])
+                : __('Rezervacija oddana (:status)', ['status' => $status($data['status'] ?? null)]),
+            BookingEvent::STATUS => __('Status: :from → :to', ['from' => $status($data['from'] ?? null), 'to' => $status($data['to'] ?? null)]),
             BookingEvent::RESOURCE => isset($data['to'])
-                ? 'Vir: '.($data['from'] ?? '—').' → '.$data['to']
-                : 'Vir odstranjen ('.($data['from'] ?? '—').')',
-            BookingEvent::NOTES => 'Interne opombe posodobljene',
+                ? __('Vir: :from → :to', ['from' => $data['from'] ?? '—', 'to' => $data['to']])
+                : __('Vir odstranjen (:from)', ['from' => $data['from'] ?? '—']),
+            BookingEvent::NOTES => __('Interne opombe posodobljene'),
             default => $e->event,
         };
     }

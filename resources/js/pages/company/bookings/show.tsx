@@ -21,15 +21,16 @@ import { firstError } from '@/lib/format';
 import { index, status, update } from '@/routes/company/bookings';
 import type { Booking, HistoryEntry } from '@/types/booking';
 import type { Option } from '@/types/offer';
+import { t, lt } from '@/lib/i18n';
 
 type ButtonVariant = 'default' | 'destructive' | 'outline' | 'secondary';
 
 const ACTIONS: Record<string, { label: string; variant: ButtonVariant }> = {
-    confirmed: { label: 'Potrdi', variant: 'default' },
-    completed: { label: 'Označi kot zaključeno', variant: 'secondary' },
-    rejected: { label: 'Zavrni', variant: 'destructive' },
-    cancelled: { label: 'Odpovej', variant: 'outline' },
-    no_show: { label: 'Stranka ni prišla', variant: 'outline' },
+    confirmed: { label: lt('Potrdi'), variant: 'default' },
+    completed: { label: lt('Označi kot zaključeno'), variant: 'secondary' },
+    rejected: { label: lt('Zavrni'), variant: 'destructive' },
+    cancelled: { label: lt('Odpovej'), variant: 'outline' },
+    no_show: { label: lt('Stranka ni prišla'), variant: 'outline' },
 };
 
 const ENDING = ['rejected', 'cancelled'];
@@ -58,7 +59,7 @@ export default function BookingShow({
     const changeStatus = (value: string) => {
         if (
             ENDING.includes(value) &&
-            !confirm('Ste prepričani? Rezervacija bo zaključena.')
+            !confirm(t('Ste prepričani? Rezervacija bo zaključena.'))
         ) {
             return;
         }
@@ -97,7 +98,7 @@ export default function BookingShow({
                     <Button asChild variant="ghost" size="sm" className="-ml-2">
                         <Link href={index()}>
                             <ArrowLeft />
-                            Rezervacije
+                            {t('Rezervacije')}
                         </Link>
                     </Button>
                 </div>
@@ -125,13 +126,13 @@ export default function BookingShow({
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-base">
-                                    Podrobnosti
+                                    {t('Podrobnosti')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <dl className="grid gap-4 text-sm sm:grid-cols-2">
                                     <Detail
-                                        label={nightly ? 'Od' : 'Datum'}
+                                        label={nightly ? t('Od') : t('Datum')}
                                         value={
                                             nightly
                                                 ? `${formatLongDate(booking.starts_at)}, ${formatTime(booking.starts_at)}`
@@ -141,7 +142,7 @@ export default function BookingShow({
                                         }
                                     />
                                     <Detail
-                                        label={nightly ? 'Do' : 'Čas'}
+                                        label={nightly ? t('Do') : t('Čas')}
                                         value={
                                             nightly
                                                 ? `${formatLongDate(booking.ends_at)}, ${formatTime(booking.ends_at)}`
@@ -150,48 +151,46 @@ export default function BookingShow({
                                     />
                                     {booking.service && (
                                         <Detail
-                                            label="Storitev"
+                                            label={t('Storitev')}
                                             value={booking.service.name}
                                         />
                                     )}
                                     {booking.timeslot && (
                                         <Detail
-                                            label="Termin"
+                                            label={t('Termin')}
                                             value={booking.timeslot.name}
                                         />
                                     )}
                                     {booking.quantity > 1 && (
                                         <Detail
-                                            label="Količina"
-                                            value={plural(booking.quantity, [
-                                                'oseba',
-                                                'osebi',
-                                                'osebe',
-                                                'oseb',
-                                            ])}
+                                            label={t('Količina')}
+                                            value={plural(
+                                                booking.quantity,
+                                                'oseba|osebi|osebe|oseb',
+                                            )}
                                         />
                                     )}
                                     {booking.total_price !== null && (
                                         <Detail
-                                            label="Cena"
+                                            label={t('Cena')}
                                             value={formatPrice(
                                                 booking.total_price,
                                             )}
                                         />
                                     )}
                                     <Detail
-                                        label="Ustvarjena"
+                                        label={t('Ustvarjena')}
                                         value={`${booking.created_at ? `${formatDate(booking.created_at)} ${formatTime(booking.created_at)}` : ''}${booking.created_by ? ` · ${booking.created_by}` : ''}`}
                                     />
                                     {booking.confirmed_at && (
                                         <Detail
-                                            label="Potrjena"
+                                            label={t('Potrjena')}
                                             value={`${formatDate(booking.confirmed_at)} ${formatTime(booking.confirmed_at)}`}
                                         />
                                     )}
                                     {booking.cancelled_at && (
                                         <Detail
-                                            label="Zaključena"
+                                            label={t('Zaključena')}
                                             value={`${formatDate(booking.cancelled_at)} ${formatTime(booking.cancelled_at)}${booking.cancellation_reason ? ` — ${booking.cancellation_reason}` : ''}`}
                                         />
                                     )}
@@ -199,7 +198,7 @@ export default function BookingShow({
                                 {booking.notes && (
                                     <p className="mt-4 rounded-md bg-muted/50 p-3 text-sm">
                                         <span className="text-muted-foreground">
-                                            Opomba stranke:
+                                            {t('Opomba stranke:')}
                                         </span>{' '}
                                         {booking.notes}
                                     </p>
@@ -210,7 +209,7 @@ export default function BookingShow({
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-base">
-                                    {booking.type?.resource_label ?? 'Vir'}
+                                    {booking.type?.resource_label ?? t('Vir')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -220,10 +219,12 @@ export default function BookingShow({
                                     onChange={(e) => assign(e.target.value)}
                                     disabled={!can_edit || !active}
                                     aria-label={
-                                        booking.type?.resource_label ?? 'Vir'
+                                        booking.type?.resource_label ?? t('Vir')
                                     }
                                 >
-                                    <option value="">— Ni dodeljeno —</option>
+                                    <option value="">
+                                        {t('— Ni dodeljeno —')}
+                                    </option>
                                     {resources.map((r) => (
                                         <option key={r.id} value={r.id}>
                                             {r.name}
@@ -231,8 +232,9 @@ export default function BookingShow({
                                     ))}
                                 </select>
                                 <p className="mt-2 text-xs text-muted-foreground">
-                                    Dodelite lahko samo vir, ki je v tem času
-                                    prost.
+                                    {t(
+                                        'Dodelite lahko samo vir, ki je v tem času prost.',
+                                    )}
                                 </p>
                             </CardContent>
                         </Card>
@@ -240,7 +242,7 @@ export default function BookingShow({
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-base">
-                                    Interne opombe
+                                    {t('Interne opombe')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent>
@@ -258,7 +260,9 @@ export default function BookingShow({
                                             )
                                         }
                                         readOnly={!can_edit}
-                                        placeholder="Stranka opomb ne vidi."
+                                        placeholder={t(
+                                            'Stranka opomb ne vidi.',
+                                        )}
                                     />
                                     {can_edit && (
                                         <Button
@@ -270,7 +274,7 @@ export default function BookingShow({
                                                 !notes.isDirty
                                             }
                                         >
-                                            Shrani
+                                            {t('Shrani')}
                                         </Button>
                                     )}
                                 </form>
@@ -283,26 +287,29 @@ export default function BookingShow({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        Dejanja
+                                        {t('Dejanja')}
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-3">
                                     {transitions.length === 0 && (
                                         <p className="text-sm text-muted-foreground">
-                                            Ni nadaljnjih dejanj.
+                                            {t('Ni nadaljnjih dejanj.')}
                                         </p>
                                     )}
                                     {transitions.some((s) =>
                                         ENDING.includes(s.value),
                                     ) && (
-                                        <Field label="Razlog" htmlFor="reason">
+                                        <Field
+                                            label={t('Razlog')}
+                                            htmlFor="reason"
+                                        >
                                             <Input
                                                 id="reason"
                                                 value={reason}
                                                 onChange={(e) =>
                                                     setReason(e.target.value)
                                                 }
-                                                placeholder="Neobvezno"
+                                                placeholder={t('Neobvezno')}
                                             />
                                         </Field>
                                     )}
@@ -318,8 +325,9 @@ export default function BookingShow({
                                                     changeStatus(s.value)
                                                 }
                                             >
-                                                {ACTIONS[s.value]?.label ??
-                                                    s.label}
+                                                {ACTIONS[s.value]
+                                                    ? t(ACTIONS[s.value].label)
+                                                    : s.label}
                                             </Button>
                                         ))}
                                     </div>
@@ -330,7 +338,7 @@ export default function BookingShow({
                         <Card>
                             <CardHeader>
                                 <CardTitle className="text-base">
-                                    Stranka
+                                    {t('Stranka')}
                                 </CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-2 text-sm">
@@ -339,7 +347,7 @@ export default function BookingShow({
                                     {booking.customer_name}
                                     {!booking.user && (
                                         <span className="text-xs text-muted-foreground">
-                                            (brez računa)
+                                            {t('(brez računa)')}
                                         </span>
                                     )}
                                 </p>
@@ -368,19 +376,21 @@ export default function BookingShow({
                                                 manage_url,
                                             );
                                             toast.success(
-                                                'Povezava je kopirana.',
+                                                t('Povezava je kopirana.'),
                                             );
                                         }}
                                     >
                                         <Copy />
-                                        Povezava za stranko
+                                        {t('Povezava za stranko')}
                                     </Button>
                                     <Button size="sm" variant="ghost" asChild>
                                         <a
                                             href={manage_url}
                                             target="_blank"
                                             rel="noreferrer"
-                                            aria-label="Odpri stran za stranko"
+                                            aria-label={t(
+                                                'Odpri stran za stranko',
+                                            )}
                                         >
                                             <ExternalLink />
                                         </a>
@@ -393,7 +403,7 @@ export default function BookingShow({
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="text-base">
-                                        Zgodovina
+                                        {t('Zgodovina')}
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent>
@@ -428,7 +438,7 @@ export default function BookingShow({
 }
 
 BookingShow.layout = {
-    breadcrumbs: [{ title: 'Rezervacije', href: index() }],
+    breadcrumbs: [{ title: lt('Rezervacije'), href: index() }],
 };
 
 function Detail({ label, value }: { label: string; value: ReactNode }) {

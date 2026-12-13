@@ -8,6 +8,7 @@ import {
 } from '@/components/public/auth-inputs';
 import { Label } from '@/components/ui/label';
 import { update } from '@/routes/password';
+import { t, lt } from '@/lib/i18n';
 
 type Props = {
     token: string;
@@ -18,7 +19,7 @@ type Props = {
 export default function ResetPassword({ token, email, passwordRules }: Props) {
     return (
         <>
-            <Head title="Novo geslo" />
+            <Head title={t('Novo geslo')} />
 
             <Form
                 {...update.form()}
@@ -28,7 +29,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                 {({ processing, errors }) => (
                     <div className="grid gap-5">
                         <div className="grid gap-2">
-                            <Label htmlFor="email">E-pošta</Label>
+                            <Label htmlFor="email">{t('E-pošta')}</Label>
                             <IconInput
                                 icon={Mail}
                                 id="email"
@@ -42,13 +43,13 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                         </div>
 
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Novo geslo</Label>
+                            <Label htmlFor="password">{t('Novo geslo')}</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
                                 autoComplete="new-password"
                                 autoFocus
-                                placeholder="Izberite geslo"
+                                placeholder={t('Izberite geslo')}
                                 passwordrules={passwordRules}
                             />
                             <InputError message={errors.password} />
@@ -56,13 +57,13 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 
                         <div className="grid gap-2">
                             <Label htmlFor="password_confirmation">
-                                Ponovite geslo
+                                {t('Ponovite geslo')}
                             </Label>
                             <PasswordInput
                                 id="password_confirmation"
                                 name="password_confirmation"
                                 autoComplete="new-password"
-                                placeholder="Še enkrat vnesite geslo"
+                                placeholder={t('Še enkrat vnesite geslo')}
                                 passwordrules={passwordRules}
                             />
                             <InputError
@@ -75,7 +76,7 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
                             processing={processing}
                             data-test="reset-password-button"
                         >
-                            Shrani novo geslo
+                            {t('Shrani novo geslo')}
                         </SubmitButton>
                     </div>
                 )}
@@ -87,9 +88,9 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
 ResetPassword.layout = {
     icon: KeyRound,
     visual: 'password',
-    badge: 'Varna ponastavitev gesla',
-    headline: 'Nastavite novo geslo.',
-    subline: 'Izberite močno geslo, ki ga ne uporabljate drugje.',
-    title: 'Novo geslo',
-    description: 'Vpišite novo geslo za svoj račun.',
+    badge: lt('Varna ponastavitev gesla'),
+    headline: lt('Nastavite novo geslo.'),
+    subline: lt('Izberite močno geslo, ki ga ne uporabljate drugje.'),
+    title: lt('Novo geslo'),
+    description: lt('Vpišite novo geslo za svoj račun.'),
 };

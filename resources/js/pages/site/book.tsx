@@ -28,6 +28,7 @@ import type {
     PickerType,
 } from '@/types/booking';
 import type { BookingMode } from '@/types/offer';
+import { t } from '@/lib/i18n';
 
 const PICKERS: Record<BookingMode, (p: PickerProps) => JSX.Element> = {
     timeslot: TimeslotPicker,
@@ -161,8 +162,9 @@ export default function Book({
                         )}
                         {!type.is_active && (
                             <p className="mt-1 text-xs font-medium text-amber-600">
-                                Ponudba je izklopljena; vidite jo samo kot član
-                                osebja.
+                                {t(
+                                    'Ponudba je izklopljena; vidite jo samo kot član osebja.',
+                                )}
                             </p>
                         )}
                     </div>
@@ -174,19 +176,22 @@ export default function Book({
                             <LogIn className="size-8 text-muted-foreground" />
                             <div>
                                 <p className="font-medium">
-                                    Za rezervacijo se prijavite.
+                                    {t('Za rezervacijo se prijavite.')}
                                 </p>
                                 <p className="mt-1 text-sm text-muted-foreground">
-                                    Po prijavi ali registraciji se vrnete na to
-                                    stran.
+                                    {t(
+                                        'Po prijavi ali registraciji se vrnete na to stran.',
+                                    )}
                                 </p>
                             </div>
                             <div className="flex gap-2">
                                 <Button asChild>
-                                    <Link href={login()}>Prijava</Link>
+                                    <Link href={login()}>{t('Prijava')}</Link>
                                 </Button>
                                 <Button variant="outline" asChild>
-                                    <Link href={register()}>Registracija</Link>
+                                    <Link href={register()}>
+                                        {t('Registracija')}
+                                    </Link>
                                 </Button>
                             </div>
                         </CardContent>
@@ -219,7 +224,7 @@ export default function Book({
                                 <CardHeader>
                                     <CardTitle className="flex items-center gap-2 text-base">
                                         <CalendarCheck className="size-4" />
-                                        Vaša rezervacija
+                                        {t('Vaša rezervacija')}
                                     </CardTitle>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
@@ -242,7 +247,7 @@ export default function Book({
                                             {selection.summary.price !==
                                                 null && (
                                                 <p className="flex items-center justify-between border-t pt-2 font-semibold">
-                                                    <span>Skupaj</span>
+                                                    <span>{t('Skupaj')}</span>
                                                     <span>
                                                         {formatPrice(
                                                             selection.summary
@@ -254,7 +259,9 @@ export default function Book({
                                         </div>
                                     ) : (
                                         <p className="text-sm text-muted-foreground">
-                                            Izberite, kaj želite rezervirati.
+                                            {t(
+                                                'Izberite, kaj želite rezervirati.',
+                                            )}
                                         </p>
                                     )}
 
@@ -273,7 +280,7 @@ export default function Book({
                                         {customer ? (
                                             <p className="text-sm">
                                                 <span className="text-muted-foreground">
-                                                    Rezervacija za:
+                                                    {t('Rezervacija za:')}
                                                 </span>{' '}
                                                 {customer.name} (
                                                 {customer.email})
@@ -281,7 +288,7 @@ export default function Book({
                                         ) : (
                                             <>
                                                 <Field
-                                                    label="Ime in priimek"
+                                                    label={t('Ime in priimek')}
                                                     htmlFor="customer_name"
                                                     error={errors.customer_name}
                                                 >
@@ -300,7 +307,7 @@ export default function Book({
                                                     />
                                                 </Field>
                                                 <Field
-                                                    label="E-pošta"
+                                                    label={t('E-pošta')}
                                                     htmlFor="customer_email"
                                                     error={
                                                         errors.customer_email
@@ -326,8 +333,8 @@ export default function Book({
                                         <Field
                                             label={
                                                 customer
-                                                    ? 'Telefon (neobvezno)'
-                                                    : 'Telefon'
+                                                    ? t('Telefon (neobvezno)')
+                                                    : t('Telefon')
                                             }
                                             htmlFor="customer_phone"
                                             error={errors.customer_phone}
@@ -346,7 +353,7 @@ export default function Book({
                                             />
                                         </Field>
                                         <Field
-                                            label="Opomba"
+                                            label={t('Opomba')}
                                             htmlFor="notes"
                                             error={errors.notes}
                                         >
@@ -357,7 +364,7 @@ export default function Book({
                                                 onChange={(e) =>
                                                     set('notes', e.target.value)
                                                 }
-                                                placeholder="Neobvezno"
+                                                placeholder={t('Neobvezno')}
                                             />
                                         </Field>
                                     </div>
@@ -371,25 +378,29 @@ export default function Book({
                                             <Loader2 className="animate-spin" />
                                         )}
                                         {type.requires_approval
-                                            ? 'Pošlji povpraševanje'
-                                            : 'Potrdi rezervacijo'}
+                                            ? t('Pošlji povpraševanje')
+                                            : t('Potrdi rezervacijo')}
                                     </Button>
 
                                     <div className="space-y-1 text-xs text-muted-foreground">
                                         {type.requires_approval && (
                                             <p className="flex gap-1.5">
                                                 <Info className="mt-0.5 size-3 shrink-0" />
-                                                Rezervacijo mora potrditi
-                                                ponudnik.
+                                                {t(
+                                                    'Rezervacijo mora potrditi ponudnik.',
+                                                )}
                                             </p>
                                         )}
                                         {type.cancellation_hours !== null &&
                                             type.cancellation_hours > 0 && (
                                                 <p className="flex gap-1.5">
                                                     <Info className="mt-0.5 size-3 shrink-0" />
-                                                    Brezplačna odpoved do{' '}
-                                                    {type.cancellation_hours} ur
-                                                    pred začetkom.
+                                                    {t(
+                                                        'Brezplačna odpoved najkasneje :hours h pred začetkom.',
+                                                        {
+                                                            hours: type.cancellation_hours,
+                                                        },
+                                                    )}
                                                 </p>
                                             )}
                                     </div>

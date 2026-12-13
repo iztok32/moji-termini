@@ -32,12 +32,12 @@ class Availability
 
         if ($start->lt($now->copy()->addMinutes($type->min_advance_minutes))) {
             return $type->min_advance_minutes > 0
-                ? 'Rezervirati je treba vsaj '.$this->hours($type->min_advance_minutes).' vnaprej.'
-                : 'Ta čas je že minil.';
+                ? __('Rezervirati je treba vsaj :time vnaprej.', ['time' => $this->hours($type->min_advance_minutes)])
+                : __('Ta čas je že minil.');
         }
 
         if ($start->copy()->startOfDay()->gt($now->copy()->startOfDay()->addDays($type->max_advance_days))) {
-            return "Rezervirati je mogoče največ {$type->max_advance_days} dni vnaprej.";
+            return __('Rezervirati je mogoče največ :count dni vnaprej.', ['count' => $type->max_advance_days]);
         }
 
         return null;

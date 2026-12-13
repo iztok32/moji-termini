@@ -11,6 +11,7 @@ import { formatLongDate, formatTime, plural } from '@/lib/dates';
 import { cancel } from '@/routes/bookings';
 import { company as companyPage } from '@/routes/site';
 import type { Booking } from '@/types/booking';
+import { t } from '@/lib/i18n';
 
 /** Rezervacija za stranko: podrobnosti in odpoved (prijavljen lastnik ali povezava z žetonom). */
 export default function BookingPage({
@@ -32,7 +33,7 @@ export default function BookingPage({
     const active = ['pending', 'confirmed'].includes(booking.status);
 
     const submitCancel = () => {
-        if (!confirm('Ali res želite odpovedati rezervacijo?')) {
+        if (!confirm(t('Ali res želite odpovedati rezervacijo?'))) {
             return;
         }
 
@@ -49,7 +50,11 @@ export default function BookingPage({
 
     return (
         <>
-            <Head title={`Rezervacija ${booking.reference}`} />
+            <Head
+                title={t('Rezervacija :reference', {
+                    reference: booking.reference,
+                })}
+            />
 
             <div className="mx-auto max-w-2xl space-y-6">
                 <Button asChild variant="ghost" size="sm" className="-ml-2">
@@ -80,7 +85,7 @@ export default function BookingPage({
                 {booking.status === 'pending' && (
                     <p className="flex gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/10 dark:text-amber-200">
                         <Clock className="mt-0.5 size-4 shrink-0" />
-                        Rezervacija čaka na potrditev ponudnika.
+                        {t('Rezervacija čaka na potrditev ponudnika.')}
                     </p>
                 )}
 
@@ -88,13 +93,13 @@ export default function BookingPage({
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2 text-base">
                             <CalendarCheck className="size-4" />
-                            Podrobnosti
+                            {t('Podrobnosti')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent>
                         <dl className="grid gap-4 text-sm sm:grid-cols-2">
                             <Detail
-                                label={nightly ? 'Prihod' : 'Datum'}
+                                label={nightly ? t('Prihod') : t('Datum')}
                                 value={
                                     nightly
                                         ? `${formatLongDate(booking.starts_at)}, ${formatTime(booking.starts_at)}`
@@ -102,7 +107,7 @@ export default function BookingPage({
                                 }
                             />
                             <Detail
-                                label={nightly ? 'Odhod' : 'Čas'}
+                                label={nightly ? t('Odhod') : t('Čas')}
                                 value={
                                     nightly
                                         ? `${formatLongDate(booking.ends_at)}, ${formatTime(booking.ends_at)}`
@@ -112,31 +117,29 @@ export default function BookingPage({
                             {booking.resource && (
                                 <Detail
                                     label={
-                                        booking.type?.resource_label ?? 'Vir'
+                                        booking.type?.resource_label ?? t('Vir')
                                     }
                                     value={booking.resource.name}
                                 />
                             )}
                             {booking.quantity > 1 && (
                                 <Detail
-                                    label="Število"
-                                    value={plural(booking.quantity, [
-                                        'oseba',
-                                        'osebi',
-                                        'osebe',
-                                        'oseb',
-                                    ])}
+                                    label={t('Število')}
+                                    value={plural(
+                                        booking.quantity,
+                                        'oseba|osebi|osebe|oseb',
+                                    )}
                                 />
                             )}
                             {booking.total_price !== null && (
                                 <Detail
-                                    label="Cena"
+                                    label={t('Cena')}
                                     value={formatPrice(booking.total_price)}
                                 />
                             )}
                             {booking.cancellation_reason && (
                                 <Detail
-                                    label="Razlog odpovedi"
+                                    label={t('Razlog odpovedi')}
                                     value={booking.cancellation_reason}
                                 />
                             )}
@@ -144,7 +147,7 @@ export default function BookingPage({
                         {booking.notes && (
                             <p className="mt-4 rounded-md bg-muted/50 p-3 text-sm">
                                 <span className="text-muted-foreground">
-                                    Opomba:
+                                    {t('Opomba:')}
                                 </span>{' '}
                                 {booking.notes}
                             </p>
@@ -155,40 +158,46 @@ export default function BookingPage({
                 {token && active && (
                     <p className="flex gap-2 text-xs text-muted-foreground">
                         <Info className="mt-0.5 size-3 shrink-0" />
-                        Shranite povezavo do te strani – z njo si lahko
-                        rezervacijo kadar koli ogledate ali jo odpoveste.
+                        {t(
+                            'Shranite povezavo do te strani – z njo si lahko rezervacijo kadar koli ogledate ali jo odpoveste.',
+                        )}
                     </p>
                 )}
 
                 {active && (
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-base">Odpoved</CardTitle>
+                            <CardTitle className="text-base">
+                                {t('Odpoved')}
+                            </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">
                             {cancel_blocker ? (
                                 <p className="text-sm text-muted-foreground">
-                                    {cancel_blocker} Za spremembe se obrnite na
-                                    ponudnika.
+                                    {cancel_blocker}{' '}
+                                    {t('Za spremembe se obrnite na ponudnika.')}
                                 </p>
                             ) : (
                                 <>
                                     {cancellation_hours !== null &&
                                         cancellation_hours > 0 && (
                                             <p className="text-sm text-muted-foreground">
-                                                Rezervacijo lahko odpoveste
-                                                najkasneje {cancellation_hours}{' '}
-                                                ur pred začetkom.
+                                                {t(
+                                                    'Rezervacijo lahko odpoveste najkasneje :hours h pred začetkom.',
+                                                    {
+                                                        hours: cancellation_hours,
+                                                    },
+                                                )}
                                             </p>
                                         )}
-                                    <Field label="Razlog" htmlFor="reason">
+                                    <Field label={t('Razlog')} htmlFor="reason">
                                         <Input
                                             id="reason"
                                             value={reason}
                                             onChange={(e) =>
                                                 setReason(e.target.value)
                                             }
-                                            placeholder="Neobvezno"
+                                            placeholder={t('Neobvezno')}
                                         />
                                     </Field>
                                     <Button
@@ -196,7 +205,7 @@ export default function BookingPage({
                                         onClick={submitCancel}
                                         disabled={processing}
                                     >
-                                        Odpovej rezervacijo
+                                        {t('Odpovej rezervacijo')}
                                     </Button>
                                 </>
                             )}

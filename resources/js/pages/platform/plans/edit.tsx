@@ -15,6 +15,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { index as plansIndex } from '@/routes/platform/plans';
 import type { Plan } from '@/types';
+import { t, lt } from '@/lib/i18n';
 
 type Props = {
     plan: Plan | null;
@@ -45,7 +46,7 @@ export default function EditPlan({ plan, modules }: Props) {
         sort_order: String(plan?.sort_order ?? 100),
     });
     const [billing, setBilling] = useState<Billing>('monthly');
-    const title = plan ? plan.name : 'Nov paket';
+    const title = plan ? plan.name : t('Nov paket');
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
@@ -82,7 +83,7 @@ export default function EditPlan({ plan, modules }: Props) {
         );
 
     const destroy = () => {
-        if (plan && confirm(`Izbrišem paket ${plan.name}?`)) {
+        if (plan && confirm(t('Izbrišem paket :name?', { name: plan.name }))) {
             router.delete(PlanController.destroy(plan.id).url);
         }
     };
@@ -100,27 +101,32 @@ export default function EditPlan({ plan, modules }: Props) {
                         title={title}
                         description={
                             plan
-                                ? `Paket ima ${plan.companies_count ?? 0} podjetij. Spremembe modulov in omejitev veljajo zanje takoj.`
-                                : 'Ključ paketa po shranjevanju ni več mogoče spremeniti.'
+                                ? t(
+                                      'Podjetja s tem paketom: :count. Spremembe modulov in omejitev veljajo zanje takoj.',
+                                      { count: plan.companies_count ?? 0 },
+                                  )
+                                : t(
+                                      'Ključ paketa po shranjevanju ni več mogoče spremeniti.',
+                                  )
                         }
                     />
 
                     {/* Osnovno */}
                     <section className="grid gap-4 md:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="name">Ime</Label>
+                            <Label htmlFor="name">{t('Ime')}</Label>
                             <Input
                                 id="name"
                                 value={form.data.name}
                                 onChange={(e) =>
                                     form.setData('name', e.target.value)
                                 }
-                                placeholder="npr. Pro"
+                                placeholder={t('npr. Pro')}
                             />
                             <InputError message={form.errors.name} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="key">Ključ</Label>
+                            <Label htmlFor="key">{t('Ključ')}</Label>
                             <Input
                                 id="key"
                                 value={form.data.key}
@@ -128,13 +134,15 @@ export default function EditPlan({ plan, modules }: Props) {
                                 onChange={(e) =>
                                     form.setData('key', e.target.value)
                                 }
-                                placeholder="npr. pro"
+                                placeholder={t('npr. pro')}
                                 className="font-mono"
                             />
                             <InputError message={form.errors.key} />
                         </div>
                         <div className="grid gap-2 md:col-span-2">
-                            <Label htmlFor="description">Kratek opis</Label>
+                            <Label htmlFor="description">
+                                {t('Kratek opis')}
+                            </Label>
                             <Textarea
                                 id="description"
                                 rows={2}
@@ -142,7 +150,7 @@ export default function EditPlan({ plan, modules }: Props) {
                                 onChange={(e) =>
                                     form.setData('description', e.target.value)
                                 }
-                                placeholder="Za koga je paket namenjen"
+                                placeholder={t('Za koga je paket namenjen')}
                             />
                             <InputError message={form.errors.description} />
                         </div>
@@ -152,13 +160,15 @@ export default function EditPlan({ plan, modules }: Props) {
                     <section className="space-y-4">
                         <Heading
                             variant="small"
-                            title="Cena"
-                            description="V evrih. Brez letne cene je na voljo samo mesečno plačilo; mesečna cena 0 pomeni brezplačno."
+                            title={t('Cena')}
+                            description={t(
+                                'V evrih. Brez letne cene je na voljo samo mesečno plačilo; mesečna cena 0 pomeni brezplačno.',
+                            )}
                         />
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="grid gap-2">
                                 <Label htmlFor="price_monthly">
-                                    Mesečno (€)
+                                    {t('Mesečno (€)')}
                                 </Label>
                                 <Input
                                     id="price_monthly"
@@ -177,7 +187,9 @@ export default function EditPlan({ plan, modules }: Props) {
                                 />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="price_yearly">Letno (€)</Label>
+                                <Label htmlFor="price_yearly">
+                                    {t('Letno (€)')}
+                                </Label>
                                 <Input
                                     id="price_yearly"
                                     inputMode="decimal"
@@ -188,7 +200,7 @@ export default function EditPlan({ plan, modules }: Props) {
                                             e.target.value,
                                         )
                                     }
-                                    placeholder="brez letnega plačila"
+                                    placeholder={t('brez letnega plačila')}
                                 />
                                 <InputError
                                     message={form.errors.price_yearly}
@@ -201,8 +213,10 @@ export default function EditPlan({ plan, modules }: Props) {
                     <section className="space-y-4">
                         <Heading
                             variant="small"
-                            title="Ugodnosti"
-                            description="Prikazane so v ceniku, vsaka v svoji vrstici. Omejitve zaposlenih in ponudb se dodajo same."
+                            title={t('Ugodnosti')}
+                            description={t(
+                                'Prikazane so v ceniku, vsaka v svoji vrstici. Omejitve zaposlenih in ponudb se dodajo same.',
+                            )}
                         />
                         <div className="space-y-2">
                             {form.data.features.map((feature, i) => (
@@ -212,14 +226,18 @@ export default function EditPlan({ plan, modules }: Props) {
                                         onChange={(e) =>
                                             setFeature(i, e.target.value)
                                         }
-                                        placeholder="npr. Predstavitvena stran podjetja"
-                                        aria-label={`Ugodnost ${i + 1}`}
+                                        placeholder={t(
+                                            'npr. Predstavitvena stran podjetja',
+                                        )}
+                                        aria-label={t('Ugodnost :number', {
+                                            number: i + 1,
+                                        })}
                                     />
                                     <Button
                                         type="button"
                                         variant="ghost"
                                         size="icon"
-                                        aria-label="Odstrani ugodnost"
+                                        aria-label={t('Odstrani ugodnost')}
                                         onClick={() =>
                                             form.setData(
                                                 'features',
@@ -245,7 +263,7 @@ export default function EditPlan({ plan, modules }: Props) {
                                 }
                             >
                                 <Plus />
-                                Dodaj ugodnost
+                                {t('Dodaj ugodnost')}
                             </Button>
                             <InputError message={form.errors.features} />
                         </div>
@@ -255,13 +273,15 @@ export default function EditPlan({ plan, modules }: Props) {
                     <section className="space-y-4">
                         <Heading
                             variant="small"
-                            title="Omejitve"
-                            description="Prazno pomeni neomejeno. Pri zaposlenih se štejejo tudi odprta vabila."
+                            title={t('Omejitve')}
+                            description={t(
+                                'Prazno pomeni neomejeno. Pri zaposlenih se štejejo tudi odprta vabila.',
+                            )}
                         />
                         <div className="grid gap-4 md:grid-cols-2">
                             <div className="grid gap-2">
                                 <Label htmlFor="max_members">
-                                    Največ zaposlenih
+                                    {t('Največ zaposlenih')}
                                 </Label>
                                 <Input
                                     id="max_members"
@@ -279,7 +299,7 @@ export default function EditPlan({ plan, modules }: Props) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="max_offers">
-                                    Največ ponudb
+                                    {t('Največ ponudb')}
                                 </Label>
                                 <Input
                                     id="max_offers"
@@ -302,8 +322,10 @@ export default function EditPlan({ plan, modules }: Props) {
                     <section className="space-y-4">
                         <Heading
                             variant="small"
-                            title="Moduli"
-                            description="Kateri deli aplikacije so podjetjem s tem paketom na voljo. Posameznemu podjetju jih lahko vklopite ali izklopite pri podjetju."
+                            title={t('Moduli')}
+                            description={t(
+                                'Kateri deli aplikacije so podjetjem s tem paketom na voljo. Posameznemu podjetju jih lahko vklopite ali izklopite pri podjetju.',
+                            )}
                         />
                         <div className="grid gap-2 sm:grid-cols-2">
                             {modules.map((module) => (
@@ -331,7 +353,7 @@ export default function EditPlan({ plan, modules }: Props) {
 
                     {/* Prikaz */}
                     <section className="space-y-4">
-                        <Heading variant="small" title="Prikaz" />
+                        <Heading variant="small" title={t('Prikaz')} />
                         <div className="space-y-3 text-sm">
                             <label className="flex items-start gap-2.5">
                                 <Checkbox
@@ -341,10 +363,11 @@ export default function EditPlan({ plan, modules }: Props) {
                                     }
                                 />
                                 <span>
-                                    Aktiven
+                                    {t('Aktiven')}
                                     <span className="block text-muted-foreground">
-                                        Neaktivnega paketa ni mogoče dodeliti
-                                        novim podjetjem; obstoječa ga obdržijo.
+                                        {t(
+                                            'Neaktivnega paketa ni mogoče dodeliti novim podjetjem; obstoječa ga obdržijo.',
+                                        )}
                                     </span>
                                 </span>
                             </label>
@@ -356,9 +379,11 @@ export default function EditPlan({ plan, modules }: Props) {
                                     }
                                 />
                                 <span>
-                                    Prikaži v ceniku
+                                    {t('Prikaži v ceniku')}
                                     <span className="block text-muted-foreground">
-                                        Na domači strani (samo aktivni paketi).
+                                        {t(
+                                            'Na domači strani (samo aktivni paketi).',
+                                        )}
                                     </span>
                                 </span>
                             </label>
@@ -369,11 +394,13 @@ export default function EditPlan({ plan, modules }: Props) {
                                         form.setData('is_featured', c === true)
                                     }
                                 />
-                                <span>Označi kot priporočen</span>
+                                <span>{t('Označi kot priporočen')}</span>
                             </label>
                         </div>
                         <div className="grid max-w-40 gap-2">
-                            <Label htmlFor="sort_order">Vrstni red</Label>
+                            <Label htmlFor="sort_order">
+                                {t('Vrstni red')}
+                            </Label>
                             <Input
                                 id="sort_order"
                                 inputMode="numeric"
@@ -389,7 +416,7 @@ export default function EditPlan({ plan, modules }: Props) {
                     <div className="flex flex-wrap items-center gap-3">
                         <Button disabled={form.processing}>
                             {form.processing && <Spinner />}
-                            {plan ? 'Shrani' : 'Ustvari paket'}
+                            {plan ? t('Shrani') : t('Ustvari paket')}
                         </Button>
                         {plan && (
                             <Button
@@ -399,7 +426,7 @@ export default function EditPlan({ plan, modules }: Props) {
                                 onClick={destroy}
                             >
                                 <Trash2 />
-                                Izbriši
+                                {t('Izbriši')}
                             </Button>
                         )}
                     </div>
@@ -409,7 +436,7 @@ export default function EditPlan({ plan, modules }: Props) {
                 <aside className="xl:sticky xl:top-4 xl:self-start">
                     <div className="mb-3 flex items-center justify-between gap-2">
                         <span className="text-sm font-medium">
-                            Predogled v ceniku
+                            {t('Predogled v ceniku')}
                         </span>
                         <ToggleGroup
                             type="single"
@@ -421,10 +448,10 @@ export default function EditPlan({ plan, modules }: Props) {
                             }
                         >
                             <ToggleGroupItem value="monthly">
-                                Mesečno
+                                {t('Mesečno')}
                             </ToggleGroupItem>
                             <ToggleGroupItem value="yearly">
-                                Letno
+                                {t('Letno')}
                             </ToggleGroupItem>
                         </ToggleGroup>
                     </div>
@@ -455,5 +482,5 @@ export default function EditPlan({ plan, modules }: Props) {
 }
 
 EditPlan.layout = {
-    breadcrumbs: [{ title: 'Paketi', href: plansIndex() }],
+    breadcrumbs: [{ title: lt('Paketi'), href: plansIndex() }],
 };

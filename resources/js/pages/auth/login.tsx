@@ -14,6 +14,7 @@ import { Label } from '@/components/ui/label';
 import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
+import { t, lt } from '@/lib/i18n';
 
 type Props = {
     status?: string;
@@ -23,14 +24,14 @@ type Props = {
 export default function Login({ status, canResetPassword }: Props) {
     return (
         <>
-            <Head title="Prijava" />
+            <Head title={t('Prijava')} />
 
             {status && <StatusMessage>{status}</StatusMessage>}
 
             <PasskeyVerify
-                label="Prijava s ključem za dostop"
-                loadingLabel="Preverjanje …"
-                separator="ali z e-pošto"
+                label={t('Prijava s ključem za dostop')}
+                loadingLabel={t('Preverjanje …')}
+                separator={t('ali z e-pošto')}
             />
 
             <Form
@@ -42,7 +43,7 @@ export default function Login({ status, canResetPassword }: Props) {
                     <>
                         <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">E-pošta</Label>
+                                <Label htmlFor="email">{t('E-pošta')}</Label>
                                 <IconInput
                                     icon={Mail}
                                     id="email"
@@ -59,14 +60,16 @@ export default function Login({ status, canResetPassword }: Props) {
 
                             <div className="grid gap-2">
                                 <div className="flex items-center">
-                                    <Label htmlFor="password">Geslo</Label>
+                                    <Label htmlFor="password">
+                                        {t('Geslo')}
+                                    </Label>
                                     {canResetPassword && (
                                         <TextLink
                                             href={request()}
                                             className="ml-auto text-sm"
                                             tabIndex={5}
                                         >
-                                            Pozabljeno geslo?
+                                            {t('Pozabljeno geslo?')}
                                         </TextLink>
                                     )}
                                 </div>
@@ -76,7 +79,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     required
                                     tabIndex={2}
                                     autoComplete="current-password"
-                                    placeholder="Vaše geslo"
+                                    placeholder={t('Vaše geslo')}
                                 />
                                 <InputError message={errors.password} />
                             </div>
@@ -88,7 +91,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     tabIndex={3}
                                 />
                                 <Label htmlFor="remember">
-                                    Ostani prijavljen
+                                    {t('Ostani prijavljen')}
                                 </Label>
                             </div>
 
@@ -98,14 +101,14 @@ export default function Login({ status, canResetPassword }: Props) {
                                 processing={processing}
                                 data-test="login-button"
                             >
-                                Prijava
+                                {t('Prijava')}
                             </SubmitButton>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
-                            Še nimate računa?{' '}
+                            {t('Še nimate računa?')}{' '}
                             <TextLink href={register()} tabIndex={5}>
-                                Registracija
+                                {t('Registracija')}
                             </TextLink>
                         </div>
                     </>
@@ -116,6 +119,6 @@ export default function Login({ status, canResetPassword }: Props) {
 }
 
 Login.layout = {
-    title: 'Dobrodošli nazaj',
-    description: 'Prijavite se in upravljajte svoje rezervacije.',
+    title: lt('Dobrodošli nazaj'),
+    description: lt('Prijavite se in upravljajte svoje rezervacije.'),
 };

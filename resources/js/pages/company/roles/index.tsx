@@ -26,6 +26,7 @@ import { firstError } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { index as rolesIndex } from '@/routes/company/roles';
 import type { Permission, RoleType, ServerNavItem } from '@/types';
+import { t, lt } from '@/lib/i18n';
 
 type RoleSummary = {
     id: number;
@@ -58,9 +59,9 @@ type Props = {
 };
 
 const typeLabels: Record<RoleType, string> = {
-    owner: 'Lastnik',
-    system: 'Privzeta',
-    custom: 'Lastna',
+    owner: lt('Lastnik'),
+    system: lt('Privzeta'),
+    custom: lt('Lastna'),
 };
 
 export default function Roles({
@@ -72,13 +73,15 @@ export default function Roles({
 }: Props) {
     return (
         <>
-            <Head title="Vloge in pravice" />
+            <Head title={t('Vloge in pravice')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <Heading
-                        title="Vloge in pravice"
-                        description="Vloga določa, kaj zaposleni v podjetju vidijo in smejo početi."
+                        title={t('Vloge in pravice')}
+                        description={t(
+                            'Vloga določa, kaj zaposleni v podjetju vidijo in smejo početi.',
+                        )}
                     />
                     {can_manage && <CreateRoleDialog />}
                 </div>
@@ -148,7 +151,7 @@ function RoleEditor({
         });
 
     const remove = () => {
-        if (confirm(`Izbrišem vlogo ${role.name}?`)) {
+        if (confirm(t('Izbrišem vlogo :name?', { name: role.name }))) {
             router.delete(RoleController.destroy(role.id).url, {
                 onError: (errors) => toast.error(firstError(errors)),
             });
@@ -160,20 +163,23 @@ function RoleEditor({
             <div className="space-y-6">
                 <div className="flex items-center gap-2">
                     <h3 className="text-lg font-semibold">{role.name}</h3>
-                    <Badge variant="secondary">{typeLabels[role.type]}</Badge>
+                    <Badge variant="secondary">
+                        {t(typeLabels[role.type])}
+                    </Badge>
                 </div>
 
                 {role.type === 'owner' && (
                     <p className="text-sm text-muted-foreground">
-                        Lastnik ima vedno vse pravice modulov, ki jih ima
-                        podjetje v paketu. Vloge ni mogoče urejati.
+                        {t(
+                            'Lastnik ima vedno vse pravice modulov, ki jih ima podjetje v paketu. Vloge ni mogoče urejati.',
+                        )}
                     </p>
                 )}
 
                 {role.can_edit && (
                     <div className="grid gap-4 md:grid-cols-2">
                         <div className="grid gap-2">
-                            <Label htmlFor="name">Ime vloge</Label>
+                            <Label htmlFor="name">{t('Ime vloge')}</Label>
                             <Input
                                 id="name"
                                 value={form.data.name}
@@ -184,7 +190,7 @@ function RoleEditor({
                             <InputError message={form.errors.name} />
                         </div>
                         <div className="grid gap-2">
-                            <Label htmlFor="description">Opis</Label>
+                            <Label htmlFor="description">{t('Opis')}</Label>
                             <Textarea
                                 id="description"
                                 rows={1}
@@ -210,7 +216,7 @@ function RoleEditor({
                                 {module.label}
                                 {!module.in_plan && (
                                     <span className="block text-xs font-normal text-muted-foreground">
-                                        Ni v paketu podjetja
+                                        {t('Ni v paketu podjetja')}
                                     </span>
                                 )}
                             </div>
@@ -261,12 +267,12 @@ function RoleEditor({
                         {role.can_edit && (
                             <Button onClick={save} disabled={form.processing}>
                                 {form.processing && <Spinner />}
-                                Shrani
+                                {t('Shrani')}
                             </Button>
                         )}
                         {role.can_delete && (
                             <Button variant="destructive" onClick={remove}>
-                                Izbriši vlogo
+                                {t('Izbriši vlogo')}
                             </Button>
                         )}
                     </div>
@@ -274,7 +280,7 @@ function RoleEditor({
             </div>
 
             <aside className="space-y-2">
-                <h4 className="text-sm font-medium">Meni za to vlogo</h4>
+                <h4 className="text-sm font-medium">{t('Meni za to vlogo')}</h4>
                 <ul className="space-y-1 rounded-lg border p-3 text-sm">
                     <li className="flex items-center gap-2">
                         {(() => {
@@ -282,7 +288,7 @@ function RoleEditor({
 
                             return <Icon className="size-4" />;
                         })()}
-                        Nadzorna plošča
+                        {t('Nadzorna plošča')}
                     </li>
                     {role.menu_preview.map((item) => {
                         const Icon = navIcon(item.icon);
@@ -299,7 +305,7 @@ function RoleEditor({
                     })}
                 </ul>
                 <p className="text-xs text-muted-foreground">
-                    Predogled velja za shranjene pravice.
+                    {t('Predogled velja za shranjene pravice.')}
                 </p>
             </aside>
         </div>
@@ -314,14 +320,14 @@ function CreateRoleDialog() {
             <DialogTrigger asChild>
                 <Button>
                     <Plus />
-                    Nova vloga
+                    {t('Nova vloga')}
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Nova vloga</DialogTitle>
+                    <DialogTitle>{t('Nova vloga')}</DialogTitle>
                     <DialogDescription>
-                        Pravice vlogi določite po ustvarjanju.
+                        {t('Pravice vlogi določite po ustvarjanju.')}
                     </DialogDescription>
                 </DialogHeader>
                 <Form
@@ -333,7 +339,9 @@ function CreateRoleDialog() {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="new-name">Ime vloge</Label>
+                                <Label htmlFor="new-name">
+                                    {t('Ime vloge')}
+                                </Label>
                                 <Input
                                     id="new-name"
                                     name="name"
@@ -343,7 +351,9 @@ function CreateRoleDialog() {
                                 <InputError message={errors.name} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="new-description">Opis</Label>
+                                <Label htmlFor="new-description">
+                                    {t('Opis')}
+                                </Label>
                                 <Textarea
                                     id="new-description"
                                     name="description"
@@ -352,7 +362,7 @@ function CreateRoleDialog() {
                             <DialogFooter>
                                 <Button disabled={processing}>
                                     {processing && <Spinner />}
-                                    Ustvari
+                                    {t('Ustvari')}
                                 </Button>
                             </DialogFooter>
                         </>
@@ -364,5 +374,5 @@ function CreateRoleDialog() {
 }
 
 Roles.layout = {
-    breadcrumbs: [{ title: 'Vloge in pravice', href: rolesIndex() }],
+    breadcrumbs: [{ title: lt('Vloge in pravice'), href: rolesIndex() }],
 };

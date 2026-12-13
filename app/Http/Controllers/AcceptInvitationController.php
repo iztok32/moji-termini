@@ -22,7 +22,7 @@ class AcceptInvitationController extends Controller
         $user = $request->user();
 
         if ($invitation === null) {
-            return Inertia::render('auth/invitation', ['invitation' => null, 'problem' => 'Vabilo ne obstaja ali je bilo preklicano.']);
+            return Inertia::render('auth/invitation', ['invitation' => null, 'problem' => __('Vabilo ne obstaja ali je bilo preklicano.')]);
         }
 
         if (! $user instanceof User) {
@@ -53,7 +53,7 @@ class AcceptInvitationController extends Controller
 
         $company = $members->accept($invitation, $user);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Dobrodošli v podjetju {$company->name}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Dobrodošli v podjetju :company.', ['company' => $company->name])]);
 
         return to_route('dashboard');
     }

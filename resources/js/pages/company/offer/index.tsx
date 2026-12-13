@@ -10,6 +10,7 @@ import {
     index as offerIndex,
 } from '@/routes/company/resource-types';
 import type { BookingMode } from '@/types/offer';
+import { t, lt } from '@/lib/i18n';
 
 type TypeRow = {
     id: number;
@@ -35,19 +36,21 @@ export default function OfferIndex({
 }) {
     return (
         <>
-            <Head title="Ponudba" />
+            <Head title={t('Ponudba')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <Heading
-                        title="Ponudba"
-                        description="Kaj lahko stranke rezervirajo. Vsak tip ima svoj način rezervacije in pravila."
+                        title={t('Ponudba')}
+                        description={t(
+                            'Kaj lahko stranke rezervirajo. Vsak tip ima svoj način rezervacije in pravila.',
+                        )}
                     />
                     {can_create && (
                         <Button asChild>
                             <Link href={offerCreate()}>
                                 <Plus />
-                                Dodaj
+                                {t('Dodaj')}
                             </Link>
                         </Button>
                     )}
@@ -55,14 +58,17 @@ export default function OfferIndex({
 
                 {types.length === 0 ? (
                     <div className="rounded-xl border border-dashed p-10 text-center">
-                        <p className="font-medium">Ponudbe še ni.</p>
+                        <p className="font-medium">{t('Ponudbe še ni.')}</p>
                         <p className="mt-1 text-sm text-muted-foreground">
-                            Začnite s predlogo: jahanje, frizerski salon, najem
-                            avtomobilov, glamping, sobe, igrišča …
+                            {t(
+                                'Začnite s predlogo: jahanje, frizerski salon, najem avtomobilov, glamping, sobe, igrišča …',
+                            )}
                         </p>
                         {can_create && (
                             <Button asChild className="mt-4">
-                                <Link href={offerCreate()}>Dodaj ponudbo</Link>
+                                <Link href={offerCreate()}>
+                                    {t('Dodaj ponudbo')}
+                                </Link>
                             </Button>
                         )}
                     </div>
@@ -93,7 +99,7 @@ export default function OfferIndex({
                                             </span>
                                             {!type.is_active && (
                                                 <Badge variant="secondary">
-                                                    Izklopljeno
+                                                    {t('Izklopljeno')}
                                                 </Badge>
                                             )}
                                         </div>
@@ -102,17 +108,20 @@ export default function OfferIndex({
                                         </p>
                                         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
                                             <span>
-                                                Viri: {type.resources_count}
+                                                {t('Viri:')}{' '}
+                                                {type.resources_count}
                                             </span>
                                             <span>
-                                                Prihodnje rezervacije:{' '}
+                                                {t('Prihodnje rezervacije:')}{' '}
                                                 {type.upcoming_count}
                                             </span>
                                             {type.allow_guests && (
-                                                <span>Tudi gostje</span>
+                                                <span>{t('Tudi gostje')}</span>
                                             )}
                                             {type.requires_approval && (
-                                                <span>Zahteva potrditev</span>
+                                                <span>
+                                                    {t('Zahteva potrditev')}
+                                                </span>
                                             )}
                                         </p>
                                     </div>
@@ -127,5 +136,5 @@ export default function OfferIndex({
 }
 
 OfferIndex.layout = {
-    breadcrumbs: [{ title: 'Ponudba', href: offerIndex() }],
+    breadcrumbs: [{ title: lt('Ponudba'), href: offerIndex() }],
 };

@@ -20,6 +20,7 @@ import type {
     OfferEditProps,
     ResourceSelection,
 } from '@/types/offer';
+import { t } from '@/lib/i18n';
 
 /** Nastavitve ponudbe: osnovno, pravila rezervacij in nastavitve načina. */
 export default function SettingsTab({
@@ -71,7 +72,7 @@ export default function SettingsTab({
     };
 
     const destroy = () => {
-        if (confirm('Izbrišem ponudbo? Pretekle rezervacije ostanejo.')) {
+        if (confirm(t('Izbrišem ponudbo? Pretekle rezervacije ostanejo.'))) {
             router.delete(ResourceTypeController.destroy(type.slug).url, {
                 onError: (errors) => toast.error(firstError(errors)),
             });
@@ -83,10 +84,12 @@ export default function SettingsTab({
             <fieldset disabled={readOnly} className="flex flex-col gap-6">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">Osnovno</CardTitle>
+                        <CardTitle className="text-base">
+                            {t('Osnovno')}
+                        </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4 md:grid-cols-2">
-                        <Field label="Ime" htmlFor="name" error={e.name}>
+                        <Field label={t('Ime')} htmlFor="name" error={e.name}>
                             <Input
                                 id="name"
                                 value={d.name}
@@ -96,10 +99,10 @@ export default function SettingsTab({
                             />
                         </Field>
                         <Field
-                            label="Spletni naslov"
+                            label={t('Spletni naslov')}
                             htmlFor="slug"
                             error={e.slug}
-                            hint="Del naslova strani za rezervacijo."
+                            hint={t('Del naslova strani za rezervacijo.')}
                         >
                             <Input
                                 id="slug"
@@ -110,7 +113,7 @@ export default function SettingsTab({
                             />
                         </Field>
                         <Field
-                            label="Opis"
+                            label={t('Opis')}
                             htmlFor="description"
                             error={e.description}
                             className="md:col-span-2"
@@ -124,7 +127,7 @@ export default function SettingsTab({
                                 }
                             />
                         </Field>
-                        <Field label="Ikona" className="md:col-span-2">
+                        <Field label={t('Ikona')} className="md:col-span-2">
                             <div className="flex flex-wrap gap-1.5">
                                 {Object.entries(OFFER_ICONS).map(
                                     ([name, Icon]) => (
@@ -148,7 +151,7 @@ export default function SettingsTab({
                                 )}
                             </div>
                         </Field>
-                        <Field label="Barva" error={e.color}>
+                        <Field label={t('Barva')} error={e.color}>
                             <div className="flex items-center gap-2">
                                 <input
                                     type="color"
@@ -168,10 +171,12 @@ export default function SettingsTab({
                             </div>
                         </Field>
                         <Field
-                            label="Ime vira (ednina)"
+                            label={t('Ime vira (ednina)')}
                             htmlFor="resource_label"
                             error={e.resource_label}
-                            hint="Npr. Konj, Frizer, Avto, Hiška, Soba, Igrišče."
+                            hint={t(
+                                'Npr. Konj, Frizer, Avto, Hiška, Soba, Igrišče.',
+                            )}
                         >
                             <Input
                                 id="resource_label"
@@ -189,8 +194,10 @@ export default function SettingsTab({
                                 id="is_active"
                                 checked={d.is_active}
                                 onChange={(v) => form.setData('is_active', v)}
-                                label="Vklopljeno"
-                                description="Izklopljena ponudba ni vidna strankam; osebje lahko še vedno vnaša rezervacije."
+                                label={t('Vklopljeno')}
+                                description={t(
+                                    'Izklopljena ponudba ni vidna strankam; osebje lahko še vedno vnaša rezervacije.',
+                                )}
                             />
                         </div>
                     </CardContent>
@@ -199,12 +206,12 @@ export default function SettingsTab({
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-base">
-                            Pravila rezervacij
+                            {t('Pravila rezervacij')}
                         </CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4 md:grid-cols-2">
                         <Field
-                            label="Način rezervacije"
+                            label={t('Način rezervacije')}
                             htmlFor="booking_mode"
                             error={e.booking_mode}
                         >
@@ -227,7 +234,7 @@ export default function SettingsTab({
                             </select>
                         </Field>
                         <Field
-                            label="Kdo izbere vir"
+                            label={t('Kdo izbere vir')}
                             htmlFor="resource_selection"
                             error={e.resource_selection}
                         >
@@ -253,8 +260,10 @@ export default function SettingsTab({
                             id="allow_guests"
                             checked={d.allow_guests}
                             onChange={(v) => form.setData('allow_guests', v)}
-                            label="Rezervirajo lahko tudi gostje"
-                            description="Brez računa, z imenom, e-naslovom in telefonom."
+                            label={t('Rezervirajo lahko tudi gostje')}
+                            description={t(
+                                'Brez računa, z imenom, e-naslovom in telefonom.',
+                            )}
                         />
                         <CheckRow
                             id="requires_approval"
@@ -262,14 +271,18 @@ export default function SettingsTab({
                             onChange={(v) =>
                                 form.setData('requires_approval', v)
                             }
-                            label="Zahteva potrditev"
-                            description="Rezervacije strank čakajo na potrditev osebja."
+                            label={t('Zahteva potrditev')}
+                            description={t(
+                                'Rezervacije strank čakajo na potrditev osebja.',
+                            )}
                         />
                         <Field
-                            label="Najmanj vnaprej (minute)"
+                            label={t('Najmanj vnaprej (minute)')}
                             htmlFor="min_advance_minutes"
                             error={e.min_advance_minutes}
-                            hint="Koliko pred začetkom je rezervacija še mogoča."
+                            hint={t(
+                                'Koliko pred začetkom je rezervacija še mogoča.',
+                            )}
                         >
                             <Input
                                 id="min_advance_minutes"
@@ -285,7 +298,7 @@ export default function SettingsTab({
                             />
                         </Field>
                         <Field
-                            label="Največ vnaprej (dni)"
+                            label={t('Največ vnaprej (dni)')}
                             htmlFor="max_advance_days"
                             error={e.max_advance_days}
                         >
@@ -303,10 +316,14 @@ export default function SettingsTab({
                             />
                         </Field>
                         <Field
-                            label="Brezplačna odpoved do (ur pred začetkom)"
+                            label={t(
+                                'Brezplačna odpoved do (ur pred začetkom)',
+                            )}
                             htmlFor="cancellation_hours"
                             error={e.cancellation_hours}
-                            hint="Prazno = stranka lahko odpove kadarkoli pred začetkom."
+                            hint={t(
+                                'Prazno = stranka lahko odpove kadarkoli pred začetkom.',
+                            )}
                         >
                             <Input
                                 id="cancellation_hours"
@@ -323,7 +340,7 @@ export default function SettingsTab({
                         </Field>
                         {(mode === 'timeslot' || mode === 'hourly') && (
                             <Field
-                                label="Največ mest na rezervacijo"
+                                label={t('Največ mest na rezervacijo')}
                                 htmlFor="max_quantity_per_booking"
                                 error={e.max_quantity_per_booking}
                             >
@@ -348,15 +365,17 @@ export default function SettingsTab({
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base">
-                                {mode === 'service' ? 'Storitve' : 'Urni najem'}
+                                {mode === 'service'
+                                    ? t('Storitve')
+                                    : t('Urni najem')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4 md:grid-cols-3">
                             <Field
-                                label="Korak začetkov (minute)"
+                                label={t('Korak začetkov (minute)')}
                                 htmlFor="slot_interval_minutes"
                                 error={e.slot_interval_minutes}
-                                hint="Npr. 15 → 9:00, 9:15, 9:30 …"
+                                hint={t('Npr. 15 → 9:00, 9:15, 9:30 …')}
                             >
                                 <Input
                                     id="slot_interval_minutes"
@@ -375,7 +394,7 @@ export default function SettingsTab({
                             {mode === 'hourly' && (
                                 <>
                                     <Field
-                                        label="Najkrajše trajanje (minute)"
+                                        label={t('Najkrajše trajanje (minute)')}
                                         htmlFor="min_duration_minutes"
                                         error={e.min_duration_minutes}
                                     >
@@ -395,7 +414,7 @@ export default function SettingsTab({
                                         />
                                     </Field>
                                     <Field
-                                        label="Najdaljše trajanje (minute)"
+                                        label={t('Najdaljše trajanje (minute)')}
                                         htmlFor="max_duration_minutes"
                                         error={e.max_duration_minutes}
                                     >
@@ -424,12 +443,12 @@ export default function SettingsTab({
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base">
-                                Dnevi / nočitve
+                                {t('Dnevi / nočitve')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="grid gap-4 md:grid-cols-3">
                             <Field
-                                label="Obračun po"
+                                label={t('Obračun po')}
                                 htmlFor="nightly_unit"
                                 error={e.nightly_unit}
                             >
@@ -445,20 +464,24 @@ export default function SettingsTab({
                                     }
                                 >
                                     <option value="night">
-                                        nočeh (nastanitve)
+                                        {t('nočeh (nastanitve)')}
                                     </option>
-                                    <option value="day">dneh (najem)</option>
+                                    <option value="day">
+                                        {t('dneh (najem)')}
+                                    </option>
                                 </select>
                             </Field>
                             <Field
                                 label={
                                     d.nightly_unit === 'night'
-                                        ? 'Prihod od'
-                                        : 'Prevzem ob'
+                                        ? t('Prihod od')
+                                        : t('Prevzem ob')
                                 }
                                 htmlFor="check_in_time"
                                 error={e.check_in_time}
-                                hint={`Privzeto ${type.default_check_in}.`}
+                                hint={t('Privzeto :default_check_in.', {
+                                    default_check_in: type.default_check_in,
+                                })}
                             >
                                 <Input
                                     id="check_in_time"
@@ -475,12 +498,14 @@ export default function SettingsTab({
                             <Field
                                 label={
                                     d.nightly_unit === 'night'
-                                        ? 'Odhod do'
-                                        : 'Vračilo ob'
+                                        ? t('Odhod do')
+                                        : t('Vračilo ob')
                                 }
                                 htmlFor="check_out_time"
                                 error={e.check_out_time}
-                                hint={`Privzeto ${type.default_check_out}.`}
+                                hint={t('Privzeto :default_check_out.', {
+                                    default_check_out: type.default_check_out,
+                                })}
                             >
                                 <Input
                                     id="check_out_time"
@@ -497,8 +522,8 @@ export default function SettingsTab({
                             <Field
                                 label={
                                     d.nightly_unit === 'night'
-                                        ? 'Najmanj noči'
-                                        : 'Najmanj dni'
+                                        ? t('Najmanj noči')
+                                        : t('Najmanj dni')
                                 }
                                 htmlFor="min_units"
                                 error={e.min_units}
@@ -519,8 +544,8 @@ export default function SettingsTab({
                             <Field
                                 label={
                                     d.nightly_unit === 'night'
-                                        ? 'Največ noči'
-                                        : 'Največ dni'
+                                        ? t('Največ noči')
+                                        : t('Največ dni')
                                 }
                                 htmlFor="max_units"
                                 error={e.max_units}
@@ -547,7 +572,7 @@ export default function SettingsTab({
                 <div className="flex items-center justify-between">
                     {can.edit ? (
                         <Button type="submit" disabled={form.processing}>
-                            Shrani
+                            {t('Shrani')}
                         </Button>
                     ) : (
                         <span />
@@ -559,7 +584,7 @@ export default function SettingsTab({
                             className="text-destructive"
                             onClick={destroy}
                         >
-                            Izbriši ponudbo
+                            {t('Izbriši ponudbo')}
                         </Button>
                     )}
                 </div>

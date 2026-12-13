@@ -10,6 +10,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { formatDate } from '@/lib/format';
+import { t, lt } from '@/lib/i18n';
 
 type PermissionChange = { added: string[]; removed: string[] };
 type ValueChange = [unknown, unknown];
@@ -32,22 +33,22 @@ export type AuditLogProps = {
 };
 
 const fieldLabels: Record<string, string> = {
-    name: 'Ime',
-    description: 'Opis',
-    slug: 'Naslov',
-    plan: 'Paket',
-    is_active: 'Aktivno',
-    role: 'Vloga',
-    permissions: 'Pravice',
+    name: lt('Ime'),
+    description: lt('Opis'),
+    slug: lt('Naslov'),
+    plan: lt('Paket'),
+    is_active: lt('Aktivno'),
+    role: lt('Vloga'),
+    permissions: lt('Pravice'),
 };
 
 const valueLabels: Record<string, string> = {
-    plan: 'po paketu',
-    on: 'vklopljen',
-    off: 'izklopljen',
-    basic: 'Osnovni',
-    pro: 'Pro',
-    business: 'Poslovni',
+    plan: lt('po paketu'),
+    on: lt('vklopljen'),
+    off: lt('izklopljen'),
+    basic: lt('Osnovni'),
+    pro: lt('Pro'),
+    business: lt('Poslovni'),
 };
 
 function formatValue(value: unknown): string {
@@ -56,11 +57,13 @@ function formatValue(value: unknown): string {
     }
 
     if (typeof value === 'boolean') {
-        return value ? 'da' : 'ne';
+        return value ? t('da') : t('ne');
     }
 
     if (typeof value === 'string' || typeof value === 'number') {
-        return valueLabels[String(value)] ?? String(value);
+        const label = valueLabels[String(value)];
+
+        return label ? t(label) : String(value);
     }
 
     return JSON.stringify(value);
@@ -74,7 +77,7 @@ function Changes({ changes }: { changes: AuditLogEntry['changes'] }) {
     return (
         <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
             {Object.entries(changes).map(([key, change]) => {
-                const label = fieldLabels[key] ?? key;
+                const label = fieldLabels[key] ? t(fieldLabels[key]) : key;
 
                 if (!Array.isArray(change)) {
                     return (
@@ -141,14 +144,14 @@ export function AuditLogList({
                 <SearchForm
                     url={url}
                     value={filters.q}
-                    placeholder="Opis ali oseba"
+                    placeholder={t('Opis ali oseba')}
                 />
                 <Select value={filters.group || 'all'} onValueChange={setGroup}>
                     <SelectTrigger className="w-48">
                         <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                        <SelectItem value="all">Vsi dogodki</SelectItem>
+                        <SelectItem value="all">{t('Vsi dogodki')}</SelectItem>
                         {groups.map((group) => (
                             <SelectItem key={group.value} value={group.value}>
                                 {group.label}
@@ -160,7 +163,7 @@ export function AuditLogList({
 
             {logs.data.length === 0 ? (
                 <p className="py-6 text-center text-sm text-muted-foreground">
-                    Ni zapisov.
+                    {t('Ni zapisov.')}
                 </p>
             ) : (
                 <ol className="divide-y rounded-lg border">

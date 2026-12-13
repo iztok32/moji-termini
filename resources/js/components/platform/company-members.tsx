@@ -41,6 +41,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { firstError, formatDate } from '@/lib/format';
+import { t } from '@/lib/i18n';
 
 export type PlatformMember = {
     user_id: number;
@@ -98,7 +99,7 @@ export default function CompanyMembers({
         );
 
     const remove = (member: PlatformMember) => {
-        if (confirm(`Odstranim ${member.name} iz podjetja?`)) {
+        if (confirm(t('Odstranim :name iz podjetja?', { name: member.name }))) {
             router.delete(
                 CompanyMemberController.destroy({
                     company: companyId,
@@ -121,7 +122,11 @@ export default function CompanyMembers({
                 {},
                 options,
             );
-        } else if (confirm(`Prekličem vabilo za ${invitation.email}?`)) {
+        } else if (
+            confirm(
+                t('Prekličem vabilo za :email?', { email: invitation.email }),
+            )
+        ) {
             router.delete(
                 CompanyMemberController.cancelInvitation(args).url,
                 options,
@@ -134,8 +139,10 @@ export default function CompanyMembers({
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <Heading
                     variant="small"
-                    title="Zaposleni"
-                    description="Vloge, dostop in vabila urejate kot lastnik. Podjetje mora imeti vsaj enega aktivnega lastnika."
+                    title={t('Zaposleni')}
+                    description={t(
+                        'Vloge, dostop in vabila urejate kot lastnik. Podjetje mora imeti vsaj enega aktivnega lastnika.',
+                    )}
                 />
                 <InviteDialog companyId={companyId} roles={roles} />
             </div>
@@ -143,9 +150,9 @@ export default function CompanyMembers({
             <Table>
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Zaposleni</TableHead>
-                        <TableHead>Vloga</TableHead>
-                        <TableHead>Stanje</TableHead>
+                        <TableHead>{t('Zaposleni')}</TableHead>
+                        <TableHead>{t('Vloga')}</TableHead>
+                        <TableHead>{t('Stanje')}</TableHead>
                         <TableHead className="w-12" />
                     </TableRow>
                 </TableHeader>
@@ -156,7 +163,7 @@ export default function CompanyMembers({
                                 colSpan={4}
                                 className="text-muted-foreground"
                             >
-                                Podjetje še nima zaposlenih.
+                                {t('Podjetje še nima zaposlenih.')}
                             </TableCell>
                         </TableRow>
                     )}
@@ -167,7 +174,9 @@ export default function CompanyMembers({
                                 <div className="text-xs text-muted-foreground">
                                     {member.email}
                                     {member.joined_at &&
-                                        ` · od ${formatDate(member.joined_at)}`}
+                                        t(' · od :date', {
+                                            date: formatDate(member.joined_at),
+                                        })}
                                 </div>
                             </TableCell>
                             <TableCell>
@@ -181,7 +190,9 @@ export default function CompanyMembers({
                                 >
                                     <SelectTrigger
                                         className="h-8 w-44"
-                                        aria-label={`Vloga: ${member.name}`}
+                                        aria-label={t('Vloga: :name', {
+                                            name: member.name,
+                                        })}
                                     >
                                         <SelectValue />
                                     </SelectTrigger>
@@ -199,9 +210,13 @@ export default function CompanyMembers({
                             </TableCell>
                             <TableCell>
                                 {member.is_active ? (
-                                    <Badge variant="secondary">Aktiven</Badge>
+                                    <Badge variant="secondary">
+                                        {t('Aktiven')}
+                                    </Badge>
                                 ) : (
-                                    <Badge variant="outline">Onemogočen</Badge>
+                                    <Badge variant="outline">
+                                        {t('Onemogočen')}
+                                    </Badge>
                                 )}
                             </TableCell>
                             <TableCell>
@@ -210,7 +225,9 @@ export default function CompanyMembers({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            aria-label={`Možnosti: ${member.name}`}
+                                            aria-label={t('Možnosti: :name', {
+                                                name: member.name,
+                                            })}
                                         >
                                             <MoreHorizontal />
                                         </Button>
@@ -225,14 +242,14 @@ export default function CompanyMembers({
                                             }
                                         >
                                             {member.is_active
-                                                ? 'Onemogoči dostop'
-                                                : 'Omogoči dostop'}
+                                                ? t('Onemogoči dostop')
+                                                : t('Omogoči dostop')}
                                         </DropdownMenuItem>
                                         <DropdownMenuItem
                                             className="text-destructive"
                                             onSelect={() => remove(member)}
                                         >
-                                            Odstrani iz podjetja
+                                            {t('Odstrani iz podjetja')}
                                         </DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
@@ -244,7 +261,9 @@ export default function CompanyMembers({
 
             {invitations.length > 0 && (
                 <div className="space-y-2">
-                    <div className="text-sm font-medium">Čakajoča vabila</div>
+                    <div className="text-sm font-medium">
+                        {t('Čakajoča vabila')}
+                    </div>
                     <Table>
                         <TableBody>
                             {invitations.map((invitation) => (
@@ -255,8 +274,12 @@ export default function CompanyMembers({
                                     <TableCell>{invitation.role}</TableCell>
                                     <TableCell className="text-sm text-muted-foreground">
                                         {invitation.is_expired
-                                            ? 'Poteklo'
-                                            : `Velja do ${formatDate(invitation.expires_at)}`}
+                                            ? t('Poteklo')
+                                            : t('Velja do :date', {
+                                                  date: formatDate(
+                                                      invitation.expires_at,
+                                                  ),
+                                              })}
                                     </TableCell>
                                     <TableCell className="text-right">
                                         <Button
@@ -269,7 +292,7 @@ export default function CompanyMembers({
                                                 )
                                             }
                                         >
-                                            Pošlji znova
+                                            {t('Pošlji znova')}
                                         </Button>
                                         <Button
                                             variant="ghost"
@@ -282,7 +305,7 @@ export default function CompanyMembers({
                                                 )
                                             }
                                         >
-                                            Prekliči
+                                            {t('Prekliči')}
                                         </Button>
                                     </TableCell>
                                 </TableRow>
@@ -309,16 +332,16 @@ function InviteDialog({
             <DialogTrigger asChild>
                 <Button variant="outline">
                     <UserPlus />
-                    Povabi zaposlenega
+                    {t('Povabi zaposlenega')}
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Povabi zaposlenega</DialogTitle>
+                    <DialogTitle>{t('Povabi zaposlenega')}</DialogTitle>
                     <DialogDescription>
-                        Na e-naslov pošljemo povezavo. Ko se prijavi ali
-                        registrira s tem naslovom, postane član podjetja z
-                        izbrano vlogo.
+                        {t(
+                            'Na e-naslov pošljemo povezavo. Ko se prijavi ali registrira s tem naslovom, postane član podjetja z izbrano vlogo.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <Form
@@ -331,7 +354,9 @@ function InviteDialog({
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="invite-email">E-naslov</Label>
+                                <Label htmlFor="invite-email">
+                                    {t('E-naslov')}
+                                </Label>
                                 <Input
                                     id="invite-email"
                                     name="email"
@@ -342,7 +367,9 @@ function InviteDialog({
                                 <InputError message={errors.email} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="invite-role">Vloga</Label>
+                                <Label htmlFor="invite-role">
+                                    {t('Vloga')}
+                                </Label>
                                 <Select
                                     name="role_id"
                                     defaultValue={String(
@@ -368,7 +395,7 @@ function InviteDialog({
                             <DialogFooter>
                                 <Button disabled={processing}>
                                     {processing && <Spinner />}
-                                    Pošlji vabilo
+                                    {t('Pošlji vabilo')}
                                 </Button>
                             </DialogFooter>
                         </>

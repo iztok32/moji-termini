@@ -151,7 +151,7 @@ class ResourceType extends Model
     /** Ime vira za prikaz, npr. "Konj"; privzeto splošno. */
     public function resourceLabel(): string
     {
-        return $this->resource_label ?: 'Vir';
+        return $this->resource_label ?: __('Vir');
     }
 
     /** Pri nočitvah: obračun po dnevih (najem avta) namesto po nočeh (nastanitev). */

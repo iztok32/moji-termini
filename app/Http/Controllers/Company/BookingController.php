@@ -155,7 +155,7 @@ class BookingController extends Controller
 
         $booking = $this->bookings->create($type, $validated, $user);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Rezervacija {$booking->reference} je vnesena."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Rezervacija :reference je vnesena.', ['reference' => $booking->reference])]);
 
         return to_route('company.bookings.show', $booking);
     }
@@ -180,7 +180,7 @@ class BookingController extends Controller
             $this->bookings->updateInternalNotes($booking, $validated['internal_notes'], $user);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Rezervacija je posodobljena.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Rezervacija je posodobljena.')]);
 
         return back();
     }
@@ -198,7 +198,7 @@ class BookingController extends Controller
         $user = $request->user();
         $this->bookings->changeStatus($booking, BookingStatus::from($validated['status']), $user, $validated['reason'] ?? null);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Status: '.$booking->status->label().'.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Status: :status.', ['status' => $booking->status->label()])]);
 
         return back();
     }

@@ -41,8 +41,8 @@ class PlanController extends Controller
         $data = $this->validated($request, null);
         $plan = Plan::create($data);
 
-        Audit::record('plan.created', null, "Ustvarjen paket {$plan->name}.", $plan);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Paket je ustvarjen.']);
+        Audit::record('plan.created', null, __('Ustvarjen paket :plan.', ['plan' => $plan->name]), $plan);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paket je ustvarjen.')]);
 
         return to_route('platform.plans.edit', $plan);
     }
@@ -65,10 +65,10 @@ class PlanController extends Controller
         $changes = Audit::diff($before, self::auditAttributes($plan));
 
         if ($changes !== []) {
-            Audit::record('plan.updated', null, "Spremenjen paket {$plan->name}.", $plan, $changes);
+            Audit::record('plan.updated', null, __('Spremenjen paket :plan.', ['plan' => $plan->name]), $plan, $changes);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Paket je shranjen.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paket je shranjen.')]);
 
         return back();
     }
@@ -79,15 +79,15 @@ class PlanController extends Controller
     public function destroy(Plan $plan): RedirectResponse
     {
         if ($plan->companies()->exists()) {
-            Inertia::flash('toast', ['type' => 'error', 'message' => 'Paket imajo podjetja, zato ga ni mogoče izbrisati. Lahko ga deaktivirate.']);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Paket imajo podjetja, zato ga ni mogoče izbrisati. Lahko ga deaktivirate.')]);
 
             return back();
         }
 
         $plan->delete();
 
-        Audit::record('plan.deleted', null, "Izbrisan paket {$plan->name}.", $plan);
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Paket je izbrisan.']);
+        Audit::record('plan.deleted', null, __('Izbrisan paket :plan.', ['plan' => $plan->name]), $plan);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Paket je izbrisan.')]);
 
         return to_route('platform.plans.index');
     }
@@ -119,7 +119,7 @@ class PlanController extends Controller
             'is_featured' => ['required', 'boolean'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:10000'],
         ], [
-            'key.regex' => 'Ključ sme vsebovati samo male črke, številke in vezaje.',
+            'key.regex' => __('Ključ sme vsebovati samo male črke, številke in vezaje.'),
         ]);
 
         $cents = fn (mixed $euros) => $euros === null || $euros === '' ? null : (int) round(((float) $euros) * 100);
@@ -178,7 +178,7 @@ class PlanController extends Controller
     private static function moduleOptions(): array
     {
         return array_map(
-            fn (string $key, array $module) => ['key' => $key, 'label' => $module['label']],
+            fn (string $key, array $module) => ['key' => $key, 'label' => __($module['label'])],
             array_keys(ModuleRegistry::modules()),
             ModuleRegistry::modules(),
         );

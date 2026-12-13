@@ -2,6 +2,7 @@ import { router } from '@inertiajs/react';
 import { Search } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
+import { t } from '@/lib/i18n';
 
 /**
  * Iskanje po seznamu: ob potrditvi naloži stran s parametrom q.
@@ -9,7 +10,7 @@ import { Input } from '@/components/ui/input';
 export function SearchForm({
     url,
     value,
-    placeholder = 'Iskanje …',
+    placeholder = t('Iskanje …'),
 }: {
     url: string;
     value: string;

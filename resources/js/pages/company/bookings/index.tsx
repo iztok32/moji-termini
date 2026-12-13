@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import { calendar, create, index } from '@/routes/company/bookings';
 import type { Booking, TypeOption } from '@/types/booking';
 import type { Option } from '@/types/offer';
+import { t, lt } from '@/lib/i18n';
 
 type Filters = {
     type?: number;
@@ -70,30 +71,34 @@ export default function BookingsIndex({
 
     return (
         <>
-            <Head title="Rezervacije" />
+            <Head title={t('Rezervacije')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
-                        title="Rezervacije"
+                        title={t('Rezervacije')}
                         description={
                             filters.upcoming_only
-                                ? 'Prihajajoče rezervacije. Za pretekle nastavite obdobje.'
-                                : `Najdenih rezervacij: ${bookings.total}`
+                                ? t(
+                                      'Prihajajoče rezervacije. Za pretekle nastavite obdobje.',
+                                  )
+                                : t('Najdenih rezervacij: :total', {
+                                      total: bookings.total,
+                                  })
                         }
                     />
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
                             <Link href={calendar()}>
                                 <CalendarDays />
-                                Koledar
+                                {t('Koledar')}
                             </Link>
                         </Button>
                         {can_create && (
                             <Button asChild>
                                 <Link href={create()}>
                                     <Plus />
-                                    Nova rezervacija
+                                    {t('Nova rezervacija')}
                                 </Link>
                             </Button>
                         )}
@@ -108,7 +113,7 @@ export default function BookingsIndex({
                         <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
                         <Input
                             className="pl-9"
-                            placeholder="Ime, e-pošta, telefon ali oznaka"
+                            placeholder={t('Ime, e-pošta, telefon ali oznaka')}
                             value={values.q}
                             onChange={(e) => change('q', e.target.value)}
                         />
@@ -117,12 +122,12 @@ export default function BookingsIndex({
                         className={cn(selectClass, 'w-auto')}
                         value={values.type}
                         onChange={(e) => change('type', e.target.value)}
-                        aria-label="Ponudba"
+                        aria-label={t('Ponudba')}
                     >
-                        <option value="">Vsa ponudba</option>
-                        {types.map((t) => (
-                            <option key={t.id} value={t.id}>
-                                {t.name}
+                        <option value="">{t('Vsa ponudba')}</option>
+                        {types.map((item) => (
+                            <option key={item.id} value={item.id}>
+                                {item.name}
                             </option>
                         ))}
                     </select>
@@ -130,11 +135,11 @@ export default function BookingsIndex({
                         className={cn(selectClass, 'w-auto')}
                         value={values.status}
                         onChange={(e) => change('status', e.target.value)}
-                        aria-label="Status"
+                        aria-label={t('Status')}
                     >
-                        <option value="">Vsi statusi</option>
+                        <option value="">{t('Vsi statusi')}</option>
                         <option value="active">
-                            Aktivne (čakajoče in potrjene)
+                            {t('Aktivne (čakajoče in potrjene)')}
                         </option>
                         {statuses.map((s) => (
                             <option key={s.value} value={s.value}>
@@ -147,23 +152,23 @@ export default function BookingsIndex({
                         className="w-auto"
                         value={values.from}
                         onChange={(e) => change('from', e.target.value)}
-                        aria-label="Od"
+                        aria-label={t('Od')}
                     />
                     <Input
                         type="date"
                         className="w-auto"
                         value={values.to}
                         onChange={(e) => change('to', e.target.value)}
-                        aria-label="Do"
+                        aria-label={t('Do')}
                     />
                     <Button type="submit" variant="secondary">
-                        Išči
+                        {t('Išči')}
                     </Button>
                 </form>
 
                 {bookings.data.length === 0 ? (
                     <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                        Ni rezervacij.
+                        {t('Ni rezervacij.')}
                     </div>
                 ) : (
                     <div className="space-y-2">
@@ -180,5 +185,5 @@ export default function BookingsIndex({
 }
 
 BookingsIndex.layout = {
-    breadcrumbs: [{ title: 'Rezervacije', href: index() }],
+    breadcrumbs: [{ title: lt('Rezervacije'), href: index() }],
 };

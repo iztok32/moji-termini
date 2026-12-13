@@ -20,6 +20,7 @@ import { dashboard, login, register } from '@/routes';
 import { company as companyPage } from '@/routes/site';
 import type { PublicPlan } from '@/types';
 import type { BookingMode } from '@/types/offer';
+import { t, lt } from '@/lib/i18n';
 
 type CompanyCard = {
     name: string;
@@ -37,30 +38,30 @@ const MODES: {
 }[] = [
     {
         mode: 'timeslot',
-        title: 'Vnaprej določeni termini',
-        text: 'Podjetje objavi termine, stranka izbere prostega.',
-        example: 'Skupinska vadba, delavnice',
+        title: lt('Vnaprej določeni termini'),
+        text: lt('Podjetje objavi termine, stranka izbere prostega.'),
+        example: lt('Skupinska vadba, delavnice'),
         color: '#7c3aed',
     },
     {
         mode: 'service',
-        title: 'Storitve s trajanjem',
-        text: 'Stranka izbere storitev, prost termin se izračuna sam.',
-        example: 'Frizer, maser, posvet',
+        title: lt('Storitve s trajanjem'),
+        text: lt('Stranka izbere storitev, prost termin se izračuna sam.'),
+        example: lt('Frizer, maser, posvet'),
         color: '#db2777',
     },
     {
         mode: 'nightly',
-        title: 'Nočitve',
-        text: 'Rezervacija od prihoda do odhoda po nočeh.',
-        example: 'Sobe, apartmaji',
+        title: lt('Nočitve'),
+        text: lt('Rezervacija od prihoda do odhoda po nočeh.'),
+        example: lt('Sobe, apartmaji'),
         color: '#0f766e',
     },
     {
         mode: 'hourly',
-        title: 'Najem po urah',
-        text: 'Poljuben začetek in trajanje znotraj delovnega časa.',
-        example: 'Igrišča, dvorane, vozila',
+        title: lt('Najem po urah'),
+        text: lt('Poljuben začetek in trajanje znotraj delovnega časa.'),
+        example: lt('Igrišča, dvorane, vozila'),
         color: '#ea580c',
     },
 ];
@@ -68,18 +69,18 @@ const MODES: {
 const BENEFITS = [
     {
         icon: CalendarCheck,
-        title: 'Vse na enem mestu',
-        text: 'Rezervacije pri vseh podjetjih vidite v enem pregledu.',
+        title: lt('Vse na enem mestu'),
+        text: lt('Rezervacije pri vseh podjetjih vidite v enem pregledu.'),
     },
     {
         icon: Mail,
-        title: 'Brez klicev in sporočil',
-        text: 'Prost termin izberete sami, ob katerem koli času.',
+        title: lt('Brez klicev in sporočil'),
+        text: lt('Prost termin izberete sami, ob katerem koli času.'),
     },
     {
         icon: ShieldCheck,
-        title: 'Varno',
-        text: 'Prijava s ključem za dostop ali dvostopenjsko prijavo.',
+        title: lt('Varno'),
+        text: lt('Prijava s ključem za dostop ali dvostopenjsko prijavo.'),
     },
 ];
 
@@ -96,7 +97,7 @@ export default function Welcome({
 
     return (
         <>
-            <Head title="Rezervacije terminov" />
+            <Head title={t('Rezervacije terminov')} />
 
             <div className="min-h-svh bg-background">
                 <PublicHeader />
@@ -109,19 +110,21 @@ export default function Welcome({
                         <div>
                             <span className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
                                 <Sparkles className="size-3.5 text-amber-500" />
-                                Rezervacijska platforma za podjetja in stranke
+                                {t(
+                                    'Rezervacijska platforma za podjetja in stranke',
+                                )}
                             </span>
                             <h1 className="mt-6 text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
-                                Vsi vaši termini.
+                                {t('Vsi vaši termini.')}
                                 <br />
                                 <span className="bg-gradient-to-r from-pink-600 via-violet-600 to-teal-600 bg-clip-text text-transparent">
-                                    Na enem mestu.
+                                    {t('Na enem mestu.')}
                                 </span>
                             </h1>
                             <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-                                Frizer, vadba, apartma ali teniško igrišče —
-                                prost termin izberete sami, podjetje pa ima
-                                pregled nad vsemi rezervacijami.
+                                {t(
+                                    'Frizer, vadba, apartma ali teniško igrišče — prost termin izberete sami, podjetje pa ima pregled nad vsemi rezervacijami.',
+                                )}
                             </p>
 
                             <div className="mt-8 flex flex-wrap gap-3">
@@ -132,7 +135,7 @@ export default function Welcome({
                                         className="group h-11"
                                     >
                                         <Link href={dashboard()}>
-                                            Nadzorna plošča
+                                            {t('Nadzorna plošča')}
                                             <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
                                         </Link>
                                     </Button>
@@ -144,7 +147,7 @@ export default function Welcome({
                                             className="group h-11"
                                         >
                                             <Link href={register()}>
-                                                Ustvari račun
+                                                {t('Ustvari račun')}
                                                 <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
                                             </Link>
                                         </Button>
@@ -154,7 +157,9 @@ export default function Welcome({
                                             variant="outline"
                                             className="h-11 bg-card/60 backdrop-blur"
                                         >
-                                            <Link href={login()}>Prijava</Link>
+                                            <Link href={login()}>
+                                                {t('Prijava')}
+                                            </Link>
                                         </Button>
                                     </>
                                 )}
@@ -171,11 +176,12 @@ export default function Welcome({
                 <section className="mx-auto max-w-6xl px-4 py-20">
                     <div className="max-w-2xl">
                         <h2 className="text-3xl font-semibold tracking-tight">
-                            Primerno za vsako vrsto ponudbe
+                            {t('Primerno za vsako vrsto ponudbe')}
                         </h2>
                         <p className="mt-3 text-muted-foreground">
-                            Vsako podjetje izbere način rezervacije, ki ustreza
-                            njegovi ponudbi.
+                            {t(
+                                'Vsako podjetje izbere način rezervacije, ki ustreza njegovi ponudbi.',
+                            )}
                         </p>
                     </div>
 
@@ -202,16 +208,16 @@ export default function Welcome({
                                         <Icon className="size-5" />
                                     </span>
                                     <h3 className="mt-4 font-semibold">
-                                        {title}
+                                        {t(title)}
                                     </h3>
                                     <p className="mt-2 text-sm text-muted-foreground">
-                                        {text}
+                                        {t(text)}
                                     </p>
                                     <p
                                         className="mt-4 text-xs font-medium"
                                         style={{ color }}
                                     >
-                                        {example}
+                                        {t(example)}
                                     </p>
                                 </div>
                             );
@@ -224,7 +230,7 @@ export default function Welcome({
                     <section className="border-y bg-muted/30">
                         <div className="mx-auto max-w-6xl px-4 py-20">
                             <h2 className="text-3xl font-semibold tracking-tight">
-                                Rezervirajte pri teh podjetjih
+                                {t('Rezervirajte pri teh podjetjih')}
                             </h2>
                             <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                                 {companies.map((company) => (
@@ -294,12 +300,12 @@ export default function Welcome({
                         <div className="relative mx-auto max-w-6xl px-4 py-20">
                             <div className="mx-auto max-w-2xl text-center">
                                 <h2 className="text-3xl font-semibold tracking-tight">
-                                    Paketi za podjetja
+                                    {t('Paketi za podjetja')}
                                 </h2>
                                 <p className="mt-3 text-muted-foreground">
-                                    Za stranke je rezerviranje brezplačno.
-                                    Podjetje izbere paket, ki ustreza njegovi
-                                    velikosti.
+                                    {t(
+                                        'Za stranke je rezerviranje brezplačno. Podjetje izbere paket, ki ustreza njegovi velikosti.',
+                                    )}
                                 </p>
 
                                 {hasYearly && (
@@ -319,8 +325,8 @@ export default function Welcome({
                                                     }
                                                 >
                                                     {value === 'monthly'
-                                                        ? 'Mesečno'
-                                                        : 'Letno'}
+                                                        ? t('Mesečno')
+                                                        : t('Letno')}
                                                 </button>
                                             ),
                                         )}
@@ -361,8 +367,8 @@ export default function Welcome({
                                                     }
                                                 >
                                                     {auth.user
-                                                        ? 'Nadzorna plošča'
-                                                        : 'Začnite zdaj'}
+                                                        ? t('Nadzorna plošča')
+                                                        : t('Začnite zdaj')}
                                                 </Link>
                                             </Button>
                                         }
@@ -382,9 +388,11 @@ export default function Welcome({
                                     <Icon className="size-5" />
                                 </span>
                                 <div>
-                                    <h3 className="font-semibold">{title}</h3>
+                                    <h3 className="font-semibold">
+                                        {t(title)}
+                                    </h3>
                                     <p className="mt-1 text-sm text-muted-foreground">
-                                        {text}
+                                        {t(text)}
                                     </p>
                                 </div>
                             </div>
@@ -394,7 +402,9 @@ export default function Welcome({
 
                 <footer className="border-t">
                     <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row">
-                        <span>© {new Date().getFullYear()} Moji termini</span>
+                        <span>
+                            © {new Date().getFullYear()} {t('Moji termini')}
+                        </span>
                         <span>moji-termini.si</span>
                     </div>
                 </footer>

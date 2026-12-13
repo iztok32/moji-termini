@@ -83,7 +83,7 @@ class CalendarController extends Controller
                 'reason' => $c->reason,
                 'resource_type_id' => $c->resource_type_id,
                 'resource_id' => $c->resource_id,
-                'scope' => $c->resource->name ?? $c->type->name ?? 'Celotno podjetje',
+                'scope' => $c->resource->name ?? $c->type->name ?? __('Celotno podjetje'),
             ])->values(),
         ]);
     }

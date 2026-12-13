@@ -12,6 +12,7 @@ import {
     startOfMonth,
     timeOf,
 } from '@/lib/dates';
+import { t } from '@/lib/i18n';
 
 type Start = { time: string; max_end: string };
 
@@ -118,7 +119,7 @@ export default function HourlyPicker({
             },
             summary: {
                 lines: [
-                    resource ? resource.name : 'Kateri koli prost',
+                    resource ? resource.name : t('Kateri koli prost'),
                     `${formatLongDate(date)}, ${start}–${end === '00:00' ? '24:00' : end}`,
                     `${minutes / 60} h`,
                 ],
@@ -143,7 +144,7 @@ export default function HourlyPicker({
                                     setStart(null);
                                 }}
                             >
-                                Kateri koli prost
+                                {t('Kateri koli prost')}
                             </ChoiceChip>
                         )}
                         {resources.map((r) => (
@@ -159,7 +160,9 @@ export default function HourlyPicker({
                                 {r.name}
                                 {r.price !== null && (
                                     <span className="ml-1.5 font-normal opacity-75">
-                                        {formatPrice(r.price)}/h
+                                        {t(':price/h', {
+                                            price: formatPrice(r.price),
+                                        })}
                                     </span>
                                 )}
                             </ChoiceChip>
@@ -194,7 +197,7 @@ export default function HourlyPicker({
                         </p>
                         <div>
                             <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                                Od
+                                {t('Od')}
                             </p>
                             <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                                 {starts.map((s) => (
@@ -213,14 +216,14 @@ export default function HourlyPicker({
                             </div>
                             {!loading && data && starts.length === 0 && (
                                 <p className="text-sm text-muted-foreground">
-                                    Ta dan ni prostih terminov.
+                                    {t('Ta dan ni prostih terminov.')}
                                 </p>
                             )}
                         </div>
                         {start && (
                             <div>
                                 <p className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                                    Do
+                                    {t('Do')}
                                 </p>
                                 <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
                                     {ends.map((e) => (

@@ -102,10 +102,10 @@ class BookingService
         $privileged = ! $forCustomer && $this->privileged($type, $actor);
 
         if (! $type->is_active && ! $privileged) {
-            throw new BookingException('resource_type', 'Rezervacije trenutno niso mogoče.');
+            throw new BookingException('resource_type', __('Rezervacije trenutno niso mogoče.'));
         }
         if (! $actor && ! $type->allow_guests) {
-            throw new BookingException('auth', 'Za rezervacijo se prijavite.');
+            throw new BookingException('auth', __('Za rezervacijo se prijavite.'));
         }
 
         $customer = $this->customer($input, $actor, $privileged);
@@ -153,18 +153,18 @@ class BookingService
     public function cancellationBlocker(Booking $booking, bool $privileged): ?string
     {
         if (! $booking->isActive()) {
-            return 'Rezervacije ni več mogoče odpovedati.';
+            return __('Rezervacije ni več mogoče odpovedati.');
         }
         if ($privileged) {
             return null;
         }
         if ($booking->starts_at->lte(now())) {
-            return 'Rezervacija se je že začela.';
+            return __('Rezervacija se je že začela.');
         }
 
         $hours = $booking->type?->cancellation_hours;
         if ($hours !== null && now()->addHours($hours)->gt($booking->starts_at)) {
-            return "Rezervacijo je mogoče odpovedati najkasneje {$hours} ur pred začetkom.";
+            return __('Rezervacijo je mogoče odpovedati najkasneje :hours h pred začetkom.', ['hours' => $hours]);
         }
 
         return null;
@@ -192,7 +192,7 @@ class BookingService
     public function changeStatus(Booking $booking, BookingStatus $status, User $actor, ?string $reason = null): Booking
     {
         if (! in_array($status->value, $this->allowedTransitions($booking), true)) {
-            throw new BookingException('status', 'Ta sprememba statusa ni dovoljena.');
+            throw new BookingException('status', __('Ta sprememba statusa ni dovoljena.'));
         }
 
         return $this->transition($booking, $status, $actor, $reason);
@@ -232,7 +232,7 @@ class BookingService
             ->where('resource_type_id', $booking->resource_type_id)
             ->find($resourceId);
         if (! $resource instanceof Resource) {
-            throw new BookingException('resource_id', 'Neveljaven vir.');
+            throw new BookingException('resource_id', __('Neveljaven vir.'));
         }
 
         DB::transaction(function () use ($booking, $resource, $actor, $previous) {
@@ -249,7 +249,7 @@ class BookingService
 
                 if ($this->availability->isClosed($closures, $resource->id, $from, $to)
                     || ! $this->availability->hasRoom($bookings, $resource, $from, $until)) {
-                    throw new BookingException('resource_id', "{$resource->name} v tem času ni na voljo.");
+                    throw new BookingException('resource_id', __(':resource v tem času ni na voljo.', ['resource' => $resource->name]));
                 }
             }
 
@@ -339,7 +339,7 @@ class BookingService
             ->exists();
 
         if ($exists) {
-            throw new BookingException('booking', 'Za ta čas že imate rezervacijo.');
+            throw new BookingException('booking', __('Za ta čas že imate rezervacijo.'));
         }
     }
 }

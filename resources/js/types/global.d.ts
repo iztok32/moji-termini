@@ -11,6 +11,8 @@ declare module '@inertiajs/core' {
     export interface InertiaConfig {
         sharedPageProps: {
             name: string;
+            locale: string;
+            locales: Record<string, string>;
             auth: Auth;
             navigation: NavGroup[];
             sidebarOpen: boolean;

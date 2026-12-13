@@ -24,6 +24,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { firstError } from '@/lib/format';
 import type { OfferEditProps, OfferResource, Property } from '@/types/offer';
+import { t } from '@/lib/i18n';
 
 /** Viri ponudbe (frizer, konj, soba, igrišče …). */
 export default function ResourcesTab(props: OfferEditProps) {
@@ -35,7 +36,7 @@ export default function ResourcesTab(props: OfferEditProps) {
         staff.find((s) => s.id === id)?.name;
 
     const destroy = (resource: OfferResource) => {
-        if (confirm(`Izbrišem ${resource.name}?`)) {
+        if (confirm(t('Izbrišem :name?', { name: resource.name }))) {
             router.delete(ResourceController.destroy(resource.id).url, {
                 preserveScroll: true,
                 onError: (errors) => toast.error(firstError(errors)),
@@ -47,25 +48,30 @@ export default function ResourcesTab(props: OfferEditProps) {
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
                 <p className="text-sm text-muted-foreground">
-                    Kaj stranke rezervirajo
                     {type.resource_label
-                        ? ` (${type.resource_label.toLowerCase()})`
-                        : ''}
-                    . Kapaciteta pove, koliko rezervacij vir sprejme hkrati.
+                        ? t(
+                              'Kaj stranke rezervirajo (:resources). Kapaciteta pove, koliko rezervacij vir sprejme hkrati.',
+                              { resources: type.resource_label.toLowerCase() },
+                          )
+                        : t(
+                              'Kaj stranke rezervirajo. Kapaciteta pove, koliko rezervacij vir sprejme hkrati.',
+                          )}
                 </p>
                 {can.edit && (
                     <Button size="sm" onClick={() => setEditing('new')}>
                         <Plus />
-                        Dodaj vir
+                        {t('Dodaj vir')}
                     </Button>
                 )}
             </div>
 
             {resources.length === 0 ? (
                 <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                    Ni še virov.
+                    {t('Ni še virov.')}
                     {type.booking_mode === 'timeslot' &&
-                        ' Termini delujejo tudi brez virov (npr. skupinska vadba).'}
+                        t(
+                            ' Termini delujejo tudi brez virov (npr. skupinska vadba).',
+                        )}
                 </div>
             ) : (
                 <div className="divide-y rounded-xl border">
@@ -87,29 +93,32 @@ export default function ResourcesTab(props: OfferEditProps) {
                                     </span>
                                     {!resource.is_active && (
                                         <Badge variant="secondary">
-                                            Izklopljen
+                                            {t('Izklopljen')}
                                         </Badge>
                                     )}
                                 </div>
                                 <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
                                     {resource.capacity > 1 && (
                                         <span>
-                                            Kapaciteta: {resource.capacity}
+                                            {t('Kapaciteta:')}{' '}
+                                            {resource.capacity}
                                         </span>
                                     )}
                                     {resource.max_guests && (
                                         <span>
-                                            Največ oseb: {resource.max_guests}
+                                            {t('Največ oseb:')}{' '}
+                                            {resource.max_guests}
                                         </span>
                                     )}
                                     {priced && (
                                         <span>
-                                            Cena: {formatPrice(resource.price)}
+                                            {t('Cena:')}{' '}
+                                            {formatPrice(resource.price)}
                                         </span>
                                     )}
                                     {resource.user_id && (
                                         <span>
-                                            Zaposleni:{' '}
+                                            {t('Zaposleni:')}{' '}
                                             {staffName(resource.user_id)}
                                         </span>
                                     )}
@@ -125,7 +134,7 @@ export default function ResourcesTab(props: OfferEditProps) {
                                     <Button
                                         size="icon"
                                         variant="ghost"
-                                        aria-label="Uredi"
+                                        aria-label={t('Uredi')}
                                         onClick={() => setEditing(resource)}
                                     >
                                         <Pencil />
@@ -133,7 +142,7 @@ export default function ResourcesTab(props: OfferEditProps) {
                                     <Button
                                         size="icon"
                                         variant="ghost"
-                                        aria-label="Izbriši"
+                                        aria-label={t('Izbriši')}
                                         onClick={() => destroy(resource)}
                                     >
                                         <Trash2 />
@@ -201,11 +210,11 @@ function ResourceDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {resource ? resource.name : 'Nov vir'}
+                            {resource ? resource.name : t('Nov vir')}
                         </DialogTitle>
                     </DialogHeader>
 
-                    <Field label="Ime" htmlFor="r-name" error={e.name}>
+                    <Field label={t('Ime')} htmlFor="r-name" error={e.name}>
                         <Input
                             id="r-name"
                             value={d.name}
@@ -215,7 +224,7 @@ function ResourceDialog({
                         />
                     </Field>
                     <Field
-                        label="Opis"
+                        label={t('Opis')}
                         htmlFor="r-description"
                         error={e.description}
                     >
@@ -231,10 +240,10 @@ function ResourceDialog({
 
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field
-                            label="Kapaciteta"
+                            label={t('Kapaciteta')}
                             htmlFor="r-capacity"
                             error={e.capacity}
-                            hint="Hkratne rezervacije (običajno 1)."
+                            hint={t('Hkratne rezervacije (običajno 1).')}
                         >
                             <Input
                                 id="r-capacity"
@@ -251,7 +260,7 @@ function ResourceDialog({
                         </Field>
                         {mode === 'nightly' && (
                             <Field
-                                label="Največ oseb"
+                                label={t('Največ oseb')}
                                 htmlFor="r-max_guests"
                                 error={e.max_guests}
                             >
@@ -273,10 +282,10 @@ function ResourceDialog({
                             <Field
                                 label={
                                     mode === 'hourly'
-                                        ? 'Cena na uro (€)'
+                                        ? t('Cena na uro (€)')
                                         : type.nightly_unit === 'day'
-                                          ? 'Cena na dan (€)'
-                                          : 'Cena na noč (€)'
+                                          ? t('Cena na dan (€)')
+                                          : t('Cena na noč (€)')
                                 }
                                 htmlFor="r-price"
                                 error={e.price}
@@ -297,10 +306,10 @@ function ResourceDialog({
                             </Field>
                         )}
                         <Field
-                            label="Zaposleni"
+                            label={t('Zaposleni')}
                             htmlFor="r-user"
                             error={e.user_id}
-                            hint="Če je vir oseba (npr. frizer)."
+                            hint={t('Če je vir oseba (npr. frizer).')}
                         >
                             <select
                                 id="r-user"
@@ -321,7 +330,7 @@ function ResourceDialog({
                                 ))}
                             </select>
                         </Field>
-                        <Field label="Barva" error={e.color}>
+                        <Field label={t('Barva')} error={e.color}>
                             <div className="flex items-center gap-2">
                                 <input
                                     type="color"
@@ -340,7 +349,7 @@ function ResourceDialog({
                                             form.setData('color', '')
                                         }
                                     >
-                                        Brez
+                                        {t('Brez')}
                                     </Button>
                                 )}
                             </div>
@@ -348,14 +357,14 @@ function ResourceDialog({
                     </div>
 
                     <Field
-                        label="Lastnosti"
-                        hint="Prikazane strankam, npr. Letnik: 2015."
+                        label={t('Lastnosti')}
+                        hint={t('Prikazane strankam, npr. Letnik: 2015.')}
                     >
                         <div className="grid gap-2">
                             {d.properties.map((property, index) => (
                                 <div key={index} className="flex gap-2">
                                     <Input
-                                        placeholder="Lastnost"
+                                        placeholder={t('Lastnost')}
                                         value={property.label}
                                         onChange={(ev) =>
                                             setProperty(index, {
@@ -364,7 +373,7 @@ function ResourceDialog({
                                         }
                                     />
                                     <Input
-                                        placeholder="Vrednost"
+                                        placeholder={t('Vrednost')}
                                         value={property.value}
                                         onChange={(ev) =>
                                             setProperty(index, {
@@ -376,7 +385,7 @@ function ResourceDialog({
                                         type="button"
                                         size="icon"
                                         variant="ghost"
-                                        aria-label="Odstrani"
+                                        aria-label={t('Odstrani')}
                                         onClick={() =>
                                             form.setData(
                                                 'properties',
@@ -403,7 +412,7 @@ function ResourceDialog({
                                     }
                                 >
                                     <Plus />
-                                    Dodaj lastnost
+                                    {t('Dodaj lastnost')}
                                 </Button>
                             </div>
                             {Object.entries(e)
@@ -416,7 +425,7 @@ function ResourceDialog({
                                         key={key}
                                         className="text-sm text-destructive"
                                     >
-                                        Lastnost in vrednost sta obvezni.
+                                        {t('Lastnost in vrednost sta obvezni.')}
                                     </p>
                                 ))}
                         </div>
@@ -426,16 +435,18 @@ function ResourceDialog({
                         id="r-active"
                         checked={d.is_active}
                         onChange={(v) => form.setData('is_active', v)}
-                        label="Vklopljen"
-                        description="Izklopljen vir ni na voljo za nove rezervacije."
+                        label={t('Vklopljen')}
+                        description={t(
+                            'Izklopljen vir ni na voljo za nove rezervacije.',
+                        )}
                     />
 
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Prekliči
+                            {t('Prekliči')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            Shrani
+                            {t('Shrani')}
                         </Button>
                     </DialogFooter>
                 </form>

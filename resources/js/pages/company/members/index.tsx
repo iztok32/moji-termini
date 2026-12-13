@@ -44,6 +44,7 @@ import {
 import { firstError, formatDate } from '@/lib/format';
 import { index as membersIndex } from '@/routes/company/members';
 import type { RoleType } from '@/types';
+import { t, lt } from '@/lib/i18n';
 
 type Member = {
     user_id: number;
@@ -96,7 +97,7 @@ export default function Members({
         );
 
     const removeMember = (member: Member) => {
-        if (confirm(`Odstranim ${member.name} iz podjetja?`)) {
+        if (confirm(t('Odstranim :name iz podjetja?', { name: member.name }))) {
             router.delete(
                 MemberController.destroy(member.user_id).url,
                 options,
@@ -106,13 +107,15 @@ export default function Members({
 
     return (
         <>
-            <Head title="Zaposleni" />
+            <Head title={t('Zaposleni')} />
 
             <div className="flex flex-col gap-8 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <Heading
-                        title="Zaposleni"
-                        description="Kdo ima dostop do podjetja in s kakšno vlogo."
+                        title={t('Zaposleni')}
+                        description={t(
+                            'Kdo ima dostop do podjetja in s kakšno vlogo.',
+                        )}
                     />
                     {can.invite && <InviteDialog roles={assignable_roles} />}
                 </div>
@@ -120,10 +123,10 @@ export default function Members({
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Zaposleni</TableHead>
-                            <TableHead>Vloga</TableHead>
-                            <TableHead>Stanje</TableHead>
-                            <TableHead>Od</TableHead>
+                            <TableHead>{t('Zaposleni')}</TableHead>
+                            <TableHead>{t('Vloga')}</TableHead>
+                            <TableHead>{t('Stanje')}</TableHead>
+                            <TableHead>{t('Od')}</TableHead>
                             <TableHead className="w-10" />
                         </TableRow>
                     </TableHeader>
@@ -135,7 +138,7 @@ export default function Members({
                                         {member.name}
                                         {member.is_self && (
                                             <span className="ml-1 font-normal text-muted-foreground">
-                                                (vi)
+                                                {t('(vi)')}
                                             </span>
                                         )}
                                     </div>
@@ -178,11 +181,11 @@ export default function Members({
                                 <TableCell>
                                     {member.is_active ? (
                                         <Badge variant="secondary">
-                                            Aktiven
+                                            {t('Aktiven')}
                                         </Badge>
                                     ) : (
                                         <Badge variant="outline">
-                                            Onemogočen
+                                            {t('Onemogočen')}
                                         </Badge>
                                     )}
                                 </TableCell>
@@ -197,7 +200,9 @@ export default function Members({
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
-                                                        aria-label="Dejanja"
+                                                        aria-label={t(
+                                                            'Dejanja',
+                                                        )}
                                                     >
                                                         <MoreHorizontal />
                                                     </Button>
@@ -216,8 +221,12 @@ export default function Members({
                                                             }
                                                         >
                                                             {member.is_active
-                                                                ? 'Onemogoči dostop'
-                                                                : 'Omogoči dostop'}
+                                                                ? t(
+                                                                      'Onemogoči dostop',
+                                                                  )
+                                                                : t(
+                                                                      'Omogoči dostop',
+                                                                  )}
                                                         </DropdownMenuItem>
                                                     )}
                                                     {can.remove && (
@@ -229,7 +238,9 @@ export default function Members({
                                                                 )
                                                             }
                                                         >
-                                                            Odstrani iz podjetja
+                                                            {t(
+                                                                'Odstrani iz podjetja',
+                                                            )}
                                                         </DropdownMenuItem>
                                                     )}
                                                 </DropdownMenuContent>
@@ -245,15 +256,17 @@ export default function Members({
                     <div className="space-y-3">
                         <Heading
                             variant="small"
-                            title="Čakajoča vabila"
-                            description="Vabilo velja 7 dni; ponovno pošiljanje ga podaljša."
+                            title={t('Čakajoča vabila')}
+                            description={t(
+                                'Vabilo velja 7 dni; ponovno pošiljanje ga podaljša.',
+                            )}
                         />
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>E-naslov</TableHead>
-                                    <TableHead>Vloga</TableHead>
-                                    <TableHead>Velja do</TableHead>
+                                    <TableHead>{t('E-naslov')}</TableHead>
+                                    <TableHead>{t('Vloga')}</TableHead>
+                                    <TableHead>{t('Velja do')}</TableHead>
                                     <TableHead />
                                 </TableRow>
                             </TableHeader>
@@ -264,7 +277,7 @@ export default function Members({
                                             <div>{invitation.email}</div>
                                             {invitation.invited_by && (
                                                 <div className="text-xs text-muted-foreground">
-                                                    Povabil:{' '}
+                                                    {t('Povabil:')}{' '}
                                                     {invitation.invited_by}
                                                 </div>
                                             )}
@@ -273,7 +286,7 @@ export default function Members({
                                         <TableCell>
                                             {invitation.is_expired ? (
                                                 <Badge variant="outline">
-                                                    Poteklo
+                                                    {t('Poteklo')}
                                                 </Badge>
                                             ) : (
                                                 formatDate(
@@ -298,7 +311,7 @@ export default function Members({
                                                                 )
                                                             }
                                                         >
-                                                            Pošlji znova
+                                                            {t('Pošlji znova')}
                                                         </Button>
                                                         <Button
                                                             variant="ghost"
@@ -312,7 +325,7 @@ export default function Members({
                                                                 )
                                                             }
                                                         >
-                                                            Prekliči
+                                                            {t('Prekliči')}
                                                         </Button>
                                                     </div>
                                                 )}
@@ -336,16 +349,16 @@ function InviteDialog({ roles }: { roles: { id: number; name: string }[] }) {
             <DialogTrigger asChild>
                 <Button>
                     <UserPlus />
-                    Povabi
+                    {t('Povabi')}
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Povabi zaposlenega</DialogTitle>
+                    <DialogTitle>{t('Povabi zaposlenega')}</DialogTitle>
                     <DialogDescription>
-                        Na e-naslov pošljemo povezavo. Ko se prijavi ali
-                        registrira s tem naslovom, postane član podjetja z
-                        izbrano vlogo.
+                        {t(
+                            'Na e-naslov pošljemo povezavo. Ko se prijavi ali registrira s tem naslovom, postane član podjetja z izbrano vlogo.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <Form
@@ -369,7 +382,7 @@ function InviteDialog({ roles }: { roles: { id: number; name: string }[] }) {
                                 <InputError message={errors.email} />
                             </div>
                             <div className="grid gap-2">
-                                <Label htmlFor="role_id">Vloga</Label>
+                                <Label htmlFor="role_id">{t('Vloga')}</Label>
                                 <Select
                                     name="role_id"
                                     defaultValue={String(
@@ -395,7 +408,7 @@ function InviteDialog({ roles }: { roles: { id: number; name: string }[] }) {
                             <DialogFooter>
                                 <Button disabled={processing}>
                                     {processing && <Spinner />}
-                                    Pošlji vabilo
+                                    {t('Pošlji vabilo')}
                                 </Button>
                             </DialogFooter>
                         </>
@@ -407,5 +420,5 @@ function InviteDialog({ roles }: { roles: { id: number; name: string }[] }) {
 }
 
 Members.layout = {
-    breadcrumbs: [{ title: 'Zaposleni', href: membersIndex() }],
+    breadcrumbs: [{ title: lt('Zaposleni'), href: membersIndex() }],
 };

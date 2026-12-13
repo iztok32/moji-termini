@@ -17,6 +17,7 @@ import {
 } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import type { PickerResource } from '@/types/booking';
+import { lt, t } from '@/lib/i18n';
 
 type NightlyAvailability = {
     unit: 'night' | 'day';
@@ -29,13 +30,8 @@ type NightlyAvailability = {
     })[];
 };
 
-const NIGHTS: [string, string, string, string] = [
-    'noč',
-    'noči',
-    'noči',
-    'noči',
-];
-const DAYS: [string, string, string, string] = ['dan', 'dneva', 'dnevi', 'dni'];
+const NIGHTS = lt('noč|noči|noči|noči');
+const DAYS = lt('dan|dneva|dnevi|dni');
 
 /**
  * Dnevi / nočitve: izbira vira (sobe, hiške, avta) in obdobja v dvomesečnem koledarju.
@@ -147,7 +143,7 @@ export default function NightlyPicker({
                     `→ ${formatLongDate(end)} ${type.check_out_time}`,
                     plural(n, nights ? NIGHTS : DAYS),
                     ...(maxGuests > 1
-                        ? [plural(guests, ['oseba', 'osebi', 'osebe', 'oseb'])]
+                        ? [plural(guests, 'oseba|osebi|osebe|oseb')]
                         : []),
                 ],
                 price:
@@ -184,7 +180,7 @@ export default function NightlyPicker({
                                         : 'hover:border-primary/50',
                                 )}
                             >
-                                Kateri koli prost
+                                {t('Kateri koli prost')}
                             </button>
                         )}
                         {resources.map((r) => (
@@ -207,7 +203,7 @@ export default function NightlyPicker({
                                         <span className="text-sm font-semibold whitespace-nowrap">
                                             {formatPrice(r.price)}
                                             <span className="text-xs font-normal text-muted-foreground">
-                                                /{nights ? 'noč' : 'dan'}
+                                                /{nights ? t('noč') : 'dan'}
                                             </span>
                                         </span>
                                     )}
@@ -215,7 +211,9 @@ export default function NightlyPicker({
                                 {r.max_guests && (
                                     <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
                                         <Users className="size-3" />
-                                        do {r.max_guests}
+                                        {t('do :count', {
+                                            count: r.max_guests,
+                                        })}
                                     </span>
                                 )}
                                 {r.properties.length > 0 && (
@@ -236,7 +234,9 @@ export default function NightlyPicker({
             {(!mustPick || resourceId) && (
                 <section>
                     <h3 className="mb-1 flex items-center gap-2 text-sm font-semibold">
-                        {nights ? 'Prihod in odhod' : 'Prevzem in vrnitev'}
+                        {nights
+                            ? t('Prihod in odhod')
+                            : t('Prevzem in vrnitev')}
                         {loading && (
                             <Loader2 className="size-4 animate-spin text-muted-foreground" />
                         )}
@@ -244,16 +244,28 @@ export default function NightlyPicker({
                     <p className="mb-3 text-xs text-muted-foreground">
                         {!start || end
                             ? nights
-                                ? 'Izberite dan prihoda.'
-                                : 'Izberite dan prevzema.'
+                                ? t('Izberite dan prihoda.')
+                                : t('Izberite dan prevzema.')
                             : nights
-                              ? 'Zdaj izberite dan odhoda.'
-                              : 'Zdaj izberite dan vrnitve.'}{' '}
+                              ? t('Zdaj izberite dan odhoda.')
+                              : t('Zdaj izberite dan vrnitve.')}{' '}
                         {nights
-                            ? `Prihod od ${type.check_in_time}, odhod do ${type.check_out_time}.`
-                            : `Prevzem ob ${type.check_in_time}, vrnitev do ${type.check_out_time}.`}
+                            ? t(
+                                  'Prihod od :check_in_time, odhod do :check_out_time.',
+                                  {
+                                      check_in_time: type.check_in_time,
+                                      check_out_time: type.check_out_time,
+                                  },
+                              )
+                            : t(
+                                  'Prevzem ob :check_in_time, vrnitev do :check_out_time.',
+                                  {
+                                      check_in_time: type.check_in_time,
+                                      check_out_time: type.check_out_time,
+                                  },
+                              )}
                         {type.min_units > 1 &&
-                            ` Najmanj ${plural(type.min_units, nights ? NIGHTS : DAYS)}.`}
+                            ` ${t('Najmanj :count.', { count: plural(type.min_units, nights ? NIGHTS : DAYS) })}`}
                     </p>
                     <MonthGrid
                         months={2}
@@ -292,7 +304,9 @@ export default function NightlyPicker({
 
             {start && end && maxGuests > 1 && (
                 <section>
-                    <h3 className="mb-2 text-sm font-semibold">Število oseb</h3>
+                    <h3 className="mb-2 text-sm font-semibold">
+                        {t('Število oseb')}
+                    </h3>
                     <div className="flex flex-wrap gap-2">
                         {Array.from({ length: maxGuests }, (_, i) => i + 1).map(
                             (n) => (
@@ -312,7 +326,7 @@ export default function NightlyPicker({
 
             {start && end && !freeResource && data && (
                 <p className="text-sm text-destructive">
-                    Za izbrane dneve ni prostega vira.
+                    {t('Za izbrane dneve ni prostega vira.')}
                 </p>
             )}
         </div>

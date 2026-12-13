@@ -10,6 +10,7 @@ import TextLink from '@/components/text-link';
 import { Label } from '@/components/ui/label';
 import { login } from '@/routes';
 import { store } from '@/routes/register';
+import { t, lt } from '@/lib/i18n';
 
 type Props = {
     passwordRules: string;
@@ -18,7 +19,7 @@ type Props = {
 export default function Register({ passwordRules }: Props) {
     return (
         <>
-            <Head title="Registracija" />
+            <Head title={t('Registracija')} />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}
@@ -29,7 +30,9 @@ export default function Register({ passwordRules }: Props) {
                     <>
                         <div className="grid gap-5">
                             <div className="grid gap-2">
-                                <Label htmlFor="name">Ime in priimek</Label>
+                                <Label htmlFor="name">
+                                    {t('Ime in priimek')}
+                                </Label>
                                 <IconInput
                                     icon={User}
                                     id="name"
@@ -45,7 +48,7 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="email">E-pošta</Label>
+                                <Label htmlFor="email">{t('E-pošta')}</Label>
                                 <IconInput
                                     icon={Mail}
                                     id="email"
@@ -60,14 +63,14 @@ export default function Register({ passwordRules }: Props) {
                             </div>
 
                             <div className="grid gap-2">
-                                <Label htmlFor="password">Geslo</Label>
+                                <Label htmlFor="password">{t('Geslo')}</Label>
                                 <PasswordInput
                                     id="password"
                                     required
                                     tabIndex={3}
                                     autoComplete="new-password"
                                     name="password"
-                                    placeholder="Izberite geslo"
+                                    placeholder={t('Izberite geslo')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError message={errors.password} />
@@ -75,7 +78,7 @@ export default function Register({ passwordRules }: Props) {
 
                             <div className="grid gap-2">
                                 <Label htmlFor="password_confirmation">
-                                    Ponovite geslo
+                                    {t('Ponovite geslo')}
                                 </Label>
                                 <PasswordInput
                                     id="password_confirmation"
@@ -83,7 +86,7 @@ export default function Register({ passwordRules }: Props) {
                                     tabIndex={4}
                                     autoComplete="new-password"
                                     name="password_confirmation"
-                                    placeholder="Še enkrat vnesite geslo"
+                                    placeholder={t('Še enkrat vnesite geslo')}
                                     passwordrules={passwordRules}
                                 />
                                 <InputError
@@ -97,14 +100,14 @@ export default function Register({ passwordRules }: Props) {
                                 processing={processing}
                                 data-test="register-user-button"
                             >
-                                Ustvari račun
+                                {t('Ustvari račun')}
                             </SubmitButton>
                         </div>
 
                         <div className="text-center text-sm text-muted-foreground">
-                            Že imate račun?{' '}
+                            {t('Že imate račun?')}{' '}
                             <TextLink href={login()} tabIndex={6}>
-                                Prijava
+                                {t('Prijava')}
                             </TextLink>
                         </div>
                     </>
@@ -117,10 +120,11 @@ export default function Register({ passwordRules }: Props) {
 Register.layout = {
     icon: UserPlus,
     visual: 'offer',
-    badge: 'Brezplačno za stranke',
-    headline: 'En račun za vse vaše rezervacije.',
-    subline:
+    badge: lt('Brezplačno za stranke'),
+    headline: lt('En račun za vse vaše rezervacije.'),
+    subline: lt(
         'Z enim računom rezervirate pri vseh podjetjih na platformi Moji termini.',
-    title: 'Ustvarite račun',
-    description: 'Vpišite svoje podatke in začnite rezervirati.',
+    ),
+    title: lt('Ustvarite račun'),
+    description: lt('Vpišite svoje podatke in začnite rezervirati.'),
 };

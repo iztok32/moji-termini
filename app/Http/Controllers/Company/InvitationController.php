@@ -24,12 +24,12 @@ class InvitationController extends Controller
         $role = Role::find($request->integer('role_id'));
 
         if ($role === null) {
-            return back()->withErrors(['role_id' => 'Izberite vlogo.']);
+            return back()->withErrors(['role_id' => __('Izberite vlogo.')]);
         }
 
         $invitation = $this->members->invite($this->actor($request), (string) $data['email'], $role);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Vabilo je poslano na {$invitation->email}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vabilo je poslano na :email.', ['email' => $invitation->email])]);
 
         return back();
     }
@@ -40,7 +40,7 @@ class InvitationController extends Controller
 
         $this->members->resend($this->actor($request), $invitation);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vabilo je ponovno poslano.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vabilo je ponovno poslano.')]);
 
         return back();
     }
@@ -51,7 +51,7 @@ class InvitationController extends Controller
 
         $this->members->cancel($this->actor($request), $invitation);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vabilo je preklicano.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vabilo je preklicano.')]);
 
         return back();
     }

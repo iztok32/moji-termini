@@ -130,7 +130,7 @@ class TimeslotHandler implements BookingModeHandler
         $slot = $this->timeslots($type)->with('resources:id')->find((int) $input['timeslot_id']);
 
         if (! $slot || ! $slot->occursOn($input['date'])) {
-            throw new BookingException('timeslot_id', 'Termin na izbrani dan ne poteka.');
+            throw new BookingException('timeslot_id', __('Termin na izbrani dan ne poteka.'));
         }
 
         $start = $slot->startsAtOn($input['date']);
@@ -151,8 +151,8 @@ class TimeslotHandler implements BookingModeHandler
 
             if ($booked + $quantity > $slot->capacity) {
                 throw new BookingException('timeslot_id', $booked >= $slot->capacity
-                    ? 'Termin je zaseden.'
-                    : 'Prostih je še '.($slot->capacity - $booked).' mest.');
+                    ? __('Termin je zaseden.')
+                    : __('Prostih mest: :count.', ['count' => $slot->capacity - $booked]));
             }
         }
 
@@ -160,7 +160,7 @@ class TimeslotHandler implements BookingModeHandler
         $closures = $this->availability->closures($type, Availability::ids($candidates), $start, $end);
 
         if ($this->availability->isClosed($closures, null, $start, $end)) {
-            throw new BookingException('date', 'Ob izbranem času je zaprto.');
+            throw new BookingException('date', __('Ob izbranem času je zaprto.'));
         }
 
         $requested = isset($input['resource_id']) ? (int) $input['resource_id'] : null;
@@ -215,7 +215,7 @@ class TimeslotHandler implements BookingModeHandler
         if ($requested) {
             $resource = $candidates->firstWhere('id', $requested);
             if (! $resource || ! $isFree($resource)) {
-                throw new BookingException('resource_id', "Izbrani vir ({$label}) ob tem času ni prost.");
+                throw new BookingException('resource_id', __('Izbrani vir (:label) ob tem času ni prost.', ['label' => $label]));
             }
 
             return $resource->id;
@@ -223,14 +223,14 @@ class TimeslotHandler implements BookingModeHandler
 
         // Vir izbere stranka: obvezna izbira, če tip vire sploh ima
         if ($type->resource_selection === ResourceSelection::Customer && $candidates->isNotEmpty()) {
-            throw new BookingException('resource_id', "Izberite: {$label}.");
+            throw new BookingException('resource_id', __('Izberite: :label.', ['label' => $label]));
         }
 
         // Samodejna dodelitev prvega prostega vira (pri "staff" dodeli osebje kasneje)
         if ($type->resource_selection === ResourceSelection::Auto && $candidates->isNotEmpty()) {
             $free = $candidates->first($isFree);
             if (! $free) {
-                throw new BookingException('timeslot_id', "Ob tem času ni prostega vira ({$label}).");
+                throw new BookingException('timeslot_id', __('Ob tem času ni prostega vira (:label).', ['label' => $label]));
             }
 
             return $free->id;

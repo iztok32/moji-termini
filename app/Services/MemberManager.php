@@ -13,6 +13,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Notifications\CompanyInvitation;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -80,7 +81,7 @@ final class MemberManager
         $this->updateMembership($member, ['role_id' => $role->id]);
 
         Audit::record('member.role_changed', $this->company($actor),
-            "{$this->label($member)}: vloga {$member->role->name} → {$role->name}.", $member->user, [
+            __(':member: vloga :role → :role2.', ['member' => $this->label($member), 'role' => $member->role->name, 'role2' => $role->name]), $member->user, [
                 'role' => [$member->role->name, $role->name],
             ]);
     }
@@ -100,7 +101,9 @@ final class MemberManager
         $this->updateMembership($member, ['is_active' => $active]);
 
         Audit::record($active ? 'member.activated' : 'member.deactivated', $this->company($actor),
-            $this->label($member).($active ? ': dostop omogočen.' : ': dostop onemogočen.'), $member->user);
+            $active
+                ? __(':member: dostop omogočen.', ['member' => $this->label($member)])
+                : __(':member: dostop onemogočen.', ['member' => $this->label($member)]), $member->user);
     }
 
     public function remove(CompanyContext $actor, Membership $member): void
@@ -127,7 +130,7 @@ final class MemberManager
         $this->contexts->forget($member->user_id);
 
         Audit::record('member.removed', $this->company($actor),
-            "{$this->label($member)} odstranjen iz podjetja (vloga {$member->role->name}).", $member->user);
+            __(':member odstranjen iz podjetja (vloga :role).', ['member' => $this->label($member), 'role' => $member->role->name]), $member->user);
     }
 
     private function label(Membership $member): string
@@ -153,13 +156,13 @@ final class MemberManager
         $email = Str::lower(trim($email));
 
         if ($role->company_id !== $company->id) {
-            throw ValidationException::withMessages(['role_id' => 'Vloga ne pripada podjetju.']);
+            throw ValidationException::withMessages(['role_id' => __('Vloga ne pripada podjetju.')]);
         }
 
         $alreadyMember = $company->members()->whereRaw('lower(users.email) = ?', [$email])->exists();
 
         if ($alreadyMember) {
-            throw ValidationException::withMessages(['email' => 'Uporabnik s tem e-naslovom je že med zaposlenimi.']);
+            throw ValidationException::withMessages(['email' => __('Uporabnik s tem e-naslovom je že med zaposlenimi.')]);
         }
 
         $invitation = Invitation::withoutGlobalScopes()
@@ -171,13 +174,15 @@ final class MemberManager
         $renewed = $invitation->exists;
 
         if (! $renewed && ! $company->canAddMember()) {
-            throw ValidationException::withMessages(['email' => "Paket {$company->plan->name} dovoli največ {$company->plan->max_members} zaposlenih (skupaj z odprtimi vabili)."]);
+            throw ValidationException::withMessages(['email' => __('Paket :plan dovoli največ :count zaposlenih (skupaj z odprtimi vabili).', ['plan' => $company->plan->name, 'count' => $company->plan->max_members])]);
         }
 
         $invitation = $this->send($invitation, $role, $inviter);
 
         Audit::record($renewed ? 'invitation.resent' : 'invitation.sent', $company,
-            "Vabilo za {$email} z vlogo {$role->name}".($renewed ? ' poslano znova.' : ' poslano.'), $invitation, actor: $inviter);
+            $renewed
+                ? __('Vabilo za :email z vlogo :role poslano znova.', ['email' => $email, 'role' => $role->name])
+                : __('Vabilo za :email z vlogo :role poslano.', ['email' => $email, 'role' => $role->name]), $invitation, actor: $inviter);
 
         return $invitation;
     }
@@ -190,7 +195,7 @@ final class MemberManager
         $invitation = $this->send($invitation, $role, $actor->user);
 
         Audit::record('invitation.resent', $this->company($actor),
-            "Vabilo za {$invitation->email} z vlogo {$role->name} poslano znova.", $invitation);
+            __('Vabilo za :email z vlogo :role poslano znova.', ['email' => $invitation->email, 'role' => $role->name]), $invitation);
 
         return $invitation;
     }
@@ -202,7 +207,7 @@ final class MemberManager
         $invitation->delete();
 
         Audit::record('invitation.cancelled', $this->company($actor),
-            "Preklicano vabilo za {$invitation->email}.", $invitation);
+            __('Preklicano vabilo za :email.', ['email' => $invitation->email]), $invitation);
     }
 
     /**
@@ -225,7 +230,7 @@ final class MemberManager
             $user->forceFill(['current_company_id' => $company->id])->save();
 
             Audit::record('member.joined', $company,
-                "{$user->name} ({$user->email}) se je pridružil z vlogo {$invitation->role->name}.", $user, actor: $user);
+                __(':user (:email) se je pridružil z vlogo :role.', ['user' => $user->name, 'email' => $user->email, 'role' => $invitation->role->name]), $user, actor: $user);
         });
 
         $this->contexts->forget($user);
@@ -239,11 +244,11 @@ final class MemberManager
     public static function acceptProblem(Invitation $invitation, ?User $user): ?string
     {
         return match (true) {
-            $invitation->accepted_at !== null => 'Vabilo je že bilo sprejeto.',
-            $invitation->isExpired() => 'Vabilo je poteklo. Prosite za novo vabilo.',
+            $invitation->accepted_at !== null => Lang::string('Vabilo je že bilo sprejeto.'),
+            $invitation->isExpired() => Lang::string('Vabilo je poteklo. Prosite za novo vabilo.'),
             $user === null => null,
-            Str::lower($user->email) !== $invitation->email => "Vabilo je namenjeno naslovu {$invitation->email}. Prijavite se s tem naslovom.",
-            ! $user->hasVerifiedEmail() => 'Najprej potrdite svoj e-naslov.',
+            Str::lower($user->email) !== $invitation->email => Lang::string('Vabilo je namenjeno naslovu :email. Prijavite se s tem naslovom.', ['email' => $invitation->email]),
+            ! $user->hasVerifiedEmail() => Lang::string('Najprej potrdite svoj e-naslov.'),
             default => null,
         };
     }
@@ -282,21 +287,21 @@ final class MemberManager
     {
         if (! $this->canManage($actor, $member)) {
             throw ValidationException::withMessages(['member' => $member->user_id === $actor->user->id
-                ? 'Sebe ne morete urejati.'
-                : 'Tega zaposlenega ne morete urejati, ker ima pravice, ki jih vi nimate.']);
+                ? __('Sebe ne morete urejati.')
+                : __('Tega zaposlenega ne morete urejati, ker ima pravice, ki jih vi nimate.')]);
         }
     }
 
     private function ensureCanAssign(CompanyContext $actor, Role $role): void
     {
         if ($role->company_id !== $this->company($actor)->id) {
-            throw ValidationException::withMessages(['role_id' => 'Vloga ne pripada podjetju.']);
+            throw ValidationException::withMessages(['role_id' => __('Vloga ne pripada podjetju.')]);
         }
 
         if (! $this->canAssign($actor, $role)) {
             throw ValidationException::withMessages(['role_id' => $role->isOwner()
-                ? 'Vlogo lastnika lahko dodeli samo lastnik.'
-                : 'Te vloge ne morete dodeliti, ker ima pravice, ki jih vi nimate.']);
+                ? __('Vlogo lastnika lahko dodeli samo lastnik.')
+                : __('Te vloge ne morete dodeliti, ker ima pravice, ki jih vi nimate.')]);
         }
     }
 
@@ -313,12 +318,12 @@ final class MemberManager
             ->exists();
 
         if (! $others) {
-            throw ValidationException::withMessages(['member' => 'Podjetje mora imeti vsaj enega aktivnega lastnika.']);
+            throw ValidationException::withMessages(['member' => __('Podjetje mora imeti vsaj enega aktivnega lastnika.')]);
         }
     }
 
     private function company(CompanyContext $actor): Company
     {
-        return $actor->company ?? throw new \LogicException('Ni aktivnega podjetja.');
+        return $actor->company ?? throw new \LogicException(__('Ni aktivnega podjetja.'));
     }
 }

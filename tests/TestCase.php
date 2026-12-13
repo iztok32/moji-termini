@@ -20,6 +20,9 @@ abstract class TestCase extends BaseTestCase
     {
         $this->app->forgetScopedInstances();
 
+        // Symfony privzeto pošlje "Accept-Language: en-us"; testi pričakujejo slovenščino.
+        $server['HTTP_ACCEPT_LANGUAGE'] ??= 'sl';
+
         return parent::call($method, $uri, $parameters, $cookies, $files, $server, $content);
     }
 

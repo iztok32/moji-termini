@@ -1,5 +1,6 @@
 import { Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/lib/i18n';
 
 export type Paginated<T> = {
     data: T[];
@@ -21,8 +22,11 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
     return (
         <div className="flex items-center justify-between text-sm text-muted-foreground">
             <span>
-                Stran {page.current_page} od {page.last_page} · skupaj{' '}
-                {page.total}
+                {t('Stran :page od :pages · skupaj :total', {
+                    page: page.current_page,
+                    pages: page.last_page,
+                    total: page.total,
+                })}
             </span>
             <div className="flex gap-2">
                 <Button
@@ -33,10 +37,10 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
                 >
                     {page.prev_page_url ? (
                         <Link href={page.prev_page_url} preserveScroll>
-                            Prejšnja
+                            {t('Prejšnja')}
                         </Link>
                     ) : (
-                        'Prejšnja'
+                        t('Prejšnja')
                     )}
                 </Button>
                 <Button
@@ -47,10 +51,10 @@ export function Pagination({ page }: { page: Paginated<unknown> }) {
                 >
                     {page.next_page_url ? (
                         <Link href={page.next_page_url} preserveScroll>
-                            Naslednja
+                            {t('Naslednja')}
                         </Link>
                     ) : (
-                        'Naslednja'
+                        t('Naslednja')
                     )}
                 </Button>
             </div>

@@ -34,6 +34,7 @@ import { switchMethod } from '@/routes/companies';
 import { index as auditIndex } from '@/routes/platform/audit';
 import { index as companiesIndex } from '@/routes/platform/companies';
 import type { PlanOption } from '@/types';
+import { t, lt } from '@/lib/i18n';
 
 type ModuleSetting = 'plan' | 'on' | 'off';
 
@@ -75,7 +76,13 @@ export default function EditCompany({
                 <div className="flex items-start justify-between gap-4">
                     <Heading
                         title={company.name}
-                        description={`moji-termini.si/${company.slug} · ustvarjeno ${formatDate(company.created_at)}`}
+                        description={t(
+                            'moji-termini.si/:slug · ustvarjeno :date',
+                            {
+                                slug: company.slug,
+                                date: formatDate(company.created_at),
+                            },
+                        )}
                     />
                     <div className="flex gap-2">
                         <Button variant="outline" asChild>
@@ -85,7 +92,7 @@ export default function EditCompany({
                                 })}
                             >
                                 <History />
-                                Dnevnik
+                                {t('Dnevnik')}
                             </Link>
                         </Button>
                         <Button
@@ -95,7 +102,7 @@ export default function EditCompany({
                             }
                         >
                             <LogIn />
-                            Vstopi v podjetje
+                            {t('Vstopi v podjetje')}
                         </Button>
                     </div>
                 </div>
@@ -130,7 +137,7 @@ function DetailsForm({
 
     return (
         <section className="space-y-4">
-            <Heading variant="small" title="Podatki in paket" />
+            <Heading variant="small" title={t('Podatki in paket')} />
             <form
                 className="grid max-w-2xl gap-4 md:grid-cols-2"
                 onSubmit={(e) => {
@@ -141,7 +148,7 @@ function DetailsForm({
                 }}
             >
                 <div className="grid gap-2">
-                    <Label htmlFor="name">Ime</Label>
+                    <Label htmlFor="name">{t('Ime')}</Label>
                     <Input
                         id="name"
                         value={form.data.name}
@@ -150,7 +157,7 @@ function DetailsForm({
                     <InputError message={form.errors.name} />
                 </div>
                 <div className="grid gap-2">
-                    <Label htmlFor="slug">Naslov</Label>
+                    <Label htmlFor="slug">{t('Naslov')}</Label>
                     <Input
                         id="slug"
                         value={form.data.slug}
@@ -159,7 +166,7 @@ function DetailsForm({
                     <InputError message={form.errors.slug} />
                 </div>
                 <div className="grid gap-2">
-                    <Label htmlFor="plan">Paket</Label>
+                    <Label htmlFor="plan">{t('Paket')}</Label>
                     <Select
                         value={form.data.plan}
                         onValueChange={(value) => form.setData('plan', value)}
@@ -184,12 +191,12 @@ function DetailsForm({
                             form.setData('is_active', checked === true)
                         }
                     />
-                    Podjetje je aktivno
+                    {t('Podjetje je aktivno')}
                 </label>
                 <div>
                     <Button disabled={form.processing}>
                         {form.processing && <Spinner />}
-                        Shrani
+                        {t('Shrani')}
                     </Button>
                 </div>
             </form>
@@ -198,9 +205,9 @@ function DetailsForm({
 }
 
 const settingLabels: Record<ModuleSetting, string> = {
-    plan: 'Po paketu',
-    on: 'Vedno vklopljen',
-    off: 'Izklopljen',
+    plan: lt('Po paketu'),
+    on: lt('Vedno vklopljen'),
+    off: lt('Izklopljen'),
 };
 
 function ModulesForm({
@@ -226,16 +233,18 @@ function ModulesForm({
         <section className="space-y-4">
             <Heading
                 variant="small"
-                title="Moduli"
-                description="Izjeme od paketa veljajo samo za to podjetje. Izklopljen modul izgine vsem zaposlenim, vloge ostanejo nespremenjene."
+                title={t('Moduli')}
+                description={t(
+                    'Izjeme od paketa veljajo samo za to podjetje. Izklopljen modul izgine vsem zaposlenim, vloge ostanejo nespremenjene.',
+                )}
             />
             <Table className="max-w-3xl">
                 <TableHeader>
                     <TableRow>
-                        <TableHead>Modul</TableHead>
-                        <TableHead>V paketu</TableHead>
-                        <TableHead>Nastavitev</TableHead>
-                        <TableHead>Stanje</TableHead>
+                        <TableHead>{t('Modul')}</TableHead>
+                        <TableHead>{t('V paketu')}</TableHead>
+                        <TableHead>{t('Nastavitev')}</TableHead>
+                        <TableHead>{t('Stanje')}</TableHead>
                     </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -268,7 +277,7 @@ function ModulesForm({
                                                     key={value}
                                                     value={value}
                                                 >
-                                                    {settingLabels[value]}
+                                                    {t(settingLabels[value])}
                                                 </SelectItem>
                                             ),
                                         )}
@@ -277,9 +286,13 @@ function ModulesForm({
                             </TableCell>
                             <TableCell>
                                 {enabled(module) ? (
-                                    <Badge variant="secondary">Vklopljen</Badge>
+                                    <Badge variant="secondary">
+                                        {t('Vklopljen')}
+                                    </Badge>
                                 ) : (
-                                    <Badge variant="outline">Izklopljen</Badge>
+                                    <Badge variant="outline">
+                                        {t('Izklopljen')}
+                                    </Badge>
                                 )}
                             </TableCell>
                         </TableRow>
@@ -296,12 +309,12 @@ function ModulesForm({
                 }
             >
                 {form.processing && <Spinner />}
-                Shrani module
+                {t('Shrani module')}
             </Button>
         </section>
     );
 }
 
 EditCompany.layout = {
-    breadcrumbs: [{ title: 'Podjetja', href: companiesIndex() }],
+    breadcrumbs: [{ title: lt('Podjetja'), href: companiesIndex() }],
 };

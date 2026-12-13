@@ -66,7 +66,7 @@ class UserController extends Controller
         $data = $request->validate(['is_superadmin' => ['required', 'boolean']]);
 
         if ($user->id === $request->user()?->id) {
-            throw ValidationException::withMessages(['is_superadmin' => 'Sebi ne morete spremeniti vloge superadmina.']);
+            throw ValidationException::withMessages(['is_superadmin' => __('Sebi ne morete spremeniti vloge superadmina.')]);
         }
 
         $granted = (bool) $data['is_superadmin'];
@@ -75,12 +75,14 @@ class UserController extends Controller
             $user->forceFill(['is_superadmin' => $granted])->save();
 
             Audit::record($granted ? 'user.superadmin_granted' : 'user.superadmin_revoked', null,
-                "{$user->name} ({$user->email}) ".($granted ? 'je postal superadmin.' : 'ni več superadmin.'), $user);
+                $granted
+                    ? __(':name (:email) je postal superadmin.', ['name' => $user->name, 'email' => $user->email])
+                    : __(':name (:email) ni več superadmin.', ['name' => $user->name, 'email' => $user->email]), $user);
         }
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $user->is_superadmin
-            ? "{$user->name} je superadmin."
-            : "{$user->name} ni več superadmin."]);
+            ? __(':user je superadmin.', ['user' => $user->name])
+            : __(':user ni več superadmin.', ['user' => $user->name])]);
 
         return back();
     }

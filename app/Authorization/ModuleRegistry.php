@@ -78,7 +78,7 @@ final class ModuleRegistry
     {
         $label = config("modules.action_labels.{$action}");
 
-        return is_string($label) ? $label : $action;
+        return is_string($label) ? __($label) : $action;
     }
 
     public static function moduleOf(string $permission): string

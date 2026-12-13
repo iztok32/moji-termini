@@ -49,4 +49,11 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
 ## Pravila
 
 - Komentarji v kodi so slovenski, identifikatorji angleški.
+- Večjezičnost (sl, en, de, it, hr; seznam v `config/app.php` → `locales`): ključ prevoda je slovensko
+  besedilo, prevodi so v `lang/{en,de,it,hr}.json` (skupni za PHP `__()` in React). V Reactu `t('…',
+  { ime })` iz `@/lib/i18n`, za konstante na ravni modula `lt('…')` in prevod ob izrisu s `t()`,
+  množina `plural(n, 'ena|dve|tri|pet')` (prevodi imajo oblike CLDR: en/de/it 2, hr 3). V PHP namesto
+  sestavljanja nizov `__('… :ime', [...])`. Jezik izbere `SetLocale` (uporabnik → seja → brskalnik → sl).
+  Po dodajanju besedil poženi `npm run i18n:check` in dopolni manjkajoče prevode. `lang/sl.json` ima samo
+  angleške ključe ogrodja (e-pošta, strani z napakami). Barvna tema je v piškotku `color_theme`.
 - Časi so lokalni čas podjetja (`APP_TIMEZONE`), datumi v Inertia props so `Y-m-d` / `Y-m-d\TH:i` brez pasu.

@@ -25,6 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { firstError, formatDate } from '@/lib/format';
 import { WEEKDAYS } from '@/types/offer';
 import type { OfferEditProps, OfferTimeslot } from '@/types/offer';
+import { t } from '@/lib/i18n';
 
 const dayNames = (days: number[]) =>
     WEEKDAYS.filter((d) => days.includes(d.value))
@@ -37,7 +38,7 @@ export default function TimeslotsTab(props: OfferEditProps) {
     const [editing, setEditing] = useState<OfferTimeslot | 'new' | null>(null);
 
     const destroy = (timeslot: OfferTimeslot) => {
-        if (confirm(`Izbrišem termin ${timeslot.name}?`)) {
+        if (confirm(t('Izbrišem termin :name?', { name: timeslot.name }))) {
             router.delete(TimeslotController.destroy(timeslot.id).url, {
                 preserveScroll: true,
                 onError: (errors) => toast.error(firstError(errors)),
@@ -49,20 +50,21 @@ export default function TimeslotsTab(props: OfferEditProps) {
         <div className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-4">
                 <p className="text-sm text-muted-foreground">
-                    Termini se ponavljajo vsak teden na izbrane dneve. Stranke
-                    se prijavijo, dokler je prostih mest.
+                    {t(
+                        'Termini se ponavljajo vsak teden na izbrane dneve. Stranke se prijavijo, dokler je prostih mest.',
+                    )}
                 </p>
                 {can.edit && (
                     <Button size="sm" onClick={() => setEditing('new')}>
                         <Plus />
-                        Dodaj termin
+                        {t('Dodaj termin')}
                     </Button>
                 )}
             </div>
 
             {timeslots.length === 0 ? (
                 <div className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">
-                    Ni še terminov.
+                    {t('Ni še terminov.')}
                 </div>
             ) : (
                 <div className="divide-y rounded-xl border">
@@ -78,7 +80,7 @@ export default function TimeslotsTab(props: OfferEditProps) {
                                     </span>
                                     {!timeslot.is_active && (
                                         <Badge variant="secondary">
-                                            Izklopljen
+                                            {t('Izklopljen')}
                                         </Badge>
                                     )}
                                 </div>
@@ -89,23 +91,41 @@ export default function TimeslotsTab(props: OfferEditProps) {
                                         {timeslot.end_time}
                                     </span>
                                     <span>
-                                        Mest:{' '}
-                                        {timeslot.capacity ?? 'brez omejitve'}
+                                        {t('Mest:')}{' '}
+                                        {timeslot.capacity ??
+                                            t('brez omejitve')}
                                     </span>
                                     <span>{formatPrice(timeslot.price)}</span>
                                     {(timeslot.valid_from ||
                                         timeslot.valid_to) && (
                                         <span>
-                                            Velja{' '}
                                             {timeslot.valid_from &&
-                                                `od ${formatDate(timeslot.valid_from)} `}
-                                            {timeslot.valid_to &&
-                                                `do ${formatDate(timeslot.valid_to)}`}
+                                            timeslot.valid_to
+                                                ? t('Velja od :from do :to', {
+                                                      from: formatDate(
+                                                          timeslot.valid_from,
+                                                      ),
+                                                      to: formatDate(
+                                                          timeslot.valid_to,
+                                                      ),
+                                                  })
+                                                : timeslot.valid_from
+                                                  ? t('Velja od :from', {
+                                                        from: formatDate(
+                                                            timeslot.valid_from,
+                                                        ),
+                                                    })
+                                                  : t('Velja do :to', {
+                                                        to: formatDate(
+                                                            timeslot.valid_to ??
+                                                                '',
+                                                        ),
+                                                    })}
                                         </span>
                                     )}
                                     {timeslot.staff_ids.length > 0 && (
                                         <span>
-                                            Vodi:{' '}
+                                            {t('Vodi:')}{' '}
                                             {staff
                                                 .filter((s) =>
                                                     timeslot.staff_ids.includes(
@@ -123,7 +143,7 @@ export default function TimeslotsTab(props: OfferEditProps) {
                                     <Button
                                         size="icon"
                                         variant="ghost"
-                                        aria-label="Uredi"
+                                        aria-label={t('Uredi')}
                                         onClick={() => setEditing(timeslot)}
                                     >
                                         <Pencil />
@@ -131,7 +151,7 @@ export default function TimeslotsTab(props: OfferEditProps) {
                                     <Button
                                         size="icon"
                                         variant="ghost"
-                                        aria-label="Izbriši"
+                                        aria-label={t('Izbriši')}
                                         onClick={() => destroy(timeslot)}
                                     >
                                         <Trash2 />
@@ -200,11 +220,11 @@ function TimeslotDialog({
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
-                            {timeslot ? timeslot.name : 'Nov termin'}
+                            {timeslot ? timeslot.name : t('Nov termin')}
                         </DialogTitle>
                     </DialogHeader>
 
-                    <Field label="Ime" htmlFor="t-name" error={e.name}>
+                    <Field label={t('Ime')} htmlFor="t-name" error={e.name}>
                         <Input
                             id="t-name"
                             value={d.name}
@@ -214,7 +234,7 @@ function TimeslotDialog({
                         />
                     </Field>
                     <Field
-                        label="Opis"
+                        label={t('Opis')}
                         htmlFor="t-description"
                         error={e.description}
                     >
@@ -227,7 +247,7 @@ function TimeslotDialog({
                             }
                         />
                     </Field>
-                    <Field label="Dnevi v tednu" error={e.weekdays}>
+                    <Field label={t('Dnevi v tednu')} error={e.weekdays}>
                         <MultiCheck
                             options={WEEKDAYS.map((w) => ({
                                 value: w.value,
@@ -239,7 +259,7 @@ function TimeslotDialog({
                     </Field>
                     <div className="grid gap-4 sm:grid-cols-2">
                         <Field
-                            label="Začetek"
+                            label={t('Začetek')}
                             htmlFor="t-start"
                             error={e.start_time}
                         >
@@ -252,7 +272,11 @@ function TimeslotDialog({
                                 }
                             />
                         </Field>
-                        <Field label="Konec" htmlFor="t-end" error={e.end_time}>
+                        <Field
+                            label={t('Konec')}
+                            htmlFor="t-end"
+                            error={e.end_time}
+                        >
                             <Input
                                 id="t-end"
                                 type="time"
@@ -263,10 +287,10 @@ function TimeslotDialog({
                             />
                         </Field>
                         <Field
-                            label="Število mest"
+                            label={t('Število mest')}
                             htmlFor="t-capacity"
                             error={e.capacity}
-                            hint="Prazno = brez omejitve."
+                            hint={t('Prazno = brez omejitve.')}
                         >
                             <Input
                                 id="t-capacity"
@@ -282,7 +306,7 @@ function TimeslotDialog({
                             />
                         </Field>
                         <Field
-                            label="Cena na osebo (€)"
+                            label={t('Cena na osebo (€)')}
                             htmlFor="t-price"
                             error={e.price}
                         >
@@ -301,7 +325,7 @@ function TimeslotDialog({
                             />
                         </Field>
                         <Field
-                            label="Velja od"
+                            label={t('Velja od')}
                             htmlFor="t-from"
                             error={e.valid_from}
                         >
@@ -315,7 +339,7 @@ function TimeslotDialog({
                             />
                         </Field>
                         <Field
-                            label="Velja do"
+                            label={t('Velja do')}
                             htmlFor="t-to"
                             error={e.valid_to}
                         >
@@ -331,10 +355,13 @@ function TimeslotDialog({
                     </div>
                     {resources.length > 0 && (
                         <Field
-                            label={`Na voljo (${type.resource_label_display.toLowerCase()})`}
+                            label={t('Na voljo (:resources)', {
+                                resources:
+                                    type.resource_label_display.toLowerCase(),
+                            })}
                             hint={
                                 d.resource_ids.length === 0
-                                    ? 'Brez izbire so na voljo vsi viri.'
+                                    ? t('Brez izbire so na voljo vsi viri.')
                                     : undefined
                             }
                         >
@@ -351,7 +378,7 @@ function TimeslotDialog({
                         </Field>
                     )}
                     {staff.length > 0 && (
-                        <Field label="Termin vodi">
+                        <Field label={t('Termin vodi')}>
                             <MultiCheck
                                 options={staff.map((s) => ({
                                     value: s.id,
@@ -366,15 +393,15 @@ function TimeslotDialog({
                         id="t-active"
                         checked={d.is_active}
                         onChange={(v) => form.setData('is_active', v)}
-                        label="Vklopljen"
+                        label={t('Vklopljen')}
                     />
 
                     <DialogFooter>
                         <Button type="button" variant="ghost" onClick={onClose}>
-                            Prekliči
+                            {t('Prekliči')}
                         </Button>
                         <Button type="submit" disabled={form.processing}>
-                            Shrani
+                            {t('Shrani')}
                         </Button>
                     </DialogFooter>
                 </form>

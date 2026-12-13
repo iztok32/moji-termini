@@ -1,3 +1,5 @@
+import { intlLocale, t } from '@/lib/i18n';
+
 /**
  * Datum iz props (Y-m-d ali Y-m-d\TH:i) v slovenski zapis "8. 12. 2026".
  */
@@ -15,7 +17,7 @@ export function formatDate(value: string | null | undefined): string {
  * Prva napaka validacije za obvestilo (toast).
  */
 export function firstError(errors: Record<string, string>): string {
-    return Object.values(errors)[0] ?? 'Prišlo je do napake.';
+    return Object.values(errors)[0] ?? t('Prišlo je do napake.');
 }
 
 /**
@@ -36,7 +38,7 @@ export function slugify(value: string): string {
 export function formatPrice(cents: number): string {
     const euros = cents / 100;
 
-    return `${euros.toLocaleString('sl-SI', {
+    return `${euros.toLocaleString(intlLocale(), {
         minimumFractionDigits: Number.isInteger(euros) ? 0 : 2,
         maximumFractionDigits: 2,
     })} €`;

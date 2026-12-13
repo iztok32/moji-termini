@@ -3,16 +3,19 @@ import { AuditLogList } from '@/components/audit-log-list';
 import type { AuditLogProps } from '@/components/audit-log-list';
 import Heading from '@/components/heading';
 import { index as auditIndex } from '@/routes/company/audit';
+import { t, lt } from '@/lib/i18n';
 
 export default function CompanyAudit(props: AuditLogProps) {
     return (
         <>
-            <Head title="Dnevnik sprememb" />
+            <Head title={t('Dnevnik sprememb')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <Heading
-                    title="Dnevnik sprememb"
-                    description="Kdo je spremenil vloge, pravice, zaposlene in nastavitve podjetja."
+                    title={t('Dnevnik sprememb')}
+                    description={t(
+                        'Kdo je spremenil vloge, pravice, zaposlene in nastavitve podjetja.',
+                    )}
                 />
                 <AuditLogList {...props} url={auditIndex().url} />
             </div>
@@ -21,5 +24,5 @@ export default function CompanyAudit(props: AuditLogProps) {
 }
 
 CompanyAudit.layout = {
-    breadcrumbs: [{ title: 'Dnevnik sprememb', href: auditIndex() }],
+    breadcrumbs: [{ title: lt('Dnevnik sprememb'), href: auditIndex() }],
 };

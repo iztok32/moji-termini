@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { ChevronRight } from 'lucide-react';
 import { offerIcon } from '@/lib/offer-icons';
 import { book } from '@/routes/site';
+import { t } from '@/lib/i18n';
 
 type PublicType = {
     id: number;
@@ -33,49 +34,49 @@ export default function CompanyPage({
                         {company.name}
                     </h1>
                     <p className="mt-2 text-muted-foreground">
-                        Izberite, kaj želite rezervirati.
+                        {t('Izberite, kaj želite rezervirati.')}
                     </p>
                 </div>
 
                 {types.length === 0 ? (
                     <div className="rounded-xl border border-dashed bg-background p-10 text-center text-sm text-muted-foreground">
-                        Trenutno ni ponudbe za rezervacijo.
+                        {t('Trenutno ni ponudbe za rezervacijo.')}
                     </div>
                 ) : (
                     <div className="grid gap-4 md:grid-cols-2">
-                        {types.map((t) => {
-                            const Icon = offerIcon(t.icon);
+                        {types.map((item) => {
+                            const Icon = offerIcon(item.icon);
 
                             return (
                                 <Link
-                                    key={t.id}
-                                    href={book([company.slug, t.slug])}
+                                    key={item.id}
+                                    href={book([company.slug, item.slug])}
                                     className="group flex items-start gap-4 rounded-xl border bg-card p-5 transition hover:border-primary/50 hover:shadow-sm"
                                 >
                                     <span
                                         className="flex size-12 shrink-0 items-center justify-center rounded-xl"
                                         style={{
-                                            background: `${t.color ?? '#3b5bdb'}1a`,
-                                            color: t.color ?? undefined,
+                                            background: `${item.color ?? '#3b5bdb'}1a`,
+                                            color: item.color ?? undefined,
                                         }}
                                     >
                                         <Icon className="size-6" />
                                     </span>
                                     <span className="min-w-0 flex-1">
                                         <span className="block text-lg font-semibold">
-                                            {t.name}
+                                            {item.name}
                                         </span>
-                                        {t.description && (
+                                        {item.description && (
                                             <span className="mt-1 block text-sm text-muted-foreground">
-                                                {t.description}
+                                                {item.description}
                                             </span>
                                         )}
                                         <span className="mt-2 block text-xs text-muted-foreground">
-                                            {t.mode_label}
-                                            {t.requires_approval &&
-                                                ' · potrditev ponudnika'}
-                                            {!t.allow_guests &&
-                                                ' · potrebna prijava'}
+                                            {item.mode_label}
+                                            {item.requires_approval &&
+                                                t(' · potrditev ponudnika')}
+                                            {!item.allow_guests &&
+                                                t(' · potrebna prijava')}
                                         </span>
                                     </span>
                                     <ChevronRight className="mt-1 size-5 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />

@@ -1,9 +1,9 @@
+import { intlLocale, pluralForm } from '@/lib/i18n';
+
 /**
  * Datumi so na strežniku in v vmesniku v lokalnem času podjetja; ISO nizi brez časovnega
  * pasu ("2026-11-24", "2026-11-24T17:00") se zato obravnavajo kot lokalni.
  */
-
-const LOCALE = 'sl-SI';
 
 export function parseDate(value: string): Date {
     const [y, m, d] = value.slice(0, 10).split('-').map(Number);
@@ -81,7 +81,7 @@ export function formatDate(
                 : parseDate(value)
             : value;
 
-    return new Intl.DateTimeFormat(LOCALE, {
+    return new Intl.DateTimeFormat(intlLocale(), {
         day: 'numeric',
         month: 'numeric',
         year: 'numeric',
@@ -108,7 +108,7 @@ export function formatTime(value: string): string {
 }
 
 export function formatMonth(date: Date): string {
-    return new Intl.DateTimeFormat(LOCALE, {
+    return new Intl.DateTimeFormat(intlLocale(), {
         month: 'long',
         year: 'numeric',
     }).format(date);
@@ -117,7 +117,7 @@ export function formatMonth(date: Date): string {
 export function weekdayNames(format: 'short' | 'long' = 'short'): string[] {
     // 1. 1. 2024 je ponedeljek
     return Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(LOCALE, { weekday: format }).format(
+        new Intl.DateTimeFormat(intlLocale(), { weekday: format }).format(
             new Date(2024, 0, 1 + i),
         ),
     );
@@ -132,20 +132,10 @@ export function formatRange(starts: string, ends: string): string {
     return `${formatDate(starts, { weekday: 'short' })} ${formatTime(starts)} – ${formatDate(ends, { weekday: 'short' })} ${formatTime(ends)}`;
 }
 
-/** Slovenska množina: 1 noč, 2 noči, 3 noči, 5 noči … */
-export function plural(
-    count: number,
-    forms: [one: string, two: string, few: string, many: string],
-): string {
-    const n = Math.abs(count) % 100;
-    const form =
-        n === 1
-            ? forms[0]
-            : n === 2
-              ? forms[1]
-              : n === 3 || n === 4
-                ? forms[2]
-                : forms[3];
-
-    return `${count} ${form}`;
+/**
+ * Število z množinsko obliko v jeziku vmesnika, npr. plural(5, 'noč|noči|noči|noči') = "5 noči".
+ * Oblike so slovenske (1, 2, 3–4, 5+) in so hkrati ključ prevoda.
+ */
+export function plural(count: number, forms: string): string {
+    return `${count} ${pluralForm(count, forms)}`;
 }

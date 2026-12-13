@@ -21,7 +21,7 @@ class ResourceController extends Controller
         $resource->display_order = (int) Resource::query()->where('resource_type_id', $resourceType->id)->max('display_order') + 1;
         $resource->save();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vir je dodan.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vir je dodan.')]);
 
         return back();
     }
@@ -30,7 +30,7 @@ class ResourceController extends Controller
     {
         $resource->update($this->validated($request));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vir je shranjen.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vir je shranjen.')]);
 
         return back();
     }
@@ -38,12 +38,12 @@ class ResourceController extends Controller
     public function destroy(Resource $resource): RedirectResponse
     {
         if (ResourceTypeController::hasUpcoming('resource_id', $resource->id)) {
-            return back()->withErrors(['resource' => "{$resource->name} ima prihodnje rezervacije. Namesto izbrisa ga izklopite."]);
+            return back()->withErrors(['resource' => __(':resource ima prihodnje rezervacije. Namesto izbrisa ga izklopite.', ['resource' => $resource->name])]);
         }
 
         $resource->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vir je izbrisan.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vir je izbrisan.')]);
 
         return back();
     }

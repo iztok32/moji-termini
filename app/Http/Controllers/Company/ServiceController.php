@@ -35,7 +35,7 @@ class ServiceController extends Controller
         $service->save();
         $this->syncResources($service, $data['resource_ids'] ?? []);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Storitev je dodana.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Storitev je dodana.')]);
 
         return back();
     }
@@ -47,7 +47,7 @@ class ServiceController extends Controller
         $service->update(collect($data)->except('resource_ids')->all());
         $this->syncResources($service, $data['resource_ids'] ?? []);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Storitev je shranjena.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Storitev je shranjena.')]);
 
         return back();
     }
@@ -56,7 +56,7 @@ class ServiceController extends Controller
     {
         $service->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Storitev je izbrisana.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Storitev je izbrisana.')]);
 
         return back();
     }

@@ -2,26 +2,31 @@ import { Head, usePage } from '@inertiajs/react';
 import { Building2 } from 'lucide-react';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import { dashboard } from '@/routes';
+import { t, lt } from '@/lib/i18n';
 
 export default function Dashboard() {
     const { auth } = usePage().props;
 
     return (
         <>
-            <Head title="Nadzorna plošča" />
+            <Head title={t('Nadzorna plošča')} />
             <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto rounded-xl p-4">
                 {!auth.company ? (
                     <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-sidebar-border/70 p-8 text-center dark:border-sidebar-border">
                         <Building2 className="size-10 text-muted-foreground" />
                         <h2 className="text-lg font-semibold">
                             {auth.user.is_superadmin
-                                ? 'Niste vstopili v nobeno podjetje'
-                                : 'Niste član nobenega podjetja'}
+                                ? t('Niste vstopili v nobeno podjetje')
+                                : t('Niste član nobenega podjetja')}
                         </h2>
                         <p className="max-w-md text-sm text-muted-foreground">
                             {auth.user.is_superadmin
-                                ? 'Podjetje izberite v administraciji platforme.'
-                                : 'Ko vas podjetje doda med zaposlene, se bo tukaj prikazalo njegovo delo.'}
+                                ? t(
+                                      'Podjetje izberite v administraciji platforme.',
+                                  )
+                                : t(
+                                      'Ko vas podjetje doda med zaposlene, se bo tukaj prikazalo njegovo delo.',
+                                  )}
                         </p>
                     </div>
                 ) : (
@@ -49,7 +54,7 @@ export default function Dashboard() {
 Dashboard.layout = {
     breadcrumbs: [
         {
-            title: 'Nadzorna plošča',
+            title: lt('Nadzorna plošča'),
             href: dashboard(),
         },
     ],

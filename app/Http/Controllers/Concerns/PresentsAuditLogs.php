@@ -13,15 +13,20 @@ trait PresentsAuditLogs
 {
     /**
      * Skupine dogodkov za filter: predpona akcije => oznaka.
+     *
+     * @return array<string, string>
      */
-    protected const AUDIT_GROUPS = [
-        'role' => 'Vloge',
-        'member' => 'Zaposleni',
-        'invitation' => 'Vabila',
-        'company' => 'Podjetje',
-        'superadmin' => 'Vstopi superadmina',
-        'user' => 'Superadmini',
-    ];
+    protected static function auditGroups(): array
+    {
+        return [
+            'role' => __('Vloge'),
+            'member' => __('Zaposleni'),
+            'invitation' => __('Vabila'),
+            'company' => __('Podjetje'),
+            'superadmin' => __('Vstopi superadmina'),
+            'user' => __('Superadmini'),
+        ];
+    }
 
     /**
      * @param  Builder<AuditLog>  $query
@@ -36,7 +41,7 @@ trait PresentsAuditLogs
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->whereRaw('lower(description) like ?', ['%'.mb_strtolower($search).'%'])
                 ->orWhereRaw('lower(user_name) like ?', ['%'.mb_strtolower($search).'%'])))
-            ->when(array_key_exists($group, self::AUDIT_GROUPS), fn ($q) => $q->where('action', 'like', $group.'.%'))
+            ->when(array_key_exists($group, self::auditGroups()), fn ($q) => $q->where('action', 'like', $group.'.%'))
             ->when($withCompany, fn ($q) => $q->with('company:id,name'))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -55,11 +60,11 @@ trait PresentsAuditLogs
 
         return [
             'logs' => $logs,
-            'filters' => ['q' => $search, 'group' => array_key_exists($group, self::AUDIT_GROUPS) ? $group : ''],
+            'filters' => ['q' => $search, 'group' => array_key_exists($group, self::auditGroups()) ? $group : ''],
             'groups' => array_map(
                 fn (string $value, string $label) => ['value' => $value, 'label' => $label],
-                array_keys(self::AUDIT_GROUPS),
-                array_values(self::AUDIT_GROUPS),
+                array_keys(self::auditGroups()),
+                array_values(self::auditGroups()),
             ),
         ];
     }

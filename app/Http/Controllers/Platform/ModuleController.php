@@ -25,7 +25,7 @@ class ModuleController extends Controller
             ]),
             'modules' => collect(ModuleRegistry::modules())->map(fn (array $module, string $key) => [
                 'key' => $key,
-                'label' => $module['label'],
+                'label' => __($module['label']),
                 'plans' => $plans
                     ->filter(fn (Plan $plan) => in_array($key, ModuleRegistry::modulesForPlan($plan), true))
                     ->map(fn (Plan $plan) => $plan->key)

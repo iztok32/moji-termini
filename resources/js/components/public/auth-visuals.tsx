@@ -12,6 +12,7 @@ import type { ReactNode } from 'react';
 import { DEMO_OFFERS, tint } from '@/lib/colors';
 import { offerIcon } from '@/lib/offer-icons';
 import { cn } from '@/lib/utils';
+import { intlLocale, lt, t } from '@/lib/i18n';
 
 export type AuthVisual = 'week' | 'offer' | 'email' | 'password';
 
@@ -99,7 +100,7 @@ export function WeekVisual() {
                 monday.getDate() + i,
             ),
     );
-    const weekday = new Intl.DateTimeFormat('sl-SI', { weekday: 'short' });
+    const weekday = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short' });
     const todayIndex = (now.getDay() + 6) % 7;
     const featured = DEMO_OFFERS[0];
     const FeaturedIcon = offerIcon(featured.icon);
@@ -177,7 +178,7 @@ export function WeekVisual() {
                                         >
                                             <Icon className="size-3 shrink-0" />
                                             <span className="truncate">
-                                                {offer.name}
+                                                {t(offer.name)}
                                             </span>
                                         </div>
                                         <div className="text-muted-foreground">
@@ -194,13 +195,13 @@ export function WeekVisual() {
 
             <Toast
                 icon={<CircleCheck />}
-                title="Rezervacija potrjena"
+                title={t('Rezervacija potrjena')}
                 detail={
                     <>
                         <span style={{ color: featured.color }}>
                             <FeaturedIcon className="size-3" />
                         </span>
-                        {featured.name} · 10:00
+                        {t(featured.name)} · 10:00
                     </>
                 }
             />
@@ -225,7 +226,7 @@ export function OfferVisual() {
 
                     return (
                         <div
-                            key={offer.name}
+                            key={t(offer.name)}
                             className={cn(
                                 glass,
                                 'p-4',
@@ -243,7 +244,7 @@ export function OfferVisual() {
                                     <Icon className="size-5" />
                                 </span>
                                 <span className="truncate font-medium">
-                                    {offer.name}
+                                    {t(offer.name)}
                                 </span>
                             </div>
                             <div className="mt-4 flex gap-1.5">
@@ -273,8 +274,8 @@ export function OfferVisual() {
             <Toast
                 tone="primary"
                 icon={<UserPlus />}
-                title="Račun je pripravljen"
-                detail="Rezervirajte pri vseh podjetjih"
+                title={t('Račun je pripravljen')}
+                detail={t('Rezervirajte pri vseh podjetjih')}
             />
         </>
     );
@@ -292,7 +293,7 @@ export function EmailVisual() {
                     <span className="size-3 rounded-full bg-emerald-400/70" />
                     <span className="ml-3 flex items-center gap-1.5 text-xs text-muted-foreground">
                         <Mail className="size-3.5" />
-                        Prejeto
+                        {t('Prejeto')}
                     </span>
                 </div>
 
@@ -303,16 +304,16 @@ export function EmailVisual() {
                         </span>
                         <div className="min-w-0">
                             <div className="truncate font-medium">
-                                Moji termini
+                                {t('Moji termini')}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                                zame · pravkar
+                                {t('zame · pravkar')}
                             </div>
                         </div>
                     </div>
 
                     <div className="mt-5 text-lg font-semibold">
-                        Vaša povezava je tukaj
+                        {t('Vaša povezava je tukaj')}
                     </div>
                     <div className="mt-4 space-y-2">
                         <div className="h-2.5 w-11/12 rounded-full bg-muted" />
@@ -320,7 +321,7 @@ export function EmailVisual() {
                         <div className="h-2.5 w-2/3 rounded-full bg-muted" />
                     </div>
                     <div className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground shadow-lg shadow-primary/25">
-                        Odpri povezavo
+                        {t('Odpri povezavo')}
                     </div>
                     <div className="mt-6 space-y-2">
                         <div className="h-2 w-3/4 rounded-full bg-muted/70" />
@@ -331,8 +332,8 @@ export function EmailVisual() {
 
             <Toast
                 icon={<Send />}
-                title="E-pošta je poslana"
-                detail="Preverite tudi mapo z neželeno pošto."
+                title={t('E-pošta je poslana')}
+                detail={t('Preverite tudi mapo z neželeno pošto.')}
             />
         </>
     );
@@ -341,10 +342,10 @@ export function EmailVisual() {
 /* ── Novo geslo in potrditev gesla: moč gesla ──────────────────────── */
 
 const TIPS = [
-    'Vsaj 8 znakov',
-    'Velike in male črke',
-    'Številka ali simbol',
-    'Ni uporabljeno drugje',
+    lt('Vsaj 8 znakov'),
+    lt('Velike in male črke'),
+    lt('Številka ali simbol'),
+    lt('Ni uporabljeno drugje'),
 ];
 
 export function PasswordVisual() {
@@ -356,9 +357,9 @@ export function PasswordVisual() {
                         <KeyRound className="size-7" />
                     </span>
                     <div>
-                        <div className="font-semibold">Moč gesla</div>
+                        <div className="font-semibold">{t('Moč gesla')}</div>
                         <div className="text-sm text-emerald-600 dark:text-emerald-400">
-                            Močno
+                            {t('Močno')}
                         </div>
                     </div>
                 </div>
@@ -401,7 +402,7 @@ export function PasswordVisual() {
                             <span
                                 className={i < 3 ? '' : 'text-muted-foreground'}
                             >
-                                {tip}
+                                {t(tip)}
                             </span>
                         </li>
                     ))}
@@ -410,8 +411,8 @@ export function PasswordVisual() {
 
             <Toast
                 icon={<ShieldCheck />}
-                title="Račun je zaščiten"
-                detail="Geslo poznate samo vi."
+                title={t('Račun je zaščiten')}
+                detail={t('Geslo poznate samo vi.')}
             />
         </>
     );

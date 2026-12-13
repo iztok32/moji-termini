@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import InputError from '@/components/input-error';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
+import { intlLocale } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 // Gradniki obrazcev ponudbe
@@ -122,7 +123,7 @@ export function MultiCheck({
 export function formatPrice(price: number | null): string {
     return price === null
         ? '–'
-        : new Intl.NumberFormat('sl-SI', {
+        : new Intl.NumberFormat(intlLocale(), {
               style: 'currency',
               currency: 'EUR',
           }).format(price);

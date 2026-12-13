@@ -88,8 +88,8 @@ class BookingFlowController extends Controller
         $booking = $this->bookings->create($resourceType, $validated, $user, forCustomer: true);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $booking->status->value === 'pending'
-            ? 'Hvala! Rezervacija je oddana in čaka na potrditev.'
-            : 'Hvala! Rezervacija je potrjena.']);
+            ? __('Hvala! Rezervacija je oddana in čaka na potrditev.')
+            : __('Hvala! Rezervacija je potrjena.')]);
 
         return redirect()->to($booking->manageUrl());
     }

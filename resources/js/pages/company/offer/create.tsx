@@ -13,6 +13,7 @@ import {
     store as offerStore,
 } from '@/routes/company/resource-types';
 import type { BookingMode, ModeOption } from '@/types/offer';
+import { t, lt } from '@/lib/i18n';
 
 type Preset = { value: string; label: string; mode: BookingMode };
 
@@ -46,18 +47,20 @@ export default function OfferCreate({
 
     return (
         <>
-            <Head title="Nova ponudba" />
+            <Head title={t('Nova ponudba')} />
 
             <form onSubmit={submit} className="flex flex-col gap-8 p-4">
                 <Heading
-                    title="Nova ponudba"
-                    description="Začnite s predlogo ali izberite način rezervacije. Vse lahko kasneje spremenite."
+                    title={t('Nova ponudba')}
+                    description={t(
+                        'Začnite s predlogo ali izberite način rezervacije. Vse lahko kasneje spremenite.',
+                    )}
                 />
 
                 <section>
                     <h3 className="mb-3 flex items-center gap-2 font-medium">
                         <Wand2 className="size-4" />
-                        Predloge
+                        {t('Predloge')}
                     </h3>
                     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                         {presets.map((preset) => {
@@ -85,7 +88,9 @@ export default function OfferCreate({
 
                 <section>
                     <h3 className="mb-3 font-medium">
-                        … ali prazna ponudba z izbranim načinom rezervacije
+                        {t(
+                            '… ali prazna ponudba z izbranim načinom rezervacije',
+                        )}
                     </h3>
                     <div className="grid gap-2 sm:grid-cols-2">
                         {modes.map((mode) => {
@@ -131,10 +136,12 @@ export default function OfferCreate({
 
                 <div className="grid max-w-xl gap-4">
                     <Field
-                        label="Ime"
+                        label={t('Ime')}
                         htmlFor="name"
                         error={form.errors.name}
-                        hint="Prikazano strankam, npr. »Frizerski salon« ali »Sobe«."
+                        hint={t(
+                            'Prikazano strankam, npr. »Frizerski salon« ali »Sobe«.',
+                        )}
                     >
                         <Input
                             id="name"
@@ -151,8 +158,10 @@ export default function OfferCreate({
                             onChange={(value) =>
                                 form.setData('with_samples', value)
                             }
-                            label="Dodaj vzorčne podatke"
-                            description="Vzorčni viri, storitve, termini in delovni čas, ki jih lahko uredite."
+                            label={t('Dodaj vzorčne podatke')}
+                            description={t(
+                                'Vzorčni viri, storitve, termini in delovni čas, ki jih lahko uredite.',
+                            )}
                         />
                     )}
                     <div>
@@ -163,7 +172,7 @@ export default function OfferCreate({
                                 (!form.data.preset && !form.data.booking_mode)
                             }
                         >
-                            Ustvari
+                            {t('Ustvari')}
                         </Button>
                     </div>
                 </div>
@@ -174,7 +183,7 @@ export default function OfferCreate({
 
 OfferCreate.layout = {
     breadcrumbs: [
-        { title: 'Ponudba', href: offerIndex() },
-        { title: 'Nova ponudba', href: offerCreate() },
+        { title: lt('Ponudba'), href: offerIndex() },
+        { title: lt('Nova ponudba'), href: offerCreate() },
     ],
 };

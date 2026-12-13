@@ -96,16 +96,16 @@ class HourlyHandler implements BookingModeHandler
         $step = $this->step($type);
 
         if ($minutes <= 0) {
-            throw new BookingException('end_time', 'Konec mora biti po začetku.');
+            throw new BookingException('end_time', __('Konec mora biti po začetku.'));
         }
         if ($minutes % $step !== 0) {
-            throw new BookingException('end_time', "Trajanje mora biti večkratnik {$step} minut.");
+            throw new BookingException('end_time', __('Trajanje mora biti večkratnik :step min.', ['step' => $step]));
         }
         if ($minutes < $this->minDuration($type)) {
-            throw new BookingException('end_time', 'Najkrajše trajanje je '.$this->minDuration($type).' minut.');
+            throw new BookingException('end_time', __('Najkrajše trajanje je :count min.', ['count' => $this->minDuration($type)]));
         }
         if ($type->max_duration_minutes && $minutes > $type->max_duration_minutes) {
-            throw new BookingException('end_time', "Najdaljše trajanje je {$type->max_duration_minutes} minut.");
+            throw new BookingException('end_time', __('Najdaljše trajanje je :count min.', ['count' => $type->max_duration_minutes]));
         }
         if (! $privileged && ($error = $this->availability->advanceWindowError($type, $start))) {
             throw new BookingException('start_time', $error);
@@ -114,14 +114,14 @@ class HourlyHandler implements BookingModeHandler
         $label = mb_strtolower($type->resourceLabel());
         $requested = isset($input['resource_id']) ? (int) $input['resource_id'] : null;
         if (! $requested && $type->resource_selection === ResourceSelection::Customer) {
-            throw new BookingException('resource_id', "Izberite: {$label}.");
+            throw new BookingException('resource_id', __('Izberite: :label.', ['label' => $label]));
         }
 
         $candidates = $this->availability->eligibleResources($type);
         if ($requested) {
             $candidates = $candidates->where('id', $requested)->values();
             if ($candidates->isEmpty()) {
-                throw new BookingException('resource_id', "Izbrani vir ({$label}) ni na voljo.");
+                throw new BookingException('resource_id', __('Izbrani vir (:label) ni na voljo.', ['label' => $label]));
             }
         }
 
@@ -139,7 +139,7 @@ class HourlyHandler implements BookingModeHandler
         });
 
         if (! $free) {
-            throw new BookingException('start_time', 'Izbrani čas ni več prost. Izberite drug čas.');
+            throw new BookingException('start_time', __('Izbrani čas ni več prost. Izberite drug čas.'));
         }
 
         return new BookingDraft(

@@ -21,19 +21,19 @@ class CompanySlug implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! is_string($value) || ! preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $value)) {
-            $fail('Naslov sme vsebovati samo male črke brez šumnikov, številke in vezaje.');
+            $fail(__('Naslov sme vsebovati samo male črke brez šumnikov, številke in vezaje.'));
 
             return;
         }
 
         if (strlen($value) < 3 || strlen($value) > 63) {
-            $fail('Naslov mora imeti od 3 do 63 znakov.');
+            $fail(__('Naslov mora imeti od 3 do 63 znakov.'));
 
             return;
         }
 
         if (in_array($value, self::reserved(), true)) {
-            $fail('Ta naslov je rezerviran.');
+            $fail(__('Ta naslov je rezerviran.'));
         }
     }
 

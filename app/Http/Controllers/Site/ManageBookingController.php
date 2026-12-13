@@ -48,7 +48,7 @@ class ManageBookingController extends Controller
         $user = $request->user();
         $this->bookings->cancel($booking, $user, $validated['reason'] ?? null);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Rezervacija je odpovedana.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Rezervacija je odpovedana.')]);
 
         return back();
     }

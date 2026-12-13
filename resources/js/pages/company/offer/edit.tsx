@@ -10,6 +10,7 @@ import { offerIcon } from '@/lib/offer-icons';
 import { cn } from '@/lib/utils';
 import { index as offerIndex } from '@/routes/company/resource-types';
 import type { OfferEditProps } from '@/types/offer';
+import { t, lt } from '@/lib/i18n';
 
 // Zadnji odprti zavihek po tipu – stran se po shranjevanju ponovno izriše, zavihek pa ostane
 const lastTab: Record<string, string> = {};
@@ -21,13 +22,18 @@ export default function OfferEdit(props: OfferEditProps) {
     const Icon = offerIcon(type.icon);
 
     const tabs = [
-        { key: 'settings', label: 'Nastavitve' },
-        { key: 'resources', label: `Viri (${resources.length})` },
+        { key: 'settings', label: t('Nastavitve') },
+        {
+            key: 'resources',
+            label: t('Viri (:length)', { length: resources.length }),
+        },
         ...(mode === 'service'
             ? [
                   {
                       key: 'services',
-                      label: `Storitve (${props.services.length})`,
+                      label: t('Storitve (:length)', {
+                          length: props.services.length,
+                      }),
                   },
               ]
             : []),
@@ -35,12 +41,14 @@ export default function OfferEdit(props: OfferEditProps) {
             ? [
                   {
                       key: 'timeslots',
-                      label: `Termini (${props.timeslots.length})`,
+                      label: t('Termini (:length)', {
+                          length: props.timeslots.length,
+                      }),
                   },
               ]
             : []),
         ...(mode === 'service' || mode === 'hourly'
-            ? [{ key: 'hours', label: 'Delovni čas' }]
+            ? [{ key: 'hours', label: t('Delovni čas') }]
             : []),
     ];
 
@@ -49,7 +57,7 @@ export default function OfferEdit(props: OfferEditProps) {
             lastTab[type.slug] ??
             (resources.length === 0 ? 'resources' : 'settings'),
     );
-    const current = tabs.some((t) => t.key === tab) ? tab : 'settings';
+    const current = tabs.some((item) => item.key === tab) ? tab : 'settings';
     const changeTab = (key: string) => {
         lastTab[type.slug] = key;
         setTab(key);
@@ -79,26 +87,26 @@ export default function OfferEdit(props: OfferEditProps) {
                         />
                         {!type.is_active && (
                             <p className="text-xs font-medium text-amber-600">
-                                Izklopljeno – strankam ni vidno.
+                                {t('Izklopljeno – strankam ni vidno.')}
                             </p>
                         )}
                     </div>
                 </div>
 
                 <div className="flex flex-wrap gap-1 border-b">
-                    {tabs.map((t) => (
+                    {tabs.map((item) => (
                         <button
-                            key={t.key}
+                            key={item.key}
                             type="button"
-                            onClick={() => changeTab(t.key)}
+                            onClick={() => changeTab(item.key)}
                             className={cn(
                                 '-mb-px border-b-2 px-3 py-2 text-sm font-medium transition',
-                                current === t.key
+                                current === item.key
                                     ? 'border-primary text-foreground'
                                     : 'border-transparent text-muted-foreground hover:text-foreground',
                             )}
                         >
-                            {t.label}
+                            {item.label}
                         </button>
                     ))}
                 </div>
@@ -114,5 +122,5 @@ export default function OfferEdit(props: OfferEditProps) {
 }
 
 OfferEdit.layout = {
-    breadcrumbs: [{ title: 'Ponudba', href: offerIndex() }],
+    breadcrumbs: [{ title: lt('Ponudba'), href: offerIndex() }],
 };

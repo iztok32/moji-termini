@@ -9,6 +9,7 @@ import {
     weekdayNames,
 } from '@/lib/dates';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 export type DayState = {
     disabled?: boolean;
@@ -68,7 +69,7 @@ export default function MonthGrid({
                     size="icon"
                     disabled={!canPrev}
                     onClick={() => shift(-1)}
-                    aria-label="Prejšnji mesec"
+                    aria-label={t('Prejšnji mesec')}
                 >
                     <ChevronLeft className="size-4" />
                 </Button>
@@ -99,7 +100,7 @@ export default function MonthGrid({
                     size="icon"
                     disabled={!canNext}
                     onClick={() => shift(1)}
-                    aria-label="Naslednji mesec"
+                    aria-label={t('Naslednji mesec')}
                 >
                     <ChevronRight className="size-4" />
                 </Button>

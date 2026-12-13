@@ -1,9 +1,11 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import PreferenceControls from '@/components/preference-controls';
 import { Button } from '@/components/ui/button';
 import { home, login, myBookings, register } from '@/routes';
 import { company as companyPage } from '@/routes/site';
+import { t } from '@/lib/i18n';
 
 type SiteProps = {
     company?: { name: string; slug: string };
@@ -30,23 +32,26 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                             className="flex items-center gap-2 font-semibold"
                         >
                             <AppLogoIcon className="size-6 fill-current" />
-                            Moji termini
+                            {t('Moji termini')}
                         </Link>
                     )}
                     <nav className="flex shrink-0 items-center gap-2">
+                        <PreferenceControls className="mr-1" />
                         {auth.user ? (
                             <Button variant="outline" size="sm" asChild>
                                 <Link href={myBookings()}>
-                                    Moje rezervacije
+                                    {t('Moje rezervacije')}
                                 </Link>
                             </Button>
                         ) : (
                             <>
                                 <Button variant="ghost" size="sm" asChild>
-                                    <Link href={login()}>Prijava</Link>
+                                    <Link href={login()}>{t('Prijava')}</Link>
                                 </Button>
                                 <Button variant="outline" size="sm" asChild>
-                                    <Link href={register()}>Registracija</Link>
+                                    <Link href={register()}>
+                                        {t('Registracija')}
+                                    </Link>
                                 </Button>
                             </>
                         )}
@@ -59,9 +64,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
             </main>
 
             <footer className="border-t bg-background py-4 text-center text-xs text-muted-foreground">
-                Rezervacije omogoča{' '}
+                {t('Rezervacije omogoča')}{' '}
                 <Link href={home()} className="font-medium hover:underline">
-                    Moji termini
+                    {t('Moji termini')}
                 </Link>
             </footer>
         </div>

@@ -86,21 +86,21 @@ class ClosureController extends Controller
         $closure->save();
 
         if (! $cancel) {
-            Inertia::flash('toast', ['type' => 'success', 'message' => 'Zaprtje je dodano.']);
+            Inertia::flash('toast', ['type' => 'success', 'message' => __('Zaprtje je dodano.')]);
 
             return back();
         }
 
         /** @var User $actor */
         $actor = $request->user();
-        $reason = $closure->reason ?: 'Zaprto';
+        $reason = $closure->reason ?: __('Zaprto');
         $cancelled = 0;
         foreach ($this->affectedBookings($closure, $context) as $booking) {
             $this->bookings->changeStatus($booking, BookingStatus::Cancelled, $actor, $reason);
             $cancelled++;
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Zaprtje je dodano, odpovedanih rezervacij: {$cancelled}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Zaprtje je dodano, odpovedanih rezervacij: :cancelled.', ['cancelled' => $cancelled])]);
 
         return back();
     }
@@ -109,7 +109,7 @@ class ClosureController extends Controller
     {
         $closure->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Zaprtje je izbrisano.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Zaprtje je izbrisano.')]);
 
         return back();
     }

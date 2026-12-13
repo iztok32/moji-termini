@@ -56,7 +56,7 @@ class RoleController extends Controller
             ] : null,
             'modules' => collect(ModuleRegistry::modules())->map(fn (array $module, string $key) => [
                 'key' => $key,
-                'label' => $module['label'],
+                'label' => __($module['label']),
                 'in_plan' => in_array($key, $enabledModules, true),
                 'actions' => array_map(fn (string $action) => [
                     'permission' => "{$key}.{$action}",
@@ -75,7 +75,7 @@ class RoleController extends Controller
 
         $role = $this->roles->create($this->actor($request), $data['name'], $data['description'], $data['permissions']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vloga je ustvarjena.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vloga je ustvarjena.')]);
 
         return to_route('company.roles.index', ['role' => $role->id]);
     }
@@ -86,7 +86,7 @@ class RoleController extends Controller
 
         $this->roles->update($this->actor($request), $role, $data['name'], $data['description'], $data['permissions']);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vloga je shranjena.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vloga je shranjena.')]);
 
         return to_route('company.roles.index', ['role' => $role->id]);
     }
@@ -95,7 +95,7 @@ class RoleController extends Controller
     {
         $this->roles->delete($this->actor($request), $role);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vloga je izbrisana.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vloga je izbrisana.')]);
 
         return to_route('company.roles.index');
     }

@@ -22,6 +22,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { useClipboard } from '@/hooks/use-clipboard';
 import { OTP_MAX_LENGTH } from '@/hooks/use-two-factor-auth';
 import { confirm } from '@/routes/two-factor';
+import { t } from '@/lib/i18n';
 
 function GridScanIcon() {
     return (
@@ -104,7 +105,7 @@ function TwoFactorSetupStep({
                     <div className="relative flex w-full items-center justify-center">
                         <div className="absolute inset-0 top-1/2 h-px w-full bg-border" />
                         <span className="relative bg-card px-2 py-1">
-                            or, enter the code manually
+                            {t('ali kodo vpišite ročno')}
                         </span>
                     </div>
 
@@ -210,7 +211,7 @@ function TwoFactorVerificationStep({
                                 onClick={onBack}
                                 disabled={processing}
                             >
-                                Back
+                                {t('Nazaj')}
                             </Button>
                             <Button
                                 type="submit"
@@ -219,7 +220,7 @@ function TwoFactorVerificationStep({
                                     processing || code.length < OTP_MAX_LENGTH
                                 }
                             >
-                                Confirm
+                                {t('Potrdi')}
                             </Button>
                         </div>
                     </div>
@@ -262,27 +263,30 @@ export default function TwoFactorSetupModal({
     }>(() => {
         if (twoFactorEnabled) {
             return {
-                title: 'Two-factor authentication enabled',
-                description:
-                    'Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-                buttonText: 'Close',
+                title: t('Dvostopenjska prijava je vklopljena'),
+                description: t(
+                    'Dvostopenjska prijava je vklopljena. Skenirajte kodo QR ali vpišite ključ za nastavitev v aplikacijo za preverjanje pristnosti.',
+                ),
+                buttonText: t('Zapri'),
             };
         }
 
         if (showVerificationStep) {
             return {
-                title: 'Verify authentication code',
-                description:
-                    'Enter the 6-digit code from your authenticator app',
-                buttonText: 'Continue',
+                title: t('Preverite kodo'),
+                description: t(
+                    'Vpišite 6-mestno kodo iz aplikacije za preverjanje pristnosti',
+                ),
+                buttonText: t('Nadaljuj'),
             };
         }
 
         return {
-            title: 'Enable two-factor authentication',
-            description:
-                'To finish enabling two-factor authentication, scan the QR code or enter the setup key in your authenticator app',
-            buttonText: 'Continue',
+            title: t('Vklop dvostopenjske prijave'),
+            description: t(
+                'Za dokončanje vklopa dvostopenjske prijave skenirajte kodo QR ali vpišite ključ za nastavitev v aplikacijo za preverjanje pristnosti',
+            ),
+            buttonText: t('Nadaljuj'),
         };
     }, [twoFactorEnabled, showVerificationStep]);
 

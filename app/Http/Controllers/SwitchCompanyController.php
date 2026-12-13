@@ -27,7 +27,7 @@ class SwitchCompanyController extends Controller
         // Vstop superadmina v podjetje, kjer ni član, je viden v dnevniku podjetja
         if ($user->is_superadmin && $contexts->for($user)->membership === null) {
             Audit::record('superadmin.entered_company', $company,
-                "Superadmin {$user->name} ({$user->email}) je vstopil v podjetje.", $company);
+                __('Superadmin :user (:email) je vstopil v podjetje.', ['user' => $user->name, 'email' => $user->email]), $company);
         }
 
         return redirect()->route('dashboard');

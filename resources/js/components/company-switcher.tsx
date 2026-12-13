@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/sidebar';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { switchMethod } from '@/routes/companies';
+import { t } from '@/lib/i18n';
 
 /**
  * Aktivno podjetje in preklop med podjetji, v katerih je uporabnik aktiven član.
@@ -49,7 +50,8 @@ export function CompanySwitcher() {
                             </div>
                             <div className="grid flex-1 text-left text-sm leading-tight">
                                 <span className="truncate font-semibold">
-                                    {auth.company?.name ?? 'Izberite podjetje'}
+                                    {auth.company?.name ??
+                                        t('Izberite podjetje')}
                                 </span>
                                 {auth.company?.role && (
                                     <span className="truncate text-xs text-muted-foreground">
@@ -72,7 +74,7 @@ export function CompanySwitcher() {
                         }
                     >
                         <DropdownMenuLabel className="text-xs text-muted-foreground">
-                            Podjetja
+                            {t('Podjetja')}
                         </DropdownMenuLabel>
                         {auth.companies.map((company) => (
                             <DropdownMenuItem

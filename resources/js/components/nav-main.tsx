@@ -8,10 +8,11 @@ import {
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import type { NavItem } from '@/types';
+import { t } from '@/lib/i18n';
 
 export function NavMain({
     items,
-    label = 'Platform',
+    label = t('Platforma'),
 }: {
     items: NavItem[];
     label?: string;

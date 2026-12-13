@@ -13,6 +13,7 @@ import {
     toIsoDate,
 } from '@/lib/dates';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 type DayData = {
     date: string;
@@ -103,11 +104,14 @@ export default function ServicePicker({
             },
             summary: {
                 lines: [
-                    `${service.name} (${service.duration_minutes} min)`,
+                    t(':name (:duration_minutes min)', {
+                        name: service.name,
+                        duration_minutes: service.duration_minutes,
+                    }),
                     `${formatLongDate(date)}, ${time}`,
                     performer
                         ? `${type.resource_label}: ${performer.name}`
-                        : 'Kdorkoli prost',
+                        : t('Kdorkoli prost'),
                 ],
                 price: service.price,
             },
@@ -122,7 +126,9 @@ export default function ServicePicker({
     return (
         <div className="space-y-6">
             <section>
-                <h3 className="mb-2 text-sm font-semibold">1. Storitev</h3>
+                <h3 className="mb-2 text-sm font-semibold">
+                    {t('1. Storitev')}
+                </h3>
                 <div className="grid gap-2 sm:grid-cols-2">
                     {services.map((s) => (
                         <button
@@ -150,7 +156,7 @@ export default function ServicePicker({
                             </span>
                             <span className="mt-1 inline-flex items-center gap-1 text-xs text-muted-foreground">
                                 <Clock className="size-3" />
-                                {s.duration_minutes} min
+                                {t(':count min', { count: s.duration_minutes })}
                             </span>
                             {s.description && (
                                 <span className="mt-1 block text-xs text-muted-foreground">
@@ -162,7 +168,7 @@ export default function ServicePicker({
                 </div>
                 {services.length === 0 && (
                     <p className="text-sm text-muted-foreground">
-                        Ta ponudba še nima storitev.
+                        {t('Ta ponudba še nima storitev.')}
                     </p>
                 )}
             </section>
@@ -181,7 +187,7 @@ export default function ServicePicker({
                                     reset();
                                 }}
                             >
-                                Kdorkoli prost
+                                {t('Kdorkoli prost')}
                             </ChoiceChip>
                         )}
                         {performers.map((r) => (
@@ -203,7 +209,7 @@ export default function ServicePicker({
             {ready && (
                 <section>
                     <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
-                        3. Dan in ura
+                        {t('3. Dan in ura')}
                         {loading && (
                             <Loader2 className="size-4 animate-spin text-muted-foreground" />
                         )}
@@ -232,8 +238,9 @@ export default function ServicePicker({
                         <div>
                             {!date && (
                                 <p className="text-sm text-muted-foreground">
-                                    Izberite dan s prostimi termini (označen s
-                                    piko).
+                                    {t(
+                                        'Izberite dan s prostimi termini (označen s piko).',
+                                    )}
                                 </p>
                             )}
                             {date && (
@@ -255,7 +262,7 @@ export default function ServicePicker({
                                     </div>
                                     {slots.length === 0 && (
                                         <p className="text-sm text-muted-foreground">
-                                            Ta dan ni prostih terminov.
+                                            {t('Ta dan ni prostih terminov.')}
                                         </p>
                                     )}
                                 </>

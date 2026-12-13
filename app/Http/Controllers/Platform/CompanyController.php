@@ -84,7 +84,11 @@ class CompanyController extends Controller
             );
 
             Audit::record('company.created', $company,
-                "Ustvarjeno podjetje {$company->name} (paket {$company->plan->name}), lastnik ".($owner ? "{$owner->name} ({$owner->email})" : "{$email} (vabilo)").'.',
+                __('Ustvarjeno podjetje :company (paket :plan), lastnik :owner.', [
+                    'company' => $company->name,
+                    'plan' => $company->plan->name,
+                    'owner' => $owner ? "{$owner->name} ({$owner->email})" : __(':email (vabilo)', ['email' => $email]),
+                ]),
                 $company);
 
             if ($owner === null) {
@@ -95,8 +99,8 @@ class CompanyController extends Controller
         });
 
         Inertia::flash('toast', ['type' => 'success', 'message' => $owner
-            ? "Podjetje je ustvarjeno, lastnik je {$owner->name}."
-            : "Podjetje je ustvarjeno, lastniku smo poslali vabilo na {$email}."]);
+            ? __('Podjetje je ustvarjeno, lastnik je :owner.', ['owner' => $owner->name])
+            : __('Podjetje je ustvarjeno, lastniku smo poslali vabilo na :email.', ['email' => $email])]);
 
         return to_route('platform.companies.edit', $company);
     }
@@ -124,7 +128,7 @@ class CompanyController extends Controller
             ],
             'modules' => collect(ModuleRegistry::modules())->map(fn (array $module, string $key) => [
                 'key' => $key,
-                'label' => $module['label'],
+                'label' => __($module['label']),
                 'in_plan' => in_array($key, $planModules, true),
                 // 'plan' = velja paket, 'on'/'off' = izjema
                 'setting' => $overrides->has($key) ? ($overrides[$key] ? 'on' : 'off') : 'plan',
@@ -181,10 +185,10 @@ class CompanyController extends Controller
         $changes = Audit::diff($before, self::auditAttributes($company));
 
         if ($changes !== []) {
-            Audit::record('company.updated', $company, "Spremenjeni podatki podjetja {$company->name}.", $company, $changes);
+            Audit::record('company.updated', $company, __('Spremenjeni podatki podjetja :company.', ['company' => $company->name]), $company, $changes);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Podjetje je shranjeno.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Podjetje je shranjeno.')]);
 
         return back();
     }
@@ -228,11 +232,11 @@ class CompanyController extends Controller
             $changes = Audit::diff($before, $settingOf());
 
             if ($changes !== []) {
-                Audit::record('company.modules_updated', $company, "Spremenjeni moduli podjetja {$company->name}.", $company, $changes);
+                Audit::record('company.modules_updated', $company, __('Spremenjeni moduli podjetja :company.', ['company' => $company->name]), $company, $changes);
             }
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Moduli so shranjeni.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Moduli so shranjeni.')]);
 
         return back();
     }
@@ -287,7 +291,7 @@ class CompanyController extends Controller
         return array_values(Plan::query()->ordered()->get()
             ->map(fn (Plan $plan) => [
                 'value' => $plan->key,
-                'label' => $plan->is_active ? $plan->name : "{$plan->name} (neaktiven)",
+                'label' => $plan->is_active ? $plan->name : __(':plan (neaktiven)', ['plan' => $plan->name]),
             ])
             ->all());
     }

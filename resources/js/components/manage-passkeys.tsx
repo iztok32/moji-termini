@@ -5,6 +5,7 @@ import Heading from '@/components/heading';
 import PasskeyItem from '@/components/passkey-item';
 import PasskeyRegistration from '@/components/passkey-register';
 import type { Passkey } from '@/types/auth';
+import { t } from '@/lib/i18n';
 
 export type Props = {
     canManagePasskeys?: boolean;
@@ -17,9 +18,9 @@ const EmptyState = () => {
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
                 <KeyRound className="h-7 w-7 text-muted-foreground" />
             </div>
-            <p className="font-medium">No passkeys yet</p>
+            <p className="font-medium">{t('Še nimate ključev za dostop')}</p>
             <p className="mt-1 text-sm text-muted-foreground">
-                Add a passkey to sign in without a password
+                {t('Dodajte ključ za dostop in se prijavljajte brez gesla')}
             </p>
         </div>
     );
@@ -47,8 +48,10 @@ export default function ManagePasskeys(props: Props) {
         <div className="space-y-6">
             <Heading
                 variant="small"
-                title="Passkeys"
-                description="Manage your passkeys for passwordless sign-in"
+                title={t('Ključi za dostop')}
+                description={t(
+                    'Upravljajte ključe za dostop za prijavo brez gesla',
+                )}
             />
 
             <div className="overflow-hidden rounded-lg border border-border">

@@ -13,6 +13,7 @@ import {
 import { cn } from '@/lib/utils';
 import { calendar, index, show } from '@/routes/company/bookings';
 import type { Booking } from '@/types/booking';
+import { t, lt } from '@/lib/i18n';
 
 type CalendarClosure = {
     id: number;
@@ -66,13 +67,15 @@ export default function BookingsCalendar(props: Props) {
 
     return (
         <>
-            <Head title="Koledar" />
+            <Head title={t('Koledar')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <Heading
-                        title="Koledar"
-                        description="Aktivne rezervacije (čakajoče in potrjene) in zaprtja."
+                        title={t('Koledar')}
+                        description={t(
+                            'Aktivne rezervacije (čakajoče in potrjene) in zaprtja.',
+                        )}
                     />
                     <div className="flex gap-2">
                         <div className="flex rounded-md border p-0.5">
@@ -88,14 +91,14 @@ export default function BookingsCalendar(props: Props) {
                                             : 'hover:bg-accent',
                                     )}
                                 >
-                                    {v === 'week' ? 'Teden' : 'Po virih'}
+                                    {v === 'week' ? t('Teden') : t('Po virih')}
                                 </button>
                             ))}
                         </div>
                         <Button variant="outline" asChild>
                             <Link href={index()}>
                                 <List />
-                                Seznam
+                                {t('Seznam')}
                             </Link>
                         </Button>
                     </div>
@@ -112,7 +115,7 @@ export default function BookingsCalendar(props: Props) {
                                 ),
                             })
                         }
-                        aria-label="Nazaj"
+                        aria-label={t('Nazaj')}
                     >
                         <ChevronLeft className="size-4" />
                     </Button>
@@ -120,7 +123,7 @@ export default function BookingsCalendar(props: Props) {
                         variant="outline"
                         onClick={() => go({ date: toIsoDate(new Date()) })}
                     >
-                        Danes
+                        {t('Danes')}
                     </Button>
                     <Button
                         variant="outline"
@@ -130,7 +133,7 @@ export default function BookingsCalendar(props: Props) {
                                 date: toIsoDate(addDays(parseDate(from), step)),
                             })
                         }
-                        aria-label="Naprej"
+                        aria-label={t('Naprej')}
                     >
                         <ChevronRight className="size-4" />
                     </Button>
@@ -147,12 +150,12 @@ export default function BookingsCalendar(props: Props) {
                                     : null,
                             })
                         }
-                        aria-label="Ponudba"
+                        aria-label={t('Ponudba')}
                     >
-                        <option value="">Vsa ponudba</option>
-                        {types.map((t) => (
-                            <option key={t.id} value={t.id}>
-                                {t.name}
+                        <option value="">{t('Vsa ponudba')}</option>
+                        {types.map((item) => (
+                            <option key={item.id} value={item.id}>
+                                {item.name}
                             </option>
                         ))}
                     </select>
@@ -170,8 +173,8 @@ export default function BookingsCalendar(props: Props) {
 
 BookingsCalendar.layout = {
     breadcrumbs: [
-        { title: 'Rezervacije', href: index() },
-        { title: 'Koledar', href: calendar() },
+        { title: lt('Rezervacije'), href: index() },
+        { title: lt('Koledar'), href: calendar() },
     ],
 };
 
@@ -234,7 +237,7 @@ function WeekView({ from, bookings, closures }: Props) {
                                     key={c.id}
                                     className="rounded bg-muted px-1.5 py-1 text-[11px] text-muted-foreground"
                                 >
-                                    Zaprto · {c.scope}
+                                    {t('Zaprto ·')} {c.scope}
                                     {c.reason ? `: ${c.reason}` : ''}
                                 </p>
                             ))}
@@ -325,7 +328,7 @@ function TimelineView({ from, bookings, resources, closures }: Props) {
             ? [
                   {
                       key: 'none',
-                      label: 'Brez vira',
+                      label: t('Brez vira'),
                       sub: null,
                       items: unassigned,
                       closures: [] as CalendarClosure[],
@@ -389,7 +392,7 @@ function TimelineView({ from, bookings, resources, closures }: Props) {
                                     right > left && (
                                         <div
                                             key={`c${c.id}`}
-                                            title={c.reason ?? 'Zaprto'}
+                                            title={c.reason ?? t('Zaprto')}
                                             className="absolute inset-y-1 rounded bg-[repeating-linear-gradient(45deg,transparent,transparent_4px,rgb(128_128_128/0.2)_4px,rgb(128_128_128/0.2)_8px)]"
                                             style={{
                                                 left: `${left}%`,
@@ -432,7 +435,7 @@ function TimelineView({ from, bookings, resources, closures }: Props) {
                 ))}
                 {rows.length === 0 && (
                     <p className="p-6 text-center text-sm text-muted-foreground">
-                        Ni virov.
+                        {t('Ni virov.')}
                     </p>
                 )}
             </div>

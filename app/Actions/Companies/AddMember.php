@@ -23,7 +23,7 @@ final class AddMember
             : $role;
 
         if ($role->company_id !== $company->id) {
-            throw new InvalidArgumentException('Vloga ne pripada podjetju.');
+            throw new InvalidArgumentException(__('Vloga ne pripada podjetju.'));
         }
 
         $company->members()->syncWithoutDetaching([

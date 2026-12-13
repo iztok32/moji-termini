@@ -98,12 +98,12 @@ class ServiceHandler implements BookingModeHandler
         $label = mb_strtolower($type->resourceLabel());
         $requested = isset($input['resource_id']) ? (int) $input['resource_id'] : null;
         if (! $requested && $type->resource_selection === ResourceSelection::Customer) {
-            throw new BookingException('resource_id', "Izberite: {$label}.");
+            throw new BookingException('resource_id', __('Izberite: :label.', ['label' => $label]));
         }
 
         $candidates = $this->resourcesFor($type, $service, $requested);
         if ($candidates->isEmpty()) {
-            throw new BookingException('resource_id', "Izbrani vir ({$label}) te storitve ne izvaja.");
+            throw new BookingException('resource_id', __('Izbrani vir (:label) te storitve ne izvaja.', ['label' => $label]));
         }
 
         $ids = Availability::ids($candidates);
@@ -114,7 +114,7 @@ class ServiceHandler implements BookingModeHandler
         $free = $candidates->first(fn (Resource $r) => $this->isFree($r, $start, $end, $blocks, $hours, $bookings, $closures));
 
         if (! $free) {
-            throw new BookingException('time', 'Izbrani čas ni več prost. Izberite drug čas.');
+            throw new BookingException('time', __('Izbrani čas ni več prost. Izberite drug čas.'));
         }
 
         return new BookingDraft(
@@ -136,7 +136,7 @@ class ServiceHandler implements BookingModeHandler
             ->find($serviceId);
 
         if (! $service) {
-            throw new BookingException('service_id', 'Izbrana storitev ni na voljo.');
+            throw new BookingException('service_id', __('Izbrana storitev ni na voljo.'));
         }
 
         return $service;

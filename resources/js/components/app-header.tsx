@@ -35,6 +35,7 @@ import { useNavigation } from '@/hooks/use-navigation';
 import { cn, toUrl } from '@/lib/utils';
 import { dashboard } from '@/routes';
 import type { BreadcrumbItem, NavItem } from '@/types';
+import { t, lt } from '@/lib/i18n';
 
 type Props = {
     breadcrumbs?: BreadcrumbItem[];
@@ -42,12 +43,12 @@ type Props = {
 
 const rightNavItems: NavItem[] = [
     {
-        title: 'Repository',
+        title: lt('Repozitorij'),
         href: 'https://github.com/laravel/react-starter-kit',
         icon: Folder,
     },
     {
-        title: 'Documentation',
+        title: lt('Dokumentacija'),
         href: 'https://laravel.com/docs/starter-kits#react',
         icon: BookOpen,
     },
@@ -84,7 +85,7 @@ export function AppHeader({ breadcrumbs = [] }: Props) {
                                 className="flex h-full w-64 flex-col items-stretch justify-between bg-sidebar"
                             >
                                 <SheetTitle className="sr-only">
-                                    Navigation menu
+                                    {t('Navigacijski meni')}
                                 </SheetTitle>
                                 <SheetHeader className="flex justify-start text-left">
                                     <AppLogoIcon className="h-6 w-6 fill-current text-black dark:text-white" />

@@ -43,7 +43,7 @@ class TimeslotController extends Controller
         $timeslot->save();
         $this->syncRelations($request, $timeslot, $data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Termin je dodan.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Termin je dodan.')]);
 
         return back();
     }
@@ -55,13 +55,13 @@ class TimeslotController extends Controller
         // Sprememba ure pri prihodnjih prijavah bi prijave "izgubila" iz termina
         $timeChanged = substr($timeslot->start_time, 0, 5) !== $data['start_time'];
         if ($timeChanged && Booking::query()->where('timeslot_id', $timeslot->id)->active()->where('starts_at', '>=', now())->exists()) {
-            return back()->withErrors(['start_time' => 'Začetka ni mogoče spremeniti, dokler so na termin prijave. Ustvarite nov termin.']);
+            return back()->withErrors(['start_time' => __('Začetka ni mogoče spremeniti, dokler so na termin prijave. Ustvarite nov termin.')]);
         }
 
         $timeslot->update($this->attributes($data));
         $this->syncRelations($request, $timeslot, $data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Termin je shranjen.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Termin je shranjen.')]);
 
         return back();
     }
@@ -69,12 +69,12 @@ class TimeslotController extends Controller
     public function destroy(Timeslot $timeslot): RedirectResponse
     {
         if (Booking::query()->where('timeslot_id', $timeslot->id)->active()->where('starts_at', '>=', now())->exists()) {
-            return back()->withErrors(['timeslot' => 'Na termin so prihodnje prijave. Namesto izbrisa ga izklopite ali mu nastavite končni datum.']);
+            return back()->withErrors(['timeslot' => __('Na termin so prihodnje prijave. Namesto izbrisa ga izklopite ali mu nastavite končni datum.')]);
         }
 
         $timeslot->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Termin je izbrisan.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Termin je izbrisan.')]);
 
         return back();
     }

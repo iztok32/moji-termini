@@ -26,10 +26,10 @@ class EnsureCompanySelected
 
         if (! $user instanceof User || $this->contexts->for($user)->company === null) {
             if ($request->expectsJson()) {
-                abort(403, 'Ni izbranega podjetja.');
+                abort(403, __('Ni izbranega podjetja.'));
             }
 
-            Inertia::flash('toast', ['type' => 'error', 'message' => 'Niste aktiven član nobenega podjetja.']);
+            Inertia::flash('toast', ['type' => 'error', 'message' => __('Niste aktiven član nobenega podjetja.')]);
 
             return redirect()->route('dashboard');
         }

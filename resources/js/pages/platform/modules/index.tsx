@@ -11,6 +11,8 @@ import {
 } from '@/components/ui/table';
 import { index as modulesIndex } from '@/routes/platform/modules';
 import type { PlanOption } from '@/types';
+import { t, lt } from '@/lib/i18n';
+import { plural } from '@/lib/dates';
 
 type Props = {
     plans: PlanOption[];
@@ -26,18 +28,20 @@ type Props = {
 export default function Modules({ plans, companies_per_plan, modules }: Props) {
     return (
         <>
-            <Head title="Moduli" />
+            <Head title={t('Moduli')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <Heading
-                    title="Moduli"
-                    description="Moduli in pravice so določeni v kodi (config/modules.php). Katere module vsebuje paket, nastavite pri paketu; posameznemu podjetju jih lahko vklopite ali izklopite pri podjetju."
+                    title={t('Moduli')}
+                    description={t(
+                        'Moduli in pravice so določeni v kodi (config/modules.php). Katere module vsebuje paket, nastavite pri paketu; posameznemu podjetju jih lahko vklopite ali izklopite pri podjetju.',
+                    )}
                 />
 
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Modul</TableHead>
+                            <TableHead>{t('Modul')}</TableHead>
                             {plans.map((plan) => (
                                 <TableHead
                                     key={plan.value}
@@ -45,12 +49,14 @@ export default function Modules({ plans, companies_per_plan, modules }: Props) {
                                 >
                                     {plan.label}
                                     <div className="text-xs font-normal text-muted-foreground">
-                                        {companies_per_plan[plan.value] ?? 0}{' '}
-                                        podjetij
+                                        {plural(
+                                            companies_per_plan[plan.value] ?? 0,
+                                            'podjetje|podjetji|podjetja|podjetij',
+                                        )}
                                     </div>
                                 </TableHead>
                             ))}
-                            <TableHead>Pravice</TableHead>
+                            <TableHead>{t('Pravice')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -89,5 +95,5 @@ export default function Modules({ plans, companies_per_plan, modules }: Props) {
 }
 
 Modules.layout = {
-    breadcrumbs: [{ title: 'Moduli', href: modulesIndex() }],
+    breadcrumbs: [{ title: lt('Moduli'), href: modulesIndex() }],
 };

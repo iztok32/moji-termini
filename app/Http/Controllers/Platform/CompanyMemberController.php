@@ -44,7 +44,7 @@ class CompanyMemberController extends Controller
             $this->members->setActive($actor, $membership, (bool) $data['is_active']);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Spremembe so shranjene.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Spremembe so shranjene.')]);
 
         return back();
     }
@@ -53,7 +53,7 @@ class CompanyMemberController extends Controller
     {
         $this->members->remove($this->actor($request, $company), $this->membership($company, $member));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Zaposleni je odstranjen iz podjetja.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Zaposleni je odstranjen iz podjetja.')]);
 
         return back();
     }
@@ -71,7 +71,7 @@ class CompanyMemberController extends Controller
             $this->role($company, (int) $data['role_id']),
         );
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => "Vabilo je poslano na {$invitation->email}."]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vabilo je poslano na :email.', ['email' => $invitation->email])]);
 
         return back();
     }
@@ -80,7 +80,7 @@ class CompanyMemberController extends Controller
     {
         $this->members->resend($this->actor($request, $company), $this->invitation($company, $invitation));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vabilo je ponovno poslano.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vabilo je ponovno poslano.')]);
 
         return back();
     }
@@ -89,7 +89,7 @@ class CompanyMemberController extends Controller
     {
         $this->members->cancel($this->actor($request, $company), $this->invitation($company, $invitation));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Vabilo je preklicano.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Vabilo je preklicano.')]);
 
         return back();
     }

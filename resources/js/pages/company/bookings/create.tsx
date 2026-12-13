@@ -23,6 +23,7 @@ import type {
     TypeOption,
 } from '@/types/booking';
 import type { BookingMode } from '@/types/offer';
+import { t, lt } from '@/lib/i18n';
 
 const PICKERS: Record<BookingMode, (p: PickerProps) => JSX.Element> = {
     timeslot: TimeslotPicker,
@@ -63,14 +64,14 @@ export default function BookingCreate(props: Props) {
 
     return (
         <>
-            <Head title="Nova rezervacija" />
+            <Head title={t('Nova rezervacija')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <div>
                     <Button asChild variant="ghost" size="sm" className="-ml-2">
                         <Link href={type ? create() : index()}>
                             <ArrowLeft />
-                            {type ? 'Izbira ponudbe' : 'Rezervacije'}
+                            {type ? t('Izbira ponudbe') : t('Rezervacije')}
                         </Link>
                     </Button>
                 </div>
@@ -87,8 +88,8 @@ export default function BookingCreate(props: Props) {
 
 BookingCreate.layout = {
     breadcrumbs: [
-        { title: 'Rezervacije', href: index() },
-        { title: 'Nova rezervacija', href: create() },
+        { title: lt('Rezervacije'), href: index() },
+        { title: lt('Nova rezervacija'), href: create() },
     ],
 };
 
@@ -96,44 +97,44 @@ function TypeChooser({ types }: { types: TypeOption[] }) {
     return (
         <>
             <Heading
-                title="Nova rezervacija"
-                description="Izberite, kaj stranka rezervira."
+                title={t('Nova rezervacija')}
+                description={t('Izberite, kaj stranka rezervira.')}
             />
             {types.length === 0 ? (
                 <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-                    Podjetje še nima ponudbe.
+                    {t('Podjetje še nima ponudbe.')}
                 </div>
             ) : (
                 <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                    {types.map((t) => {
-                        const Icon = offerIcon(t.icon);
+                    {types.map((item) => {
+                        const Icon = offerIcon(item.icon);
 
                         return (
                             <Link
-                                key={t.id}
-                                href={create({ query: { type: t.slug } })}
+                                key={item.id}
+                                href={create({ query: { type: item.slug } })}
                                 className="flex items-center gap-4 rounded-xl border bg-card p-4 transition hover:border-primary/50"
                             >
                                 <span
                                     className="flex size-11 shrink-0 items-center justify-center rounded-lg"
                                     style={{
-                                        background: `${t.color ?? '#3b5bdb'}1a`,
-                                        color: t.color ?? undefined,
+                                        background: `${item.color ?? '#3b5bdb'}1a`,
+                                        color: item.color ?? undefined,
                                     }}
                                 >
                                     <Icon className="size-5" />
                                 </span>
                                 <span className="min-w-0 flex-1">
                                     <span className="flex flex-wrap items-center gap-2 font-semibold">
-                                        {t.name}
-                                        {!t.is_active && (
+                                        {item.name}
+                                        {!item.is_active && (
                                             <Badge variant="secondary">
-                                                Izklopljeno
+                                                {t('Izklopljeno')}
                                             </Badge>
                                         )}
                                     </span>
                                     <span className="block text-sm text-muted-foreground">
-                                        {t.mode_label}
+                                        {item.mode_label}
                                     </span>
                                 </span>
                             </Link>
@@ -219,14 +220,15 @@ function BookingForm({
                         {type.name}
                     </h1>
                     <p className="mt-1 text-sm text-muted-foreground">
-                        Vnos rezervacije za stranko. Kot član osebja lahko
-                        rezervirate tudi zunaj okna za stranke; rezervacija je
-                        takoj potrjena.
+                        {t(
+                            'Vnos rezervacije za stranko. Kot član osebja lahko rezervirate tudi zunaj okna za stranke; rezervacija je takoj potrjena.',
+                        )}
                     </p>
                     {!type.is_active && (
                         <p className="mt-1 text-xs font-medium text-amber-600">
-                            Ta ponudba je izklopljena in je strankam ne
-                            prikazujemo.
+                            {t(
+                                'Ta ponudba je izklopljena in je strankam ne prikazujemo.',
+                            )}
                         </p>
                     )}
                 </div>
@@ -257,7 +259,7 @@ function BookingForm({
                         <CardHeader>
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <CalendarCheck className="size-4" />
-                                Rezervacija
+                                {t('Rezervacija')}
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
@@ -277,7 +279,7 @@ function BookingForm({
                                     ))}
                                     {selection.summary.price !== null && (
                                         <p className="flex items-center justify-between border-t pt-2 font-semibold">
-                                            <span>Skupaj</span>
+                                            <span>{t('Skupaj')}</span>
                                             <span>
                                                 {formatPrice(
                                                     selection.summary.price,
@@ -288,7 +290,7 @@ function BookingForm({
                                 </div>
                             ) : (
                                 <p className="text-sm text-muted-foreground">
-                                    Izberite termin.
+                                    {t('Izberite termin.')}
                                 </p>
                             )}
 
@@ -305,7 +307,7 @@ function BookingForm({
 
                             <div className="space-y-3">
                                 <Field
-                                    label="Ime in priimek"
+                                    label={t('Ime in priimek')}
                                     htmlFor="customer_name"
                                     error={errors.customer_name}
                                 >
@@ -318,7 +320,7 @@ function BookingForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="E-pošta"
+                                    label={t('E-pošta')}
                                     htmlFor="customer_email"
                                     error={errors.customer_email}
                                 >
@@ -335,7 +337,7 @@ function BookingForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="Telefon"
+                                    label={t('Telefon')}
                                     htmlFor="customer_phone"
                                     error={errors.customer_phone}
                                 >
@@ -352,7 +354,7 @@ function BookingForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="Opomba stranke"
+                                    label={t('Opomba stranke')}
                                     htmlFor="notes"
                                     error={errors.notes}
                                 >
@@ -366,10 +368,10 @@ function BookingForm({
                                     />
                                 </Field>
                                 <Field
-                                    label="Interna opomba"
+                                    label={t('Interna opomba')}
                                     htmlFor="internal_notes"
                                     error={errors.internal_notes}
-                                    hint="Stranka je ne vidi."
+                                    hint={t('Stranka je ne vidi.')}
                                 >
                                     <Textarea
                                         id="internal_notes"
@@ -393,7 +395,7 @@ function BookingForm({
                                 {processing && (
                                     <Loader2 className="animate-spin" />
                                 )}
-                                Shrani rezervacijo
+                                {t('Shrani rezervacijo')}
                             </Button>
                         </CardContent>
                     </Card>

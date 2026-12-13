@@ -39,6 +39,7 @@ import {
 import { formatDate, slugify } from '@/lib/format';
 import { index as companiesIndex } from '@/routes/platform/companies';
 import type { PlanOption } from '@/types';
+import { t, lt } from '@/lib/i18n';
 
 type CompanyRow = {
     id: number;
@@ -63,13 +64,15 @@ export default function Companies({ companies, filters, plans }: Props) {
 
     return (
         <>
-            <Head title="Podjetja" />
+            <Head title={t('Podjetja')} />
 
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <Heading
-                        title="Podjetja"
-                        description="Vsa podjetja na platformi, njihovi paketi in lastniki."
+                        title={t('Podjetja')}
+                        description={t(
+                            'Vsa podjetja na platformi, njihovi paketi in lastniki.',
+                        )}
                     />
                     <CreateCompanyDialog plans={plans} />
                 </div>
@@ -77,18 +80,18 @@ export default function Companies({ companies, filters, plans }: Props) {
                 <SearchForm
                     url={companiesIndex().url}
                     value={filters.q}
-                    placeholder="Ime ali naslov podjetja"
+                    placeholder={t('Ime ali naslov podjetja')}
                 />
 
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>Podjetje</TableHead>
-                            <TableHead>Paket</TableHead>
-                            <TableHead>Lastnik</TableHead>
-                            <TableHead>Zaposleni</TableHead>
-                            <TableHead>Stanje</TableHead>
-                            <TableHead>Ustvarjeno</TableHead>
+                            <TableHead>{t('Podjetje')}</TableHead>
+                            <TableHead>{t('Paket')}</TableHead>
+                            <TableHead>{t('Lastnik')}</TableHead>
+                            <TableHead>{t('Zaposleni')}</TableHead>
+                            <TableHead>{t('Stanje')}</TableHead>
+                            <TableHead>{t('Ustvarjeno')}</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -98,7 +101,7 @@ export default function Companies({ companies, filters, plans }: Props) {
                                     colSpan={6}
                                     className="py-6 text-center text-muted-foreground"
                                 >
-                                    Ni podjetij.
+                                    {t('Ni podjetij.')}
                                 </TableCell>
                             </TableRow>
                         )}
@@ -123,7 +126,7 @@ export default function Companies({ companies, filters, plans }: Props) {
                                         company.owners.join(', ')
                                     ) : (
                                         <span className="text-muted-foreground">
-                                            čaka na vabilo
+                                            {t('čaka na vabilo')}
                                         </span>
                                     )}
                                 </TableCell>
@@ -131,11 +134,11 @@ export default function Companies({ companies, filters, plans }: Props) {
                                 <TableCell>
                                     {company.is_active ? (
                                         <Badge variant="secondary">
-                                            Aktivno
+                                            {t('Aktivno')}
                                         </Badge>
                                     ) : (
                                         <Badge variant="outline">
-                                            Neaktivno
+                                            {t('Neaktivno')}
                                         </Badge>
                                     )}
                                 </TableCell>
@@ -179,20 +182,21 @@ function CreateCompanyDialog({ plans }: { plans: PlanOption[] }) {
             <DialogTrigger asChild>
                 <Button>
                     <Plus />
-                    Novo podjetje
+                    {t('Novo podjetje')}
                 </Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Novo podjetje</DialogTitle>
+                    <DialogTitle>{t('Novo podjetje')}</DialogTitle>
                     <DialogDescription>
-                        Če lastnik še nima računa, mu pošljemo vabilo na
-                        e-naslov.
+                        {t(
+                            'Če lastnik še nima računa, mu pošljemo vabilo na e-naslov.',
+                        )}
                     </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={submit} className="space-y-4">
                     <div className="grid gap-2">
-                        <Label htmlFor="name">Ime podjetja</Label>
+                        <Label htmlFor="name">{t('Ime podjetja')}</Label>
                         <Input
                             id="name"
                             value={form.data.name}
@@ -211,7 +215,7 @@ function CreateCompanyDialog({ plans }: { plans: PlanOption[] }) {
                         <InputError message={form.errors.name} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="slug">Naslov</Label>
+                        <Label htmlFor="slug">{t('Naslov')}</Label>
                         <div className="flex items-center gap-1 text-sm text-muted-foreground">
                             moji-termini.si/
                             <Input
@@ -227,7 +231,7 @@ function CreateCompanyDialog({ plans }: { plans: PlanOption[] }) {
                         <InputError message={form.errors.slug} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="plan">Paket</Label>
+                        <Label htmlFor="plan">{t('Paket')}</Label>
                         <Select
                             value={form.data.plan}
                             onValueChange={(value) =>
@@ -251,7 +255,9 @@ function CreateCompanyDialog({ plans }: { plans: PlanOption[] }) {
                         <InputError message={form.errors.plan} />
                     </div>
                     <div className="grid gap-2">
-                        <Label htmlFor="owner_email">E-naslov lastnika</Label>
+                        <Label htmlFor="owner_email">
+                            {t('E-naslov lastnika')}
+                        </Label>
                         <Input
                             id="owner_email"
                             type="email"
@@ -266,7 +272,7 @@ function CreateCompanyDialog({ plans }: { plans: PlanOption[] }) {
                     <DialogFooter>
                         <Button disabled={form.processing}>
                             {form.processing && <Spinner />}
-                            Ustvari podjetje
+                            {t('Ustvari podjetje')}
                         </Button>
                     </DialogFooter>
                 </form>
@@ -276,5 +282,5 @@ function CreateCompanyDialog({ plans }: { plans: PlanOption[] }) {
 }
 
 Companies.layout = {
-    breadcrumbs: [{ title: 'Podjetja', href: companiesIndex() }],
+    breadcrumbs: [{ title: lt('Podjetja'), href: companiesIndex() }],
 };

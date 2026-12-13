@@ -28,11 +28,11 @@ final class NavigationBuilder
 
         $groups[] = [
             'key' => 'main',
-            'label' => $company->name ?? 'Moji termini',
+            'label' => $company->name ?? __('Moji termini'),
             'items' => [
-                ['title' => 'Nadzorna plošča', 'href' => route('dashboard', absolute: false), 'icon' => 'layout-grid'],
+                ['title' => __('Nadzorna plošča'), 'href' => route('dashboard', absolute: false), 'icon' => 'layout-grid'],
                 // Rezervacije uporabnika kot stranke (pri vseh podjetjih)
-                ['title' => 'Moje rezervacije', 'href' => route('my-bookings', absolute: false), 'icon' => 'calendar-check'],
+                ['title' => __('Moje rezervacije'), 'href' => route('my-bookings', absolute: false), 'icon' => 'calendar-check'],
                 ...$this->companyItems($this->contexts->for($user)->permissions()),
             ],
         ];
@@ -41,7 +41,7 @@ final class NavigationBuilder
             $platform = $this->platformItems();
 
             if ($platform !== []) {
-                $groups[] = ['key' => 'platform', 'label' => 'Platforma', 'items' => $platform];
+                $groups[] = ['key' => 'platform', 'label' => __('Platforma'), 'items' => $platform];
             }
         }
 
@@ -67,7 +67,7 @@ final class NavigationBuilder
         uasort($modules, fn (array $a, array $b) => $a['nav']['order'] <=> $b['nav']['order']);
 
         return array_values(array_map(fn (array $module) => [
-            'title' => $module['label'],
+            'title' => __($module['label']),
             'href' => route($module['nav']['route'], absolute: false),
             'icon' => $module['nav']['icon'],
         ], $modules));
@@ -82,7 +82,7 @@ final class NavigationBuilder
         $items = config('modules.platform_nav', []);
 
         return array_values(array_map(fn (array $item) => [
-            'title' => $item['label'],
+            'title' => __($item['label']),
             'href' => route($item['route'], absolute: false),
             'icon' => $item['icon'],
         ], array_filter($items, fn (array $item) => Route::has($item['route']))));

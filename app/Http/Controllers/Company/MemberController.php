@@ -89,7 +89,7 @@ class MemberController extends Controller
             $this->members->setActive($actor, $membership, (bool) $data['is_active']);
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Spremembe so shranjene.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Spremembe so shranjene.')]);
 
         return back();
     }
@@ -98,7 +98,7 @@ class MemberController extends Controller
     {
         $this->members->remove($this->actor($request), $this->membership($request, $member));
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Zaposleni je odstranjen iz podjetja.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Zaposleni je odstranjen iz podjetja.')]);
 
         return back();
     }

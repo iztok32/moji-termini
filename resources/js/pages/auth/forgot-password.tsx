@@ -10,11 +10,12 @@ import TextLink from '@/components/text-link';
 import { Label } from '@/components/ui/label';
 import { login } from '@/routes';
 import { email } from '@/routes/password';
+import { t, lt } from '@/lib/i18n';
 
 export default function ForgotPassword({ status }: { status?: string }) {
     return (
         <>
-            <Head title="Pozabljeno geslo" />
+            <Head title={t('Pozabljeno geslo')} />
 
             {status && <StatusMessage>{status}</StatusMessage>}
 
@@ -23,7 +24,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
                     {({ processing, errors }) => (
                         <>
                             <div className="grid gap-2">
-                                <Label htmlFor="email">E-pošta</Label>
+                                <Label htmlFor="email">{t('E-pošta')}</Label>
                                 <IconInput
                                     icon={Mail}
                                     id="email"
@@ -40,15 +41,15 @@ export default function ForgotPassword({ status }: { status?: string }) {
                                 processing={processing}
                                 data-test="email-password-reset-link-button"
                             >
-                                Pošlji povezavo
+                                {t('Pošlji povezavo')}
                             </SubmitButton>
                         </>
                     )}
                 </Form>
 
                 <div className="text-center text-sm text-muted-foreground">
-                    Ste se spomnili gesla?{' '}
-                    <TextLink href={login()}>Prijava</TextLink>
+                    {t('Ste se spomnili gesla?')}{' '}
+                    <TextLink href={login()}>{t('Prijava')}</TextLink>
                 </div>
             </div>
         </>
@@ -58,9 +59,11 @@ export default function ForgotPassword({ status }: { status?: string }) {
 ForgotPassword.layout = {
     icon: KeyRound,
     visual: 'email',
-    badge: 'Povezava velja 60 minut',
-    headline: 'Pozabljeno geslo? Ni težav.',
-    subline: 'Pošljemo vam povezavo, s katero nastavite novo geslo.',
-    title: 'Pozabljeno geslo',
-    description: 'Vpišite e-pošto in poslali vam bomo povezavo za novo geslo.',
+    badge: lt('Povezava velja 60 minut'),
+    headline: lt('Pozabljeno geslo? Ni težav.'),
+    subline: lt('Pošljemo vam povezavo, s katero nastavite novo geslo.'),
+    title: lt('Pozabljeno geslo'),
+    description: lt(
+        'Vpišite e-pošto in poslali vam bomo povezavo za novo geslo.',
+    ),
 };

@@ -21,6 +21,7 @@ import {
     toIsoDate,
 } from '@/lib/dates';
 import { cn } from '@/lib/utils';
+import { t } from '@/lib/i18n';
 
 type Occurrence = {
     key: string;
@@ -108,14 +109,7 @@ export default function TimeslotPicker({
                         ? [`${type.resource_label}: ${resource.name}`]
                         : []),
                     ...(quantity > 1
-                        ? [
-                              plural(quantity, [
-                                  'mesto',
-                                  'mesti',
-                                  'mesta',
-                                  'mest',
-                              ]),
-                          ]
+                        ? [plural(quantity, 'mesto|mesti|mesta|mest')]
                         : []),
                 ],
                 price:
@@ -153,7 +147,7 @@ export default function TimeslotPicker({
                     size="icon"
                     disabled={!canPrev}
                     onClick={() => setWeekStart(addDays(weekStart, -7))}
-                    aria-label="Prejšnji teden"
+                    aria-label={t('Prejšnji teden')}
                 >
                     <ChevronLeft className="size-4" />
                 </Button>
@@ -174,7 +168,7 @@ export default function TimeslotPicker({
                     size="icon"
                     disabled={!canNext}
                     onClick={() => setWeekStart(addDays(weekStart, 7))}
-                    aria-label="Naslednji teden"
+                    aria-label={t('Naslednji teden')}
                 >
                     <ChevronRight className="size-4" />
                 </Button>
@@ -183,7 +177,7 @@ export default function TimeslotPicker({
             <div className={cn('space-y-3', loading && !data && 'opacity-50')}>
                 {byDay.every((d) => d.items.length === 0) && !loading && (
                     <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-                        Ta teden ni terminov.
+                        {t('Ta teden ni terminov.')}
                     </p>
                 )}
                 {byDay
@@ -261,7 +255,7 @@ export default function TimeslotPicker({
                         {!mustPickResource && (
                             <span className="font-normal text-muted-foreground">
                                 {' '}
-                                (neobvezno)
+                                {t('(neobvezno)')}
                             </span>
                         )}
                     </p>
@@ -271,7 +265,7 @@ export default function TimeslotPicker({
                                 selected={resourceId === null}
                                 onClick={() => setResourceId(null)}
                             >
-                                Samodejno
+                                {t('Samodejno')}
                             </ChoiceChip>
                         )}
                         {selected.resources!.map((r) => (
@@ -280,7 +274,9 @@ export default function TimeslotPicker({
                                 selected={r.id === resourceId}
                                 disabled={!r.available}
                                 onClick={() => setResourceId(r.id)}
-                                title={r.available ? undefined : 'Ni na voljo'}
+                                title={
+                                    r.available ? undefined : t('Ni na voljo')
+                                }
                             >
                                 {r.name}
                             </ChoiceChip>
@@ -291,7 +287,9 @@ export default function TimeslotPicker({
 
             {selected && type.max_quantity_per_booking > 1 && (
                 <div>
-                    <p className="mb-2 text-sm font-semibold">Število mest</p>
+                    <p className="mb-2 text-sm font-semibold">
+                        {t('Število mest')}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                         {Array.from(
                             { length: Math.max(1, maxQty) },
@@ -324,7 +322,7 @@ function SlotStatus({ o }: { o: Occurrence }) {
                     'bg-red-100 text-red-700 dark:bg-red-500/15 dark:text-red-300',
                 )}
             >
-                Zasedeno
+                {t('Zasedeno')}
             </span>
         );
     }
@@ -332,7 +330,7 @@ function SlotStatus({ o }: { o: Occurrence }) {
     if (o.status === 'closed') {
         return (
             <span className={cn(base, 'bg-muted text-muted-foreground')}>
-                Zaprto
+                {t('Zaprto')}
             </span>
         );
     }
@@ -340,7 +338,7 @@ function SlotStatus({ o }: { o: Occurrence }) {
     if (o.status !== 'open') {
         return (
             <span className={cn(base, 'bg-muted text-muted-foreground')}>
-                Ni na voljo
+                {t('Ni na voljo')}
             </span>
         );
     }
@@ -353,7 +351,9 @@ function SlotStatus({ o }: { o: Occurrence }) {
                     'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300',
                 )}
             >
-                Še {plural(o.remaining, ['mesto', 'mesti', 'mesta', 'mest'])}
+                {t('Še :places', {
+                    places: plural(o.remaining, 'mesto|mesti|mesta|mest'),
+                })}
             </span>
         );
     }
@@ -365,7 +365,7 @@ function SlotStatus({ o }: { o: Occurrence }) {
                 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300',
             )}
         >
-            Prosto
+            {t('Prosto')}
         </span>
     );
 }

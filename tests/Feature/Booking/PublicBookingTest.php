@@ -155,7 +155,7 @@ class PublicBookingTest extends TestCase
         $booking = Booking::withoutGlobalScopes()->sole();
 
         $this->get($booking->manageUrl())
-            ->assertInertia(fn ($page) => $page->where('cancel_blocker', 'Rezervacijo je mogoče odpovedati najkasneje 24 ur pred začetkom.'));
+            ->assertInertia(fn ($page) => $page->where('cancel_blocker', 'Rezervacijo je mogoče odpovedati najkasneje 24 h pred začetkom.'));
         $this->post("/booking/{$booking->reference}/cancel", ['token' => $booking->access_token])
             ->assertSessionHasErrors('booking');
         $this->assertSame(BookingStatus::Confirmed, $booking->fresh()?->status);

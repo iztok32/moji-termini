@@ -72,7 +72,7 @@ final class RoleManager
 
             $role->syncPermissions($permissions);
 
-            Audit::record('role.created', $company, "Ustvarjena vloga {$name}.", $role, [
+            Audit::record('role.created', $company, __('Ustvarjena vloga :name.', ['name' => $name]), $role, [
                 'permissions' => ['added' => $permissions, 'removed' => []],
             ]);
 
@@ -113,24 +113,24 @@ final class RoleManager
             $role->update(['name' => $name, 'description' => $description]);
             $role->syncPermissions($permissions);
 
-            Audit::record('role.updated', $company, "Spremenjena vloga {$oldName}.", $role, $changes);
+            Audit::record('role.updated', $company, __('Spremenjena vloga :name.', ['name' => $oldName]), $role, $changes);
         });
     }
 
     public function delete(CompanyContext $actor, Role $role): void
     {
         if (! $this->canDelete($actor, $role)) {
-            throw ValidationException::withMessages(['role' => 'Lastnikove, sistemske in svoje vloge ni mogoče izbrisati.']);
+            throw ValidationException::withMessages(['role' => __('Lastnikove, sistemske in svoje vloge ni mogoče izbrisati.')]);
         }
 
         if (Membership::query()->where('role_id', $role->id)->exists()) {
-            throw ValidationException::withMessages(['role' => 'Vlogo imajo zaposleni; najprej jim dodelite drugo vlogo.']);
+            throw ValidationException::withMessages(['role' => __('Vlogo imajo zaposleni; najprej jim dodelite drugo vlogo.')]);
         }
 
         $permissions = $role->storedPermissions();
         $role->delete();
 
-        Audit::record('role.deleted', $this->company($actor), "Izbrisana vloga {$role->name}.", $role, [
+        Audit::record('role.deleted', $this->company($actor), __('Izbrisana vloga :role.', ['role' => $role->name]), $role, [
             'permissions' => ['added' => [], 'removed' => $permissions],
         ]);
     }
@@ -139,8 +139,8 @@ final class RoleManager
     {
         if (! $this->canEdit($actor, $role)) {
             throw ValidationException::withMessages(['role' => $role->isOwner()
-                ? 'Vloge lastnika ni mogoče urejati.'
-                : 'Svoje vloge ne morete urejati.']);
+                ? __('Vloge lastnika ni mogoče urejati.')
+                : __('Svoje vloge ne morete urejati.')]);
         }
     }
 
@@ -152,7 +152,7 @@ final class RoleManager
             ->exists();
 
         if ($taken) {
-            throw ValidationException::withMessages(['name' => 'Vloga s tem imenom že obstaja.']);
+            throw ValidationException::withMessages(['name' => __('Vloga s tem imenom že obstaja.')]);
         }
     }
 
@@ -166,7 +166,7 @@ final class RoleManager
     {
         foreach ($requested as $permission) {
             if (! ModuleRegistry::exists($permission)) {
-                throw ValidationException::withMessages(['permissions' => "Neznana pravica: {$permission}"]);
+                throw ValidationException::withMessages(['permissions' => __('Neznana pravica: :permission', ['permission' => $permission])]);
             }
         }
 
@@ -175,13 +175,13 @@ final class RoleManager
 
         if ($forbidden !== []) {
             throw ValidationException::withMessages([
-                'permissions' => 'Spreminjate lahko samo pravice, ki jih imate sami: '.implode(', ', $forbidden),
+                'permissions' => __('Spreminjate lahko samo pravice, ki jih imate sami: :permissions', ['permissions' => implode(', ', $forbidden)]),
             ]);
         }
     }
 
     private function company(CompanyContext $actor): Company
     {
-        return $actor->company ?? throw new \LogicException('Ni aktivnega podjetja.');
+        return $actor->company ?? throw new \LogicException(__('Ni aktivnega podjetja.'));
     }
 }

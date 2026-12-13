@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { firstError } from '@/lib/format';
 import { WEEKDAYS } from '@/types/offer';
 import type { OfferEditProps, WorkingHourRow } from '@/types/offer';
+import { t } from '@/lib/i18n';
 
 type Interval = { weekday: number; start_time: string; end_time: string };
 
@@ -69,7 +70,7 @@ export default function HoursTab({
     return (
         <div className="flex max-w-2xl flex-col gap-4">
             <div className="grid gap-1.5">
-                <Label htmlFor="hours-scope">Delovni čas za</Label>
+                <Label htmlFor="hours-scope">{t('Delovni čas za')}</Label>
                 <select
                     id="hours-scope"
                     className={selectClass}
@@ -82,18 +83,22 @@ export default function HoursTab({
                         )
                     }
                 >
-                    <option value="">Celotno ponudbo (privzeto)</option>
+                    <option value="">{t('Celotno ponudbo (privzeto)')}</option>
                     {resources.map((r) => (
                         <option key={r.id} value={r.id}>
                             {r.name}
-                            {ownHours(r.id) ? ' – lastni delovni čas' : ''}
+                            {ownHours(r.id) ? t(' – lastni delovni čas') : ''}
                         </option>
                     ))}
                 </select>
                 <p className="text-xs text-muted-foreground">
                     {scope === null
-                        ? 'Velja za vse vire, ki nimajo lastnega delovnega časa.'
-                        : 'Vir z lastnim delovnim časom ne upošteva privzetega. Brez intervalov uporablja privzetega.'}
+                        ? t(
+                              'Velja za vse vire, ki nimajo lastnega delovnega časa.',
+                          )
+                        : t(
+                              'Vir z lastnim delovnim časom ne upošteva privzetega. Brez intervalov uporablja privzetega.',
+                          )}
                 </p>
             </div>
 
@@ -116,7 +121,7 @@ export default function HoursTab({
                             <div className="flex flex-1 flex-col gap-2">
                                 {rows.length === 0 && (
                                     <span className="pt-2 text-sm text-muted-foreground">
-                                        Zaprto
+                                        {t('Zaprto')}
                                     </span>
                                 )}
                                 {rows.map(({ interval, index }) => (
@@ -152,7 +157,7 @@ export default function HoursTab({
                                                 type="button"
                                                 size="icon"
                                                 variant="ghost"
-                                                aria-label="Odstrani"
+                                                aria-label={t('Odstrani')}
                                                 onClick={() =>
                                                     setIntervals(
                                                         intervals.filter(
@@ -185,7 +190,7 @@ export default function HoursTab({
                                     }
                                 >
                                     <Plus />
-                                    Interval
+                                    {t('Interval')}
                                 </Button>
                             )}
                         </div>
@@ -196,7 +201,7 @@ export default function HoursTab({
             {!readOnly && (
                 <div>
                     <Button onClick={save} disabled={saving}>
-                        Shrani delovni čas
+                        {t('Shrani delovni čas')}
                     </Button>
                 </div>
             )}

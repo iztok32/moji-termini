@@ -9,31 +9,32 @@ import PasskeyVerify from '@/components/passkey-verify';
 import { PasswordInput, SubmitButton } from '@/components/public/auth-inputs';
 import { Label } from '@/components/ui/label';
 import { store } from '@/routes/password/confirm';
+import { t, lt } from '@/lib/i18n';
 
 export default function ConfirmPassword() {
     return (
         <>
-            <Head title="Potrditev gesla" />
+            <Head title={t('Potrditev gesla')} />
 
             <PasskeyVerify
                 routes={{
                     options: confirmOptions(),
                     submit: confirmStore(),
                 }}
-                label="Potrdi s ključem za dostop"
-                loadingLabel="Potrjevanje …"
-                separator="ali potrdite z geslom"
+                label={t('Potrdi s ključem za dostop')}
+                loadingLabel={t('Potrjevanje …')}
+                separator={t('ali potrdite z geslom')}
             />
 
             <Form {...store.form()} resetOnSuccess={['password']}>
                 {({ processing, errors }) => (
                     <div className="grid gap-5">
                         <div className="grid gap-2">
-                            <Label htmlFor="password">Geslo</Label>
+                            <Label htmlFor="password">{t('Geslo')}</Label>
                             <PasswordInput
                                 id="password"
                                 name="password"
-                                placeholder="Vaše geslo"
+                                placeholder={t('Vaše geslo')}
                                 autoComplete="current-password"
                                 autoFocus
                             />
@@ -44,7 +45,7 @@ export default function ConfirmPassword() {
                             processing={processing}
                             data-test="confirm-password-button"
                         >
-                            Potrdi geslo
+                            {t('Potrdi geslo')}
                         </SubmitButton>
                     </div>
                 )}
@@ -56,9 +57,13 @@ export default function ConfirmPassword() {
 ConfirmPassword.layout = {
     icon: ShieldCheck,
     visual: 'password',
-    badge: 'Zaščiteno območje',
-    headline: 'Varnost je na prvem mestu.',
-    subline: 'Pred občutljivimi spremembami še enkrat potrdite, da ste res vi.',
-    title: 'Potrdite geslo',
-    description: 'To je zaščiteno območje. Pred nadaljevanjem potrdite geslo.',
+    badge: lt('Zaščiteno območje'),
+    headline: lt('Varnost je na prvem mestu.'),
+    subline: lt(
+        'Pred občutljivimi spremembami še enkrat potrdite, da ste res vi.',
+    ),
+    title: lt('Potrdite geslo'),
+    description: lt(
+        'To je zaščiteno območje. Pred nadaljevanjem potrdite geslo.',
+    ),
 };

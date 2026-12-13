@@ -50,7 +50,7 @@ class WorkingHoursController extends Controller
             }
         });
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Delovni čas je shranjen.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Delovni čas je shranjen.')]);
 
         return back();
     }
@@ -65,7 +65,7 @@ class WorkingHoursController extends Controller
         $byDay = [];
         foreach ($hours as $i => $hour) {
             if ($hour['end_time'] <= $hour['start_time']) {
-                throw ValidationException::withMessages(["hours.{$i}.end_time" => 'Konec mora biti po začetku.']);
+                throw ValidationException::withMessages(["hours.{$i}.end_time" => __('Konec mora biti po začetku.')]);
             }
             $byDay[$hour['weekday']][] = [$hour['start_time'], $hour['end_time'], $i];
         }
@@ -74,7 +74,7 @@ class WorkingHoursController extends Controller
             usort($intervals, fn ($a, $b) => strcmp($a[0], $b[0]));
             for ($k = 1; $k < count($intervals); $k++) {
                 if ($intervals[$k][0] < $intervals[$k - 1][1]) {
-                    throw ValidationException::withMessages(["hours.{$intervals[$k][2]}.start_time" => 'Intervali istega dne se ne smejo prekrivati.']);
+                    throw ValidationException::withMessages(["hours.{$intervals[$k][2]}.start_time" => __('Intervali istega dne se ne smejo prekrivati.')]);
                 }
             }
         }

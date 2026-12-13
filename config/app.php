@@ -82,6 +82,20 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    // Podprti jeziki vmesnika (koda => ime v tem jeziku). Ključi prevodov so slovenska
+    // besedila, prevodi so v lang/{koda}.json; lang/sl.json ima samo angleške ključe ogrodja
+    // (e-pošta, strani z napakami).
+    'locales' => [
+        'sl' => 'Slovenščina',
+        'en' => 'English',
+        'de' => 'Deutsch',
+        'it' => 'Italiano',
+        'hr' => 'Hrvatski',
+    ],
+
+    // Barvne teme (primarna barva vmesnika); barve so v resources/css/app.css
+    'color_themes' => ['zinc', 'slate', 'blue', 'indigo', 'violet', 'purple', 'fuchsia', 'pink', 'rose', 'red', 'orange', 'amber', 'yellow', 'lime', 'green', 'emerald', 'teal', 'cyan'],
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*

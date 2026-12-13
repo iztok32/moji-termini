@@ -19,9 +19,9 @@ enum ResourceSelection: string
     public function label(): string
     {
         return match ($this) {
-            self::Customer => 'Izbere stranka',
-            self::Auto => 'Dodeli se samodejno',
-            self::Staff => 'Dodeli osebje kasneje',
+            self::Customer => __('Izbere stranka'),
+            self::Auto => __('Dodeli se samodejno'),
+            self::Staff => __('Dodeli osebje kasneje'),
         };
     }
 

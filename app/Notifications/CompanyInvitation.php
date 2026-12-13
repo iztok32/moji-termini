@@ -32,13 +32,13 @@ class CompanyInvitation extends Notification implements ShouldQueue
         $inviter = $this->invitation->inviter?->name;
 
         return (new MailMessage)
-            ->subject("Vabilo v podjetje {$company->name}")
-            ->greeting('Pozdravljeni!')
+            ->subject(__('Vabilo v podjetje :company', ['company' => $company->name]))
+            ->greeting(__('Pozdravljeni!'))
             ->line($inviter
-                ? "{$inviter} vas vabi, da se pridružite podjetju {$company->name} na platformi Moji termini."
-                : "Vabljeni ste, da se pridružite podjetju {$company->name} na platformi Moji termini.")
-            ->line("Vloga: {$this->invitation->role->name}")
-            ->action('Oglejte si vabilo', route('invitations.show', $this->token))
-            ->line('Vabilo velja do '.$this->invitation->expires_at->format('j. n. Y').'. Če vabila niste pričakovali, ga lahko prezrete.');
+                ? __(':inviter vas vabi, da se pridružite podjetju :company na platformi Moji termini.', ['inviter' => $inviter, 'company' => $company->name])
+                : __('Vabljeni ste, da se pridružite podjetju :company na platformi Moji termini.', ['company' => $company->name]))
+            ->line(__('Vloga: :role', ['role' => $this->invitation->role->name]))
+            ->action(__('Oglejte si vabilo'), route('invitations.show', $this->token))
+            ->line(__('Vabilo velja do :date. Če vabila niste pričakovali, ga lahko prezrete.', ['date' => $this->invitation->expires_at->format('j. n. Y')]));
     }
 }

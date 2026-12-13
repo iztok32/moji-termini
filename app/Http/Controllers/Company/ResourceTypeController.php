@@ -74,7 +74,7 @@ class ResourceTypeController extends Controller
         $company = $this->company($request);
 
         if (! $company->canAddOffer()) {
-            throw ValidationException::withMessages(['name' => "Paket {$company->plan->name} dovoli največ {$company->plan->max_offers} ponudb. Za več ponudb izberite večji paket."]);
+            throw ValidationException::withMessages(['name' => __('Paket :plan dovoli največ :count ponudb. Za več ponudb izberite večji paket.', ['plan' => $company->plan->name, 'count' => $company->plan->max_offers])]);
         }
 
         if (! empty($data['preset'])) {
@@ -91,7 +91,7 @@ class ResourceTypeController extends Controller
             $type->save();
         }
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Ponudba je ustvarjena. Preglejte nastavitve in dodajte vire.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Ponudba je ustvarjena. Preglejte nastavitve in dodajte vire.')]);
 
         return to_route('company.resource-types.edit', $type);
     }
@@ -238,18 +238,18 @@ class ResourceTypeController extends Controller
             'max_quantity_per_booking' => ['required', 'integer', 'min:1', 'max:100'],
             'is_active' => ['boolean'],
         ], [
-            'slug.regex' => 'Naslov sme vsebovati samo male črke, številke in vezaje.',
+            'slug.regex' => __('Naslov sme vsebovati samo male črke, številke in vezaje.'),
         ]);
 
         // Zamenjava načina ob prihodnjih rezervacijah bi jih pustila brez pravil
         if ($data['booking_mode'] !== $resourceType->booking_mode->value && $resourceType->hasUpcomingBookings()) {
-            return back()->withErrors(['booking_mode' => 'Načina rezervacije ni mogoče spremeniti, dokler so prihodnje rezervacije.']);
+            return back()->withErrors(['booking_mode' => __('Načina rezervacije ni mogoče spremeniti, dokler so prihodnje rezervacije.')]);
         }
 
         $data['icon'] = ($data['icon'] ?? null) ?: 'calendar';
         $resourceType->update($data);
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Nastavitve so shranjene.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Nastavitve so shranjene.')]);
 
         return to_route('company.resource-types.edit', $resourceType);
     }
@@ -257,14 +257,14 @@ class ResourceTypeController extends Controller
     public function destroy(ResourceType $resourceType): RedirectResponse
     {
         if ($resourceType->hasUpcomingBookings()) {
-            return back()->withErrors(['type' => 'Ponudba ima prihodnje rezervacije. Namesto izbrisa jo izklopite ali najprej odpovejte rezervacije.']);
+            return back()->withErrors(['type' => __('Ponudba ima prihodnje rezervacije. Namesto izbrisa jo izklopite ali najprej odpovejte rezervacije.')]);
         }
 
         // Sprosti slug za morebitno novo ponudbo z istim imenom
         $resourceType->update(['slug' => substr($resourceType->slug, 0, 70).'-izbrisano-'.$resourceType->id, 'is_active' => false]);
         $resourceType->delete();
 
-        Inertia::flash('toast', ['type' => 'success', 'message' => 'Ponudba je izbrisana.']);
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Ponudba je izbrisana.')]);
 
         return to_route('company.resource-types.index');
     }

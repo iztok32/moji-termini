@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { formatDate } from '@/lib/format';
 import { login, logout, register } from '@/routes';
+import { t, lt } from '@/lib/i18n';
 
 type Props = {
     token?: string;
@@ -24,17 +25,17 @@ export default function Invitation({ token, invitation, problem }: Props) {
 
     return (
         <>
-            <Head title="Vabilo" />
+            <Head title={t('Vabilo')} />
 
             {invitation && (
                 <dl className="mb-6 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-                    <dt className="text-muted-foreground">Podjetje</dt>
+                    <dt className="text-muted-foreground">{t('Podjetje')}</dt>
                     <dd className="font-medium">{invitation.company}</dd>
-                    <dt className="text-muted-foreground">Vloga</dt>
+                    <dt className="text-muted-foreground">{t('Vloga')}</dt>
                     <dd>{invitation.role}</dd>
-                    <dt className="text-muted-foreground">Za naslov</dt>
+                    <dt className="text-muted-foreground">{t('Za naslov')}</dt>
                     <dd>{invitation.email}</dd>
-                    <dt className="text-muted-foreground">Velja do</dt>
+                    <dt className="text-muted-foreground">{t('Velja do')}</dt>
                     <dd>{formatDate(invitation.expires_at)}</dd>
                 </dl>
             )}
@@ -59,7 +60,7 @@ export default function Invitation({ token, invitation, problem }: Props) {
                                         disabled={processing}
                                     >
                                         {processing && <Spinner />}
-                                        Sprejmi vabilo
+                                        {t('Sprejmi vabilo')}
                                     </Button>
                                     <InputError message={errors.invitation} />
                                 </>
@@ -76,23 +77,23 @@ export default function Invitation({ token, invitation, problem }: Props) {
                                     }
                                 >
                                     {invitation.has_account
-                                        ? 'Prijava za sprejem vabila'
-                                        : 'Registracija za sprejem vabila'}
+                                        ? t('Prijava za sprejem vabila')
+                                        : t('Registracija za sprejem vabila')}
                                 </a>
                             </Button>
                             <p className="text-sm text-muted-foreground">
                                 {invitation.has_account ? (
                                     <>
-                                        Še nimate računa?{' '}
+                                        {t('Še nimate računa?')}{' '}
                                         <TextLink href={register()}>
-                                            Registracija
+                                            {t('Registracija')}
                                         </TextLink>
                                     </>
                                 ) : (
                                     <>
-                                        Že imate račun?{' '}
+                                        {t('Že imate račun?')}{' '}
                                         <TextLink href={login()}>
-                                            Prijava
+                                            {t('Prijava')}
                                         </TextLink>
                                     </>
                                 )}
@@ -107,7 +108,7 @@ export default function Invitation({ token, invitation, problem }: Props) {
                     href={logout()}
                     className="mx-auto block text-center text-sm"
                 >
-                    Odjava
+                    {t('Odjava')}
                 </TextLink>
             )}
         </>
@@ -116,6 +117,6 @@ export default function Invitation({ token, invitation, problem }: Props) {
 
 Invitation.layout = {
     visual: 'offer',
-    title: 'Vabilo v podjetje',
-    description: 'Pridružite se podjetju na platformi Moji termini.',
+    title: lt('Vabilo v podjetje'),
+    description: lt('Pridružite se podjetju na platformi Moji termini.'),
 };

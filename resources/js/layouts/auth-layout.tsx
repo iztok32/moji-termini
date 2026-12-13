@@ -5,6 +5,7 @@ import { AuthVisualFor } from '@/components/public/auth-visuals';
 import type { AuthVisual } from '@/components/public/auth-visuals';
 import PublicHeader from '@/components/public/public-header';
 import type { AuthLayoutProps } from '@/types';
+import { lt, t } from '@/lib/i18n';
 
 /**
  * Postavitev strani za prijavo, registracijo in gesla: na levi slika z naslovom, na desni steklena kartica
@@ -14,9 +15,11 @@ export default function AuthLayout({
     title = '',
     description = '',
     icon: Icon = CalendarCheck,
-    badge = 'Vse rezervacije na enem mestu',
-    headline = 'Vaši termini, pregledno in brez klicev.',
-    subline = 'Rezervirajte pri frizerju, na teniškem igrišču ali v apartmaju — in vse imejte v enem koledarju.',
+    badge = lt('Vse rezervacije na enem mestu'),
+    headline = lt('Vaši termini, pregledno in brez klicev.'),
+    subline = lt(
+        'Rezervirajte pri frizerju, na teniškem igrišču ali v apartmaju — in vse imejte v enem koledarju.',
+    ),
     visual = 'week',
     children,
 }: AuthLayoutProps & {
@@ -37,13 +40,13 @@ export default function AuthLayout({
                     <div className="hidden lg:block">
                         <span className="inline-flex items-center gap-2 rounded-full border bg-card/60 px-3 py-1 text-xs font-medium text-muted-foreground backdrop-blur">
                             <ShieldCheck className="size-3.5 text-emerald-600" />
-                            {badge}
+                            {t(badge)}
                         </span>
                         <h2 className="mt-5 max-w-lg text-4xl leading-tight font-semibold tracking-tight">
-                            {headline}
+                            {t(headline)}
                         </h2>
                         <p className="mt-4 max-w-md text-muted-foreground">
-                            {subline}
+                            {t(subline)}
                         </p>
                         <div className="relative mt-12 max-w-xl pr-6">
                             <AuthVisualFor visual={visual} />
@@ -56,11 +59,11 @@ export default function AuthLayout({
                                 <Icon className="size-6" />
                             </span>
                             <h1 className="mt-5 text-2xl font-semibold tracking-tight">
-                                {title}
+                                {t(title)}
                             </h1>
                             {description && (
                                 <p className="mt-2 text-sm text-muted-foreground">
-                                    {description}
+                                    {t(description)}
                                 </p>
                             )}
                         </div>
