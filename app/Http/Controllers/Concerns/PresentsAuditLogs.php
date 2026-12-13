@@ -7,16 +7,16 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 
 /**
- * Skupni seznam zapisov dnevnika (iskanje po opisu in akterju, filter po vrsti dogodka, listanje).
+ * Skupni seznam zapisov dnevnika (iskanje po opisu in akterju, filter po vrsti dogodka in obdobju, listanje).
  */
 trait PresentsAuditLogs
 {
     /**
-     * Skupine dogodkov za filter: predpona akcije => oznaka.
+     * Skupine dogodkov za filter: predpona akcije => oznaka (paketi in superadmini samo na platformi).
      *
      * @return array<string, string>
      */
-    protected static function auditGroups(): array
+    protected static function auditGroups(bool $platform = false): array
     {
         return [
             'role' => __('Vloge'),
@@ -24,7 +24,7 @@ trait PresentsAuditLogs
             'invitation' => __('Vabila'),
             'company' => __('Podjetje'),
             'superadmin' => __('Vstopi superadmina'),
-            'user' => __('Superadmini'),
+            ...($platform ? ['plan' => __('Paketi'), 'user' => __('Superadmini')] : []),
         ];
     }
 
@@ -34,14 +34,24 @@ trait PresentsAuditLogs
      */
     protected function auditLogProps(Request $request, Builder $query, bool $withCompany): array
     {
-        $search = trim($request->string('q')->toString());
-        $group = $request->string('group')->toString();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'group' => ['nullable', 'string', 'max:50'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+        ]);
+
+        $groups = self::auditGroups($withCompany);
+        $search = trim((string) ($filters['q'] ?? ''));
+        $group = array_key_exists($filters['group'] ?? '', $groups) ? (string) $filters['group'] : '';
 
         $logs = $query
             ->when($search !== '', fn ($q) => $q->where(fn ($q) => $q
                 ->whereRaw('lower(description) like ?', ['%'.mb_strtolower($search).'%'])
                 ->orWhereRaw('lower(user_name) like ?', ['%'.mb_strtolower($search).'%'])))
-            ->when(array_key_exists($group, self::auditGroups()), fn ($q) => $q->where('action', 'like', $group.'.%'))
+            ->when($group !== '', fn ($q) => $q->where('action', 'like', $group.'.%'))
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->whereDate('created_at', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('created_at', '<=', $to))
             ->when($withCompany, fn ($q) => $q->with('company:id,name'))
             ->orderByDesc('created_at')
             ->orderByDesc('id')
@@ -60,11 +70,16 @@ trait PresentsAuditLogs
 
         return [
             'logs' => $logs,
-            'filters' => ['q' => $search, 'group' => array_key_exists($group, self::auditGroups()) ? $group : ''],
+            'filters' => [
+                'q' => $search,
+                'group' => $group,
+                'from' => $filters['from'] ?? '',
+                'to' => $filters['to'] ?? '',
+            ],
             'groups' => array_map(
                 fn (string $value, string $label) => ['value' => $value, 'label' => $label],
-                array_keys(self::auditGroups()),
-                array_values(self::auditGroups()),
+                array_keys($groups),
+                array_values($groups),
             ),
         ];
     }

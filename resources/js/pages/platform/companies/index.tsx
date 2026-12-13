@@ -1,12 +1,15 @@
-import { Head, Link, useForm } from '@inertiajs/react';
-import { Plus } from 'lucide-react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
+import { Plus, Search, X } from 'lucide-react';
 import { useState } from 'react';
+import type { FormEvent } from 'react';
 import CompanyController from '@/actions/App/Http/Controllers/Platform/CompanyController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
 import { Pagination } from '@/components/pagination';
 import type { Paginated } from '@/components/pagination';
-import { SearchForm } from '@/components/search-form';
+import { selectClass } from '@/components/offer/form';
+import { SortableHead } from '@/components/sortable-head';
+import type { SortState } from '@/components/sortable-head';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -39,7 +42,9 @@ import {
 import { formatDate, slugify } from '@/lib/format';
 import { index as companiesIndex } from '@/routes/platform/companies';
 import type { PlanOption } from '@/types';
+import { plural } from '@/lib/dates';
 import { t, lt } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 type CompanyRow = {
     id: number;
@@ -48,19 +53,85 @@ type CompanyRow = {
     plan: string;
     is_active: boolean;
     members_count: number;
+    offers_count: number;
+    bookings_count: number;
     owners: string[];
     created_at: string | null;
 };
 
+type Filters = {
+    q: string;
+    plan: string;
+    status: string;
+    owner: string;
+    from: string;
+    to: string;
+};
+
 type Props = {
     companies: Paginated<CompanyRow>;
-    filters: { q: string };
+    filters: Filters & SortState;
     plans: PlanOption[];
+};
+
+const EMPTY: Filters = {
+    q: '',
+    plan: '',
+    status: '',
+    owner: '',
+    from: '',
+    to: '',
 };
 
 export default function Companies({ companies, filters, plans }: Props) {
     const planLabel = (value: string) =>
         plans.find((plan) => plan.value === value)?.label ?? value;
+
+    const [values, setValues] = useState<Filters>({
+        q: filters.q,
+        plan: filters.plan,
+        status: filters.status,
+        owner: filters.owner,
+        from: filters.from,
+        to: filters.to,
+    });
+    const sort: SortState = { sort: filters.sort, dir: filters.dir };
+
+    // Prazni parametri in privzeto razvrščanje se ne zapišejo v naslov
+    const apply = (next: Filters, nextSort: SortState = sort) => {
+        const query: Record<string, string> = Object.fromEntries(
+            Object.entries(next).filter(([, v]) => v !== ''),
+        );
+        if (nextSort.sort !== 'name' || nextSort.dir !== 'asc') {
+            query.sort = nextSort.sort;
+            query.dir = nextSort.dir;
+        }
+        router.get(companiesIndex.url(), query, {
+            preserveState: true,
+            preserveScroll: true,
+        });
+    };
+
+    const change = (key: keyof Filters, value: string) => {
+        const next = { ...values, [key]: value };
+        setValues(next);
+
+        if (key !== 'q') {
+            apply(next);
+        }
+    };
+
+    const filtered = Object.values(values).some((v) => v !== '');
+
+    const reset = () => {
+        setValues(EMPTY);
+        apply(EMPTY);
+    };
+
+    const submit = (e: FormEvent) => {
+        e.preventDefault();
+        apply(values);
+    };
 
     return (
         <>
@@ -77,28 +148,153 @@ export default function Companies({ companies, filters, plans }: Props) {
                     <CreateCompanyDialog plans={plans} />
                 </div>
 
-                <SearchForm
-                    url={companiesIndex().url}
-                    value={filters.q}
-                    placeholder={t('Ime ali naslov podjetja')}
-                />
+                <form
+                    onSubmit={submit}
+                    className="flex flex-wrap items-end gap-2"
+                >
+                    <div className="relative min-w-56 flex-1">
+                        <Search className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
+                        <Input
+                            type="search"
+                            className="pl-9"
+                            placeholder={t(
+                                'Ime, naslov, lastnik ali član podjetja',
+                            )}
+                            value={values.q}
+                            onChange={(e) => change('q', e.target.value)}
+                        />
+                    </div>
+                    <select
+                        className={cn(selectClass, 'w-auto')}
+                        value={values.plan}
+                        onChange={(e) => change('plan', e.target.value)}
+                        aria-label={t('Paket')}
+                    >
+                        <option value="">{t('Vsi paketi')}</option>
+                        {plans.map((plan) => (
+                            <option key={plan.value} value={plan.value}>
+                                {plan.label}
+                            </option>
+                        ))}
+                    </select>
+                    <select
+                        className={cn(selectClass, 'w-auto')}
+                        value={values.status}
+                        onChange={(e) => change('status', e.target.value)}
+                        aria-label={t('Stanje')}
+                    >
+                        <option value="">{t('Aktivna in neaktivna')}</option>
+                        <option value="active">{t('Samo aktivna')}</option>
+                        <option value="inactive">{t('Samo neaktivna')}</option>
+                    </select>
+                    <select
+                        className={cn(selectClass, 'w-auto')}
+                        value={values.owner}
+                        onChange={(e) => change('owner', e.target.value)}
+                        aria-label={t('Lastnik')}
+                    >
+                        <option value="">{t('Z lastnikom ali brez')}</option>
+                        <option value="with">{t('Z lastnikom')}</option>
+                        <option value="without">
+                            {t('Brez lastnika (čaka na vabilo)')}
+                        </option>
+                    </select>
+                    <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                        {t('Ustvarjeno')}
+                        <Input
+                            type="date"
+                            className="w-auto"
+                            value={values.from}
+                            max={values.to || undefined}
+                            onChange={(e) => change('from', e.target.value)}
+                            aria-label={t('Ustvarjeno od')}
+                        />
+                        –
+                        <Input
+                            type="date"
+                            className="w-auto"
+                            value={values.to}
+                            min={values.from || undefined}
+                            onChange={(e) => change('to', e.target.value)}
+                            aria-label={t('Ustvarjeno do')}
+                        />
+                    </div>
+                    <Button type="submit" variant="secondary">
+                        {t('Išči')}
+                    </Button>
+                    {filtered && (
+                        <Button type="button" variant="ghost" onClick={reset}>
+                            <X />
+                            {t('Počisti')}
+                        </Button>
+                    )}
+                </form>
+
+                <p className="-mt-3 text-sm text-muted-foreground">
+                    {plural(
+                        companies.total,
+                        'podjetje|podjetji|podjetja|podjetij',
+                    )}
+                </p>
 
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead>{t('Podjetje')}</TableHead>
-                            <TableHead>{t('Paket')}</TableHead>
+                            <SortableHead
+                                column="name"
+                                state={sort}
+                                onSort={(next) => apply(values, next)}
+                            >
+                                {t('Podjetje')}
+                            </SortableHead>
+                            <SortableHead
+                                column="plan"
+                                state={sort}
+                                onSort={(next) => apply(values, next)}
+                            >
+                                {t('Paket')}
+                            </SortableHead>
                             <TableHead>{t('Lastnik')}</TableHead>
-                            <TableHead>{t('Zaposleni')}</TableHead>
+                            <SortableHead
+                                column="members"
+                                state={sort}
+                                onSort={(next) => apply(values, next)}
+                                numeric
+                            >
+                                {t('Zaposleni')}
+                            </SortableHead>
+                            <SortableHead
+                                column="offers"
+                                state={sort}
+                                onSort={(next) => apply(values, next)}
+                                numeric
+                            >
+                                {t('Ponudbe')}
+                            </SortableHead>
+                            <SortableHead
+                                column="bookings"
+                                state={sort}
+                                onSort={(next) => apply(values, next)}
+                                numeric
+                            >
+                                {t('Rezervacije')}
+                            </SortableHead>
                             <TableHead>{t('Stanje')}</TableHead>
-                            <TableHead>{t('Ustvarjeno')}</TableHead>
+                            <SortableHead
+                                column="created"
+                                state={sort}
+                                onSort={(next) => apply(values, next)}
+                                numeric
+                            >
+                                {t('Ustvarjeno')}
+                            </SortableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {companies.data.length === 0 && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={6}
+                                    colSpan={8}
                                     className="py-6 text-center text-muted-foreground"
                                 >
                                     {t('Ni podjetij.')}
@@ -130,7 +326,15 @@ export default function Companies({ companies, filters, plans }: Props) {
                                         </span>
                                     )}
                                 </TableCell>
-                                <TableCell>{company.members_count}</TableCell>
+                                <TableCell className="tabular-nums">
+                                    {company.members_count}
+                                </TableCell>
+                                <TableCell className="tabular-nums">
+                                    {company.offers_count}
+                                </TableCell>
+                                <TableCell className="tabular-nums">
+                                    {company.bookings_count}
+                                </TableCell>
                                 <TableCell>
                                     {company.is_active ? (
                                         <Badge variant="secondary">

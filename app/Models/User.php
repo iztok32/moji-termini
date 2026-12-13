@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -75,6 +76,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
             ->as('membership')
             ->withPivot(['role_id', 'is_active', 'joined_at'])
             ->withTimestamps();
+    }
+
+    /**
+     * Rezervacije, ki jih je uporabnik oddal kot stranka (v vseh podjetjih).
+     *
+     * @return HasMany<Booking, $this>
+     */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class)->withoutGlobalScope('company');
     }
 
     /**

@@ -9,6 +9,7 @@ use App\Models\Invitation;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\CompanyInvitation;
+use App\Services\Audit;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\Notification;
@@ -195,5 +196,31 @@ class AuditLogTest extends TestCase
                 ->has('logs.data', 1)
                 ->where('logs.data.0.company.name', 'Drugo')
                 ->where('company.name', 'Drugo'));
+    }
+
+    public function test_platform_log_filters_platform_events_groups_and_dates(): void
+    {
+        $admin = User::factory()->superadmin()->create();
+        Audit::record('plan.created', null, 'Ustvarjen paket Začetni.');
+        $this->actingAs($this->owner)->post(route('company.roles.store'), ['name' => 'B', 'permissions' => []]);
+        AuditLog::query()->where('action', 'role.created')->update(['created_at' => '2026-01-05 10:00:00']);
+
+        // dogodki brez podjetja (paket) in skupina paketov
+        $this->actingAs($admin)->get(route('platform.audit.index', ['company' => 'none']))
+            ->assertInertia(fn ($page) => $page
+                ->where('logs.data.0.action', 'plan.created')
+                ->where('filters.company', 'none')
+                ->where('company', null)
+                ->has('companies'));
+        $this->actingAs($admin)->get(route('platform.audit.index', ['group' => 'plan']))
+            ->assertInertia(fn ($page) => $page->has('logs.data', 1)->where('filters.group', 'plan'));
+
+        // obdobje
+        $this->actingAs($admin)->get(route('platform.audit.index', ['to' => '2026-01-31']))
+            ->assertInertia(fn ($page) => $page->has('logs.data', 1)->where('logs.data.0.action', 'role.created'));
+
+        // na strani podjetja skupine paketov ni
+        $this->actingAs($this->owner)->get(route('company.audit.index', ['group' => 'plan']))
+            ->assertInertia(fn ($page) => $page->where('filters.group', '')->where('groups', fn ($groups) => ! collect($groups)->contains('value', 'plan')));
     }
 }

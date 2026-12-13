@@ -98,6 +98,24 @@ class Company extends Model
     }
 
     /**
+     * Ponudba podjetja (brez scope-a aktivnega podjetja, izbrisane izločene).
+     *
+     * @return HasMany<ResourceType, $this>
+     */
+    public function resourceTypes(): HasMany
+    {
+        return $this->hasMany(ResourceType::class)->withoutGlobalScope('company');
+    }
+
+    /**
+     * @return HasMany<Booking, $this>
+     */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class)->withoutGlobalScope('company');
+    }
+
+    /**
      * @return HasMany<CompanyModule, $this>
      */
     public function moduleOverrides(): HasMany

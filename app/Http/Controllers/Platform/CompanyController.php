@@ -27,16 +27,61 @@ use Inertia\Response;
  */
 class CompanyController extends Controller
 {
+    /** Stolpci, po katerih se seznam lahko razvrsti (parameter sort). */
+    private const SORTS = ['name', 'plan', 'members', 'offers', 'bookings', 'created'];
+
     public function index(Request $request): Response
     {
-        $search = trim($request->string('q')->toString());
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'plan' => ['nullable', 'string', 'max:50'],
+            'status' => ['nullable', Rule::in(['active', 'inactive'])],
+            'owner' => ['nullable', Rule::in(['with', 'without'])],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d'],
+            'sort' => ['nullable', Rule::in(self::SORTS)],
+            'dir' => ['nullable', Rule::in(['asc', 'desc'])],
+        ]);
+
+        $search = mb_strtolower(trim((string) ($filters['q'] ?? '')));
+        $sort = $filters['sort'] ?? 'name';
+        $dir = $filters['dir'] ?? ($sort === 'name' || $sort === 'plan' ? 'asc' : 'desc');
+
+        // aktiven član z vlogo lastnika
+        $hasOwner = fn ($q) => $q->where('company_user.is_active', true)
+            ->whereIn('company_user.role_id', Role::withoutGlobalScopes()->where('type', RoleType::Owner->value)->select('id'));
 
         $companies = Company::query()
+            ->select('companies.*')
+            // iskanje po imenu, naslovu ter imenu ali e-naslovu člana
             ->when($search !== '', fn ($query) => $query->where(fn ($q) => $q
-                ->whereRaw('lower(name) like ?', ['%'.mb_strtolower($search).'%'])
-                ->orWhere('slug', 'like', '%'.mb_strtolower($search).'%')))
-            ->withCount(['members as active_members_count' => fn ($q) => $q->where('company_user.is_active', true)])
-            ->orderBy('name')
+                ->whereRaw('lower(companies.name) like ?', ['%'.$search.'%'])
+                ->orWhere('companies.slug', 'like', '%'.$search.'%')
+                ->orWhereHas('members', fn ($m) => $m
+                    ->whereRaw('lower(users.name) like ?', ['%'.$search.'%'])
+                    ->orWhereRaw('lower(users.email) like ?', ['%'.$search.'%']))))
+            ->when($filters['plan'] ?? null, fn ($q, $plan) => $q->whereHas('plan', fn ($p) => $p->where('key', $plan)))
+            ->when($filters['status'] ?? null, fn ($q, $status) => $q->where('companies.is_active', $status === 'active'))
+            ->when(($filters['owner'] ?? null) === 'with', fn ($q) => $q->whereHas('members', $hasOwner))
+            ->when(($filters['owner'] ?? null) === 'without', fn ($q) => $q->whereDoesntHave('members', $hasOwner))
+            ->when($filters['from'] ?? null, fn ($q, $from) => $q->whereDate('companies.created_at', '>=', $from))
+            ->when($filters['to'] ?? null, fn ($q, $to) => $q->whereDate('companies.created_at', '<=', $to))
+            ->withCount([
+                'members as active_members_count' => fn ($q) => $q->where('company_user.is_active', true),
+                'resourceTypes as offers_count',
+                'bookings',
+            ])
+            ->when($sort === 'plan', fn ($q) => $q
+                ->join('plans', 'plans.id', '=', 'companies.plan_id')
+                ->orderBy('plans.sort_order', $dir))
+            ->when($sort !== 'plan', fn ($q) => $q->orderBy(match ($sort) {
+                'members' => 'active_members_count',
+                'offers' => 'offers_count',
+                'bookings' => 'bookings_count',
+                'created' => 'companies.created_at',
+                default => 'companies.name',
+            }, $dir))
+            ->orderBy('companies.name')
             ->paginate(25)
             ->withQueryString();
 
@@ -50,10 +95,21 @@ class CompanyController extends Controller
                 'plan' => $company->plan->key,
                 'is_active' => $company->is_active,
                 'members_count' => (int) $company->getAttribute('active_members_count'),
+                'offers_count' => (int) $company->getAttribute('offers_count'),
+                'bookings_count' => (int) $company->getAttribute('bookings_count'),
                 'owners' => $owners[$company->id] ?? [],
                 'created_at' => $company->created_at?->format('Y-m-d'),
             ]),
-            'filters' => ['q' => $search],
+            'filters' => [
+                'q' => trim((string) ($filters['q'] ?? '')),
+                'plan' => $filters['plan'] ?? '',
+                'status' => $filters['status'] ?? '',
+                'owner' => $filters['owner'] ?? '',
+                'from' => $filters['from'] ?? '',
+                'to' => $filters['to'] ?? '',
+                'sort' => $sort,
+                'dir' => $dir,
+            ],
             'plans' => self::plans(),
         ]);
     }

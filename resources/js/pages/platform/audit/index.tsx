@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import CompanyController from '@/actions/App/Http/Controllers/Platform/CompanyController';
 import { AuditLogList } from '@/components/audit-log-list';
 import type { AuditLogProps } from '@/components/audit-log-list';
@@ -8,13 +8,10 @@ import { t, lt } from '@/lib/i18n';
 
 type Props = AuditLogProps & {
     company: { id: number; name: string } | null;
+    companies: { value: string; label: string }[];
 };
 
-export default function PlatformAudit({ company, ...props }: Props) {
-    const url = auditIndex(
-        company ? { query: { company: company.id } } : undefined,
-    ).url;
-
+export default function PlatformAudit({ company, companies, ...props }: Props) {
     return (
         <>
             <Head title={t('Dnevnik sprememb')} />
@@ -32,17 +29,12 @@ export default function PlatformAudit({ company, ...props }: Props) {
                         'Spremembe vlog, pravic, zaposlenih, podjetij in superadminov na celotni platformi.',
                     )}
                 />
-                {company && (
-                    <Link
-                        href={auditIndex()}
-                        className="text-sm hover:underline"
-                    >
-                        {t('← Vsa podjetja')}
-                    </Link>
-                )}
                 <AuditLogList
+                    // ob menjavi podjetja v naslovu se filtri nastavijo na novo
+                    key={company?.id ?? 'all'}
                     {...props}
-                    url={url}
+                    url={auditIndex().url}
+                    companies={companies}
                     companyLink={(id) => CompanyController.edit(id).url}
                 />
             </div>
