@@ -1,5 +1,5 @@
 import { Form, router } from '@inertiajs/react';
-import { MoreHorizontal, UserPlus } from 'lucide-react';
+import { Eye, MoreHorizontal, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import CompanyMemberController from '@/actions/App/Http/Controllers/Platform/CompanyMemberController';
@@ -41,6 +41,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { firstError, formatDate } from '@/lib/format';
+import { impersonate } from '@/lib/impersonate';
 import { t } from '@/lib/i18n';
 
 export type PlatformMember = {
@@ -50,6 +51,7 @@ export type PlatformMember = {
     role: string;
     role_id: number;
     is_owner: boolean;
+    is_superadmin: boolean;
     is_active: boolean;
     joined_at: string | null;
 };
@@ -76,11 +78,13 @@ const options = {
  */
 export default function CompanyMembers({
     companyId,
+    companyName,
     members,
     invitations,
     roles,
 }: {
     companyId: number;
+    companyName: string;
     members: PlatformMember[];
     invitations: PlatformInvitation[];
     roles: Role[];
@@ -233,6 +237,25 @@ export default function CompanyMembers({
                                         </Button>
                                     </DropdownMenuTrigger>
                                     <DropdownMenuContent align="end">
+                                        {!member.is_superadmin && (
+                                            <DropdownMenuItem
+                                                onSelect={() =>
+                                                    impersonate({
+                                                        id: member.user_id,
+                                                        name: member.name,
+                                                        email: member.email,
+                                                        role: member.role,
+                                                        company: {
+                                                            id: companyId,
+                                                            name: companyName,
+                                                        },
+                                                    })
+                                                }
+                                            >
+                                                <Eye />
+                                                {t('Prevzemi pogled')}
+                                            </DropdownMenuItem>
+                                        )}
                                         <DropdownMenuItem
                                             onSelect={() =>
                                                 update(member, {

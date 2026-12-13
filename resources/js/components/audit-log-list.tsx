@@ -276,7 +276,7 @@ export function AuditLogList({
                             <div className="w-36 shrink-0 text-xs text-muted-foreground">
                                 {formatDate(log.created_at)}{' '}
                                 {log.created_at.slice(11, 16)}
-                                <div>{log.user_name ?? 'sistem'}</div>
+                                <div>{log.user_name ?? t('sistem')}</div>
                             </div>
                             <div className="min-w-0 flex-1 text-sm">
                                 {log.company && companyLink && (

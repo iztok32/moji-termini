@@ -4,6 +4,7 @@ use App\Http\Middleware\EnsureCompanySelected;
 use App\Http\Middleware\EnsureSuperadmin;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RestrictImpersonation;
 use App\Http\Middleware\SetLocale;
 use App\Services\Booking\BookingException;
 use Illuminate\Foundation\Application;
@@ -31,6 +32,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: ['appearance', 'color_theme', 'sidebar_state']);
 
         $middleware->web(append: [
+            RestrictImpersonation::class,
             SetLocale::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,

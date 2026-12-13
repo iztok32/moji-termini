@@ -25,12 +25,18 @@ final class Audit
         array $changes = [],
         ?User $actor = null,
     ): AuditLog {
-        $actor ??= Auth::user() instanceof User ? Auth::user() : null;
+        $impersonator = null;
+
+        if ($actor === null) {
+            $actor = Auth::user() instanceof User ? Auth::user() : null;
+            // Med prevzemom pogleda je ob uporabniku zapisan še superadmin, ki je dejanje izvedel
+            $impersonator = $actor ? Impersonation::impersonator() : null;
+        }
 
         return AuditLog::create([
             'company_id' => $company?->id,
             'user_id' => $actor?->id,
-            'user_name' => $actor?->name,
+            'user_name' => $impersonator ? "{$impersonator->name} → {$actor->name}" : $actor?->name,
             'action' => $action,
             'subject_type' => $subject ? Str::snake(class_basename($subject)) : null,
             'subject_id' => $subject?->getKey(),

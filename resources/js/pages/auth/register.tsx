@@ -1,6 +1,7 @@
 import { Form, Head } from '@inertiajs/react';
 import { Mail, User, UserPlus } from 'lucide-react';
 import InputError from '@/components/input-error';
+import SocialLogin from '@/components/public/social-login';
 import {
     IconInput,
     PasswordInput,
@@ -20,6 +21,7 @@ export default function Register({ passwordRules }: Props) {
     return (
         <>
             <Head title={t('Registracija')} />
+            <SocialLogin separator={t('ali z e-pošto')} />
             <Form
                 {...store.form()}
                 resetOnSuccess={['password', 'password_confirmation']}

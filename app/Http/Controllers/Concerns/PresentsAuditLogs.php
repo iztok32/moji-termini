@@ -23,7 +23,7 @@ trait PresentsAuditLogs
             'member' => __('Zaposleni'),
             'invitation' => __('Vabila'),
             'company' => __('Podjetje'),
-            'superadmin' => __('Vstopi superadmina'),
+            'superadmin' => __('Vstopi in prevzemi pogleda'),
             ...($platform ? ['plan' => __('Paketi'), 'user' => __('Superadmini')] : []),
         ];
     }

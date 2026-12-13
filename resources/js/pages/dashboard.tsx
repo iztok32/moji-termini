@@ -1,7 +1,9 @@
-import { Head, usePage } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import { Building2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { PlaceholderPattern } from '@/components/ui/placeholder-pattern';
 import { dashboard } from '@/routes';
+import { dashboard as platformDashboard } from '@/routes/platform';
 import { t, lt } from '@/lib/i18n';
 
 export default function Dashboard() {
@@ -28,6 +30,13 @@ export default function Dashboard() {
                                       'Ko vas podjetje doda med zaposlene, se bo tukaj prikazalo njegovo delo.',
                                   )}
                         </p>
+                        {auth.user.is_superadmin && (
+                            <Button asChild>
+                                <Link href={platformDashboard()}>
+                                    {t('Pregled platforme')}
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 ) : (
                     <>

@@ -20,6 +20,9 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
 - Paketi so v tabeli `plans` (model `Plan`, ključ `key` je stalen): cena v centih, ugodnosti, moduli
   (`modules`) in omejitve (`max_members`, `max_offers`; null = neomejeno). Ureja jih superadmin v
   Platformi → Paketi; javni aktivni paketi so v ceniku na domači strani.
+- Prijava z enotnim računom (Google, Facebook) teče prek Socialite (`SocialLoginController`, `App\Services\SocialLogin`,
+  tabela `social_accounts`). Ponudnik je na voljo, ko ima v .env `*_CLIENT_ID` in `*_CLIENT_SECRET`
+  (`App\Support\SocialProviders`). Obstoječ uporabnik z istim e-naslovom se samodejno poveže; 2FA velja tudi tu.
 - Podatki podjetij so ločeni: vsaka poizvedba po podatkih podjetja mora biti omejena na aktivno podjetje
   (modeli podjetja uporabljajo trait `BelongsToCompany`).
 - Vloge in pravice: zasnova je v `docs/zasnova/vloge-in-pravice.md`. Moduli in pravice (`modul.akcija`)

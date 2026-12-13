@@ -4,6 +4,8 @@ import ProfileController from '@/actions/App/Http/Controllers/Settings/ProfileCo
 import DeleteUser from '@/components/delete-user';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import LinkedAccounts from '@/components/linked-accounts';
+import type { LinkedAccount } from '@/components/linked-accounts';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -19,9 +21,11 @@ type PageProps = {
 export default function Profile({
     mustVerifyEmail,
     status,
+    socialAccounts,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
+    socialAccounts: LinkedAccount[];
 }) {
     const { auth } = usePage<PageProps>().props;
 
@@ -129,6 +133,8 @@ export default function Profile({
                     )}
                 </Form>
             </div>
+
+            <LinkedAccounts accounts={socialAccounts} />
 
             <DeleteUser />
         </>

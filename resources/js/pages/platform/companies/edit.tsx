@@ -3,6 +3,7 @@ import { History, LogIn } from 'lucide-react';
 import CompanyController from '@/actions/App/Http/Controllers/Platform/CompanyController';
 import Heading from '@/components/heading';
 import InputError from '@/components/input-error';
+import CompanyImpersonateMenu from '@/components/platform/company-impersonate-menu';
 import CompanyMembers from '@/components/platform/company-members';
 import type {
     PlatformInvitation,
@@ -84,7 +85,12 @@ export default function EditCompany({
                             },
                         )}
                     />
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap justify-end gap-2">
+                        <CompanyImpersonateMenu
+                            companyId={company.id}
+                            companyName={company.name}
+                            withLabel
+                        />
                         <Button variant="outline" asChild>
                             <Link
                                 href={auditIndex({
@@ -112,6 +118,7 @@ export default function EditCompany({
 
                 <CompanyMembers
                     companyId={company.id}
+                    companyName={company.name}
                     members={members}
                     invitations={invitations}
                     roles={roles}

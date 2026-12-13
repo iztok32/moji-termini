@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { Search, X } from 'lucide-react';
+import { Eye, Search, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
@@ -23,6 +23,7 @@ import {
     TableRow,
 } from '@/components/ui/table';
 import { firstError, formatDate } from '@/lib/format';
+import { impersonate } from '@/lib/impersonate';
 import { index as usersIndex } from '@/routes/platform/users';
 import { plural } from '@/lib/dates';
 import { t, lt, useLocale } from '@/lib/i18n';
@@ -311,13 +312,18 @@ export default function Users({ users, filters, companies }: Props) {
                             <TableHead className="text-right">
                                 {t('Superadmin')}
                             </TableHead>
+                            <TableHead className="w-12">
+                                <span className="sr-only">
+                                    {t('Prevzemi pogled')}
+                                </span>
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {users.data.length === 0 && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={6}
+                                    colSpan={7}
                                     className="py-6 text-center text-muted-foreground"
                                 >
                                     {t('Ni uporabnikov.')}
@@ -395,6 +401,22 @@ export default function Users({ users, filters, companies }: Props) {
                                             {user.is_superadmin
                                                 ? t('Da')
                                                 : t('Ne')}
+                                        </Button>
+                                    )}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    {!user.is_superadmin && (
+                                        <Button
+                                            variant="ghost"
+                                            size="icon"
+                                            title={t('Prevzemi pogled')}
+                                            aria-label={t(
+                                                'Prevzemi pogled: :name',
+                                                { name: user.name },
+                                            )}
+                                            onClick={() => impersonate(user)}
+                                        >
+                                            <Eye />
                                         </Button>
                                     )}
                                 </TableCell>

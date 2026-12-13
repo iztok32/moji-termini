@@ -1,6 +1,7 @@
 import { Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
+import ImpersonationBanner from '@/components/impersonation-banner';
 import PreferenceControls from '@/components/preference-controls';
 import { Button } from '@/components/ui/button';
 import { home, login, myBookings, register } from '@/routes';
@@ -69,6 +70,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
                     {t('Moji termini')}
                 </Link>
             </footer>
+            <ImpersonationBanner />
         </div>
     );
 }

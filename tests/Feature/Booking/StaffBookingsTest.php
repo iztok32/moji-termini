@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\Resource;
 use App\Models\ResourceType;
 use App\Models\Service;
+use App\Models\Timeslot;
 use App\Models\User;
 use App\Services\Booking\BookingService;
 use App\Support\BookingPresets;
@@ -227,6 +228,64 @@ class StaffBookingsTest extends TestCase
 
         $this->actingAs($this->owner)->get(route('company.bookings.calendar', ['view' => 'timeline', 'date' => '2027-03-10']))
             ->assertInertia(fn ($page) => $page->where('to', '2027-03-23')->has('bookings', 0));
+    }
+
+    public function test_calendar_day_and_month_views_show_resource_occupancy(): void
+    {
+        $this->book('Maja', '10:00');
+        // Izvedena rezervacija je še vedno v koledarju in šteje v zasedenost
+        $this->book('Maja', '11:00')->forceFill(['status' => BookingStatus::Completed])->save();
+        $closure = new Closure(['resource_id' => $this->resource('Tina')->id, 'resource_type_id' => $this->salon->id, 'starts_at' => '2027-03-03 12:00', 'ends_at' => '2027-03-03 16:00']);
+        $closure->company_id = $this->company->id;
+        $closure->save();
+        $maja = $this->resource('Maja')->id;
+        $tina = $this->resource('Tina')->id;
+
+        // Sreda 8–16: Maja 2 × 30 min od 480, Tina 4 ure zaprta
+        $this->actingAs($this->owner)->get(route('company.bookings.calendar', ['view' => 'day', 'date' => '2027-03-03']))
+            ->assertInertia(fn ($page) => $page
+                ->where('from', '2027-03-03')
+                ->where('to', '2027-03-03')
+                ->has('bookings', 2)
+                ->where('resources.0.windows', [['08:00', '16:00']])
+                ->where('occupancy.2027-03-03', [
+                    ['key' => 'r'.$maja, 'resource_id' => $maja, 'type_id' => null, 'count' => 2, 'booked' => 60, 'open' => 480],
+                    ['key' => 'r'.$tina, 'resource_id' => $tina, 'type_id' => null, 'count' => 0, 'booked' => 0, 'open' => 240],
+                ]));
+
+        // Mesec: celi tedni od ponedeljka 1. 3. do nedelje 4. 4.; nedelja je zaprta
+        $this->actingAs($this->owner)->get(route('company.bookings.calendar', ['view' => 'month', 'date' => '2027-03-17']))
+            ->assertInertia(fn ($page) => $page
+                ->where('from', '2027-03-01')
+                ->where('to', '2027-04-04')
+                ->has('occupancy', 35)
+                ->where('occupancy.2027-03-07.0.open', 0)
+                ->where('occupancy.2027-03-03.0.booked', 60));
+    }
+
+    public function test_calendar_day_view_shows_timeslot_sessions_with_seats(): void
+    {
+        $classes = BookingPresets::apply($this->company, 'group_classes');
+        $pilates = Timeslot::query()->where('resource_type_id', $classes->id)->where('name', 'Pilates')->firstOrFail();
+        app(BookingService::class)->create($classes, [
+            'timeslot_id' => $pilates->id,
+            'date' => '2027-03-02',
+            'quantity' => 2,
+            'customer_name' => 'Ana Novak',
+            'customer_email' => 'ana@example.test',
+        ], $this->owner);
+
+        // Torek: Pilates 19–20 z 2 od 10 mest; jutranje joge ob torkih ni
+        $this->actingAs($this->owner)->get(route('company.bookings.calendar', ['view' => 'day', 'date' => '2027-03-02', 'type' => $classes->id]))
+            ->assertInertia(fn ($page) => $page
+                ->has('sessions', 1)
+                ->where('sessions.0.name', 'Pilates')
+                ->where('sessions.0.starts_at', '2027-03-02T19:00')
+                ->where('sessions.0.booked', 2)
+                ->where('sessions.0.capacity', 10)
+                ->where('occupancy.2027-03-02', [
+                    ['key' => 't'.$classes->id, 'resource_id' => null, 'type_id' => $classes->id, 'count' => 1, 'booked' => 2, 'open' => 10],
+                ]));
     }
 
     public function test_closure_can_cancel_affected_bookings(): void

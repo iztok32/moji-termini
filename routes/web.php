@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AcceptInvitationController;
+use App\Http\Controllers\Auth\SocialLoginController;
 use App\Http\Controllers\Company\AuditLogController as CompanyAuditLogController;
 use App\Http\Controllers\Company\BookingController;
 use App\Http\Controllers\Company\CalendarController;
@@ -14,10 +15,12 @@ use App\Http\Controllers\Company\ServiceController;
 use App\Http\Controllers\Company\TimeslotController;
 use App\Http\Controllers\Company\WorkingHoursController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Platform\AuditLogController as PlatformAuditLogController;
 use App\Http\Controllers\Platform\CompanyController as PlatformCompanyController;
 use App\Http\Controllers\Platform\CompanyMemberController as PlatformCompanyMemberController;
+use App\Http\Controllers\Platform\DashboardController as PlatformDashboardController;
 use App\Http\Controllers\Platform\ModuleController as PlatformModuleController;
 use App\Http\Controllers\Platform\PlanController as PlatformPlanController;
 use App\Http\Controllers\Platform\UserController as PlatformUserController;
@@ -32,6 +35,15 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Izbira jezika vmesnika (tudi za goste)
 Route::post('locale', LocaleController::class)->name('locale.update');
+
+// Prijava in registracija z enotnim računom (Google, Facebook); prijavljen uporabnik z njo poveže račun
+Route::middleware('throttle:20,1')->where(['provider' => 'google|facebook'])->group(function () {
+    Route::get('auth/{provider}/redirect', [SocialLoginController::class, 'redirect'])->name('social.redirect');
+    Route::get('auth/{provider}/callback', [SocialLoginController::class, 'callback'])->name('social.callback');
+});
+
+// Konec prevzema pogleda (prijavljen je prevzeti uporabnik, zato ne pod platformo)
+Route::post('impersonation/leave', [ImpersonationController::class, 'stop'])->middleware('auth')->name('impersonation.leave');
 
 // Vabilo v podjetje: stran je javna, sprejem zahteva prijavo s potrjenim e-naslovom vabila
 Route::get('invitations/{token}', [AcceptInvitationController::class, 'show'])->name('invitations.show');
@@ -103,6 +115,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Administracija platforme (samo superadmin)
 Route::middleware(['auth', 'verified', 'superadmin'])->prefix('platform')->name('platform.')->group(function () {
+    Route::get('/', PlatformDashboardController::class)->name('dashboard');
     Route::get('companies', [PlatformCompanyController::class, 'index'])->name('companies.index');
     Route::post('companies', [PlatformCompanyController::class, 'store'])->name('companies.store');
     Route::get('companies/{company}', [PlatformCompanyController::class, 'edit'])->name('companies.edit');
@@ -116,6 +129,8 @@ Route::middleware(['auth', 'verified', 'superadmin'])->prefix('platform')->name(
 
     Route::get('users', [PlatformUserController::class, 'index'])->name('users.index');
     Route::patch('users/{user}', [PlatformUserController::class, 'update'])->name('users.update');
+    Route::get('companies/{company}/impersonation-targets', [ImpersonationController::class, 'targets'])->name('companies.impersonation-targets');
+    Route::post('users/{user}/impersonate', [ImpersonationController::class, 'start'])->name('users.impersonate');
 
     Route::get('plans', [PlatformPlanController::class, 'index'])->name('plans.index');
     Route::get('plans/create', [PlatformPlanController::class, 'create'])->name('plans.create');

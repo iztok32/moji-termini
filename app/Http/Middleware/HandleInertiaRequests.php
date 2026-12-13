@@ -6,6 +6,8 @@ use App\Authorization\CompanyContextResolver;
 use App\Authorization\NavigationBuilder;
 use App\Models\Company;
 use App\Models\User;
+use App\Services\Impersonation;
+use App\Support\SocialProviders;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -52,6 +54,13 @@ class HandleInertiaRequests extends Middleware
                 'companies' => [],
                 'permissions' => [],
             ],
+            // Prevzem pogleda: ime superadmina za pasico z gumbom za vrnitev
+            'impersonator' => fn () => ($admin = Impersonation::impersonator()) ? ['name' => $admin->name] : null,
+            // Ponudniki prijave z enotnim računom, ki imajo vpisane ključe
+            'socialProviders' => fn () => array_map(
+                fn (string $key) => ['key' => $key, 'label' => SocialProviders::label($key)],
+                SocialProviders::enabled(),
+            ),
             'navigation' => fn () => $user instanceof User ? app(NavigationBuilder::class)->forUser($user) : [],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

@@ -1,56 +1,58 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { ChevronLeft, ChevronRight, List } from 'lucide-react';
+import DayView from '@/components/calendar/day-view';
+import MonthView from '@/components/calendar/month-view';
+import type {
+    CalendarClosure,
+    CalendarProps as Props,
+    CalendarView,
+} from '@/components/calendar/types';
+import { bookingColor as color, isDone } from '@/components/calendar/types';
 import Heading from '@/components/heading';
 import { selectClass } from '@/components/offer/form';
 import { Button } from '@/components/ui/button';
 import {
     addDays,
     formatDate,
+    formatLongDate,
+    formatMonth,
     formatTime,
     parseDate,
     toIsoDate,
 } from '@/lib/dates';
 import { cn } from '@/lib/utils';
 import { calendar, index, show } from '@/routes/company/bookings';
-import type { Booking } from '@/types/booking';
 import { t, lt } from '@/lib/i18n';
-
-type CalendarClosure = {
-    id: number;
-    starts_at: string;
-    ends_at: string;
-    reason: string | null;
-    resource_type_id: number | null;
-    resource_id: number | null;
-    scope: string;
-};
-
-type CalendarResource = {
-    id: number;
-    name: string;
-    color: string | null;
-    type_id: number;
-    type: string | null;
-};
-
-type Props = {
-    view: 'week' | 'timeline';
-    from: string;
-    to: string;
-    date: string;
-    type_id: number | null;
-    types: { id: number; name: string; color: string | null }[];
-    bookings: Booking[];
-    resources: CalendarResource[];
-    closures: CalendarClosure[];
-};
 
 const TIMELINE_DAYS = 14;
 
-/** Koledar: tedenski pregled po dnevih ali časovnica po virih (14 dni). */
+const VIEWS: { value: CalendarView; label: string }[] = [
+    { value: 'day', label: lt('Dan') },
+    { value: 'week', label: lt('Teden') },
+    { value: 'month', label: lt('Mesec') },
+    { value: 'timeline', label: lt('Po virih') },
+];
+
+function capitalize(text: string): string {
+    return text.charAt(0).toLocaleUpperCase() + text.slice(1);
+}
+
+/** Datum sosednjega obdobja (nazaj -1, naprej +1). */
+function shift(view: CalendarView, from: string, date: string, dir: 1 | -1) {
+    if (view === 'month') {
+        const d = parseDate(date);
+
+        return toIsoDate(new Date(d.getFullYear(), d.getMonth() + dir, 1));
+    }
+
+    const step = view === 'day' ? 1 : view === 'week' ? 7 : TIMELINE_DAYS;
+
+    return toIsoDate(addDays(parseDate(from), dir * step));
+}
+
+/** Koledar: dan po virih, teden po dnevih, mesec z zasedenostjo ali časovnica po virih (14 dni). */
 export default function BookingsCalendar(props: Props) {
     const { view, from, date, type_id, types } = props;
-    const step = view === 'week' ? 7 : TIMELINE_DAYS;
 
     const go = (
         params: Partial<{ view: string; date: string; type: number | null }>,
@@ -74,24 +76,25 @@ export default function BookingsCalendar(props: Props) {
                     <Heading
                         title={t('Koledar')}
                         description={t(
-                            'Aktivne rezervacije (čakajoče in potrjene) in zaprtja.',
+                            'Rezervacije (čakajoče, potrjene in izvedene), zasedenost virov in zaprtja.',
                         )}
                     />
                     <div className="flex gap-2">
                         <div className="flex rounded-md border p-0.5">
-                            {(['week', 'timeline'] as const).map((v) => (
+                            {VIEWS.map((v) => (
                                 <button
-                                    key={v}
+                                    key={v.value}
                                     type="button"
-                                    onClick={() => go({ view: v })}
+                                    onClick={() => go({ view: v.value })}
+                                    aria-pressed={v.value === view}
                                     className={cn(
                                         'rounded px-3 py-1 text-sm',
-                                        v === view
+                                        v.value === view
                                             ? 'bg-primary text-primary-foreground'
                                             : 'hover:bg-accent',
                                     )}
                                 >
-                                    {v === 'week' ? t('Teden') : t('Po virih')}
+                                    {t(v.label)}
                                 </button>
                             ))}
                         </div>
@@ -109,11 +112,7 @@ export default function BookingsCalendar(props: Props) {
                         variant="outline"
                         size="icon"
                         onClick={() =>
-                            go({
-                                date: toIsoDate(
-                                    addDays(parseDate(from), -step),
-                                ),
-                            })
+                            go({ date: shift(view, from, date, -1) })
                         }
                         aria-label={t('Nazaj')}
                     >
@@ -128,17 +127,17 @@ export default function BookingsCalendar(props: Props) {
                     <Button
                         variant="outline"
                         size="icon"
-                        onClick={() =>
-                            go({
-                                date: toIsoDate(addDays(parseDate(from), step)),
-                            })
-                        }
+                        onClick={() => go({ date: shift(view, from, date, 1) })}
                         aria-label={t('Naprej')}
                     >
                         <ChevronRight className="size-4" />
                     </Button>
                     <span className="px-2 text-sm font-medium">
-                        {formatDate(props.from)} – {formatDate(props.to)}
+                        {view === 'day'
+                            ? formatLongDate(date)
+                            : view === 'month'
+                              ? capitalize(formatMonth(parseDate(date)))
+                              : `${formatDate(props.from)} – ${formatDate(props.to)}`}
                     </span>
                     <select
                         className={cn(selectClass, 'ml-auto w-auto')}
@@ -161,11 +160,20 @@ export default function BookingsCalendar(props: Props) {
                     </select>
                 </div>
 
-                {view === 'week' ? (
-                    <WeekView {...props} />
-                ) : (
-                    <TimelineView {...props} />
+                {view === 'day' && <DayView {...props} />}
+                {view === 'week' && (
+                    <WeekView
+                        {...props}
+                        onOpenDay={(day) => go({ view: 'day', date: day })}
+                    />
                 )}
+                {view === 'month' && (
+                    <MonthView
+                        {...props}
+                        onOpenDay={(day) => go({ view: 'day', date: day })}
+                    />
+                )}
+                {view === 'timeline' && <TimelineView {...props} />}
             </div>
         </>
     );
@@ -178,11 +186,12 @@ BookingsCalendar.layout = {
     ],
 };
 
-function color(b: Booking): string {
-    return b.resource?.color ?? b.type?.color ?? '#3b5bdb';
-}
-
-function WeekView({ from, bookings, closures }: Props) {
+function WeekView({
+    from,
+    bookings,
+    closures,
+    onOpenDay,
+}: Props & { onOpenDay: (day: string) => void }) {
     const days = Array.from({ length: 7 }, (_, i) =>
         toIsoDate(addDays(parseDate(from), i)),
     );
@@ -216,9 +225,11 @@ function WeekView({ from, bookings, closures }: Props) {
                             day === todayIso && 'border-primary',
                         )}
                     >
-                        <p
+                        <button
+                            type="button"
+                            onClick={() => onOpenDay(day)}
                             className={cn(
-                                'mb-2 text-xs font-semibold',
+                                'mb-2 block text-xs font-semibold hover:underline',
                                 day === todayIso
                                     ? 'text-primary'
                                     : 'text-muted-foreground',
@@ -230,7 +241,7 @@ function WeekView({ from, bookings, closures }: Props) {
                                 month: 'numeric',
                                 year: undefined,
                             })}
-                        </p>
+                        </button>
                         <div className="space-y-1.5">
                             {closed.map((c) => (
                                 <p
@@ -252,6 +263,7 @@ function WeekView({ from, bookings, closures }: Props) {
                                         href={show(b.reference)}
                                         className={cn(
                                             'block rounded border-l-4 bg-muted/50 px-1.5 py-1 text-xs hover:bg-accent',
+                                            isDone(b) && 'opacity-60',
                                             b.status === 'pending' &&
                                                 'border-dashed',
                                         )}
@@ -417,6 +429,7 @@ function TimelineView({ from, bookings, resources, closures }: Props) {
                                         title={`${b.customer_name} · ${b.title}`}
                                         className={cn(
                                             'absolute inset-y-2 truncate overflow-hidden rounded px-1.5 text-[11px] leading-8 text-white shadow-sm hover:brightness-110',
+                                            isDone(b) && 'opacity-60',
                                             b.status === 'pending' &&
                                                 'opacity-70 ring-2 ring-amber-400',
                                         )}

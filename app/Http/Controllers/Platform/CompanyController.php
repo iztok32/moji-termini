@@ -197,6 +197,7 @@ class CompanyController extends Controller
                 'role' => $m->role->name,
                 'role_id' => $m->role_id,
                 'is_owner' => $m->role->isOwner(),
+                'is_superadmin' => $m->user->is_superadmin,
                 'is_active' => $m->is_active,
                 'joined_at' => $m->joined_at?->format('Y-m-d'),
             ]),

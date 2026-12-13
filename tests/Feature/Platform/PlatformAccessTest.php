@@ -76,7 +76,8 @@ class PlatformAccessTest extends TestCase
         $this->actingAs(User::factory()->superadmin()->create())->get(route('dashboard'))
             ->assertInertia(fn ($page) => $page
                 ->where('navigation.1.label', 'Platforma')
-                ->where('navigation.1.items.0.title', 'Podjetja')
-                ->where('navigation.1.items.2.title', 'Paketi'));
+                ->where('navigation.1.items.0.title', 'Pregled')
+                ->where('navigation.1.items.1.title', 'Podjetja')
+                ->where('navigation.1.items.3.title', 'Paketi'));
     }
 }

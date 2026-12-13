@@ -92,6 +92,7 @@ return [
 
     // Meni platforme (samo superadmin)
     'platform_nav' => [
+        ['label' => 'Pregled', 'route' => 'platform.dashboard', 'icon' => 'gauge'],
         ['label' => 'Podjetja', 'route' => 'platform.companies.index', 'icon' => 'building'],
         ['label' => 'Uporabniki', 'route' => 'platform.users.index', 'icon' => 'users'],
         ['label' => 'Paketi', 'route' => 'platform.plans.index', 'icon' => 'package'],

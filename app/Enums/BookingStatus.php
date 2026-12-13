@@ -14,6 +14,9 @@ enum BookingStatus: string
     // Statusi, pri katerih rezervacija zaseda vir
     public const ACTIVE = ['pending', 'confirmed'];
 
+    // Statusi, ki so v koledarju (in pri zasedenosti) zasedli čas: aktivne in že izvedene
+    public const OCCUPYING = ['pending', 'confirmed', 'completed', 'no_show'];
+
     public function isActive(): bool
     {
         return in_array($this->value, self::ACTIVE, true);

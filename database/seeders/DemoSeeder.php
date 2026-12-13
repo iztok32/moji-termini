@@ -490,7 +490,13 @@ class DemoSeeder extends Seeder
         // Rezervacija je bila oddana nekaj dni pred datumom
         $madeAt = $date->subDays($this->faker->numberBetween(1, min(10, $maxAhead)))->setTime($this->faker->numberBetween(7, 21), $this->faker->numberBetween(0, 59));
         if ($madeAt->isFuture()) {
-            $madeAt = now();
+            // prihodnja rezervacija: oddana v zadnjih tednih, a znotraj okna za rezervacije vnaprej
+            $daysAhead = (int) now()->startOfDay()->diffInDays($date);
+            $madeAt = now()->subDays($this->faker->numberBetween(0, max(0, min(20, $maxAhead - $daysAhead))))
+                ->setTime($this->faker->numberBetween(7, 21), $this->faker->numberBetween(0, 59));
+            if ($madeAt->isFuture()) {
+                $madeAt = now()->subMinutes($this->faker->numberBetween(5, 300));
+            }
         }
 
         Carbon::setTestNow($madeAt);

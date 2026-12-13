@@ -14,6 +14,8 @@ declare module '@inertiajs/core' {
             locale: string;
             locales: Record<string, string>;
             auth: Auth;
+            /** Superadmin, ki je prevzel pogled prijavljenega uporabnika */
+            impersonator: { name: string } | null;
             navigation: NavGroup[];
             sidebarOpen: boolean;
             [key: string]: unknown;

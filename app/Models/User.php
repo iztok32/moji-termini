@@ -57,6 +57,16 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     }
 
     /**
+     * Povezani računi pri ponudnikih prijave (Google, Facebook).
+     *
+     * @return HasMany<SocialAccount, $this>
+     */
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    /**
      * Jezik za e-pošto in obvestila (null = privzeti jezik aplikacije).
      */
     public function preferredLocale(): ?string

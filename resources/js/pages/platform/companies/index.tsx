@@ -8,6 +8,7 @@ import InputError from '@/components/input-error';
 import { Pagination } from '@/components/pagination';
 import type { Paginated } from '@/components/pagination';
 import { selectClass } from '@/components/offer/form';
+import CompanyImpersonateMenu from '@/components/platform/company-impersonate-menu';
 import { SortableHead } from '@/components/sortable-head';
 import type { SortState } from '@/components/sortable-head';
 import { Badge } from '@/components/ui/badge';
@@ -288,13 +289,18 @@ export default function Companies({ companies, filters, plans }: Props) {
                             >
                                 {t('Ustvarjeno')}
                             </SortableHead>
+                            <TableHead className="w-12">
+                                <span className="sr-only">
+                                    {t('Prevzemi pogled')}
+                                </span>
+                            </TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
                         {companies.data.length === 0 && (
                             <TableRow>
                                 <TableCell
-                                    colSpan={8}
+                                    colSpan={9}
                                     className="py-6 text-center text-muted-foreground"
                                 >
                                     {t('Ni podjetij.')}
@@ -348,6 +354,12 @@ export default function Companies({ companies, filters, plans }: Props) {
                                 </TableCell>
                                 <TableCell>
                                     {formatDate(company.created_at)}
+                                </TableCell>
+                                <TableCell className="text-right">
+                                    <CompanyImpersonateMenu
+                                        companyId={company.id}
+                                        companyName={company.name}
+                                    />
                                 </TableCell>
                             </TableRow>
                         ))}

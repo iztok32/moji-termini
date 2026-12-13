@@ -1,7 +1,8 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, usePage } from '@inertiajs/react';
 import { Mail } from 'lucide-react';
 import InputError from '@/components/input-error';
 import PasskeyVerify from '@/components/passkey-verify';
+import SocialLogin from '@/components/public/social-login';
 import {
     IconInput,
     PasswordInput,
@@ -22,6 +23,8 @@ type Props = {
 };
 
 export default function Login({ status, canResetPassword }: Props) {
+    const { socialProviders } = usePage<{ socialProviders: unknown[] }>().props;
+
     return (
         <>
             <Head title={t('Prijava')} />
@@ -29,6 +32,9 @@ export default function Login({ status, canResetPassword }: Props) {
             {status && <StatusMessage>{status}</StatusMessage>}
 
             <PasskeyVerify
+                before={
+                    socialProviders.length > 0 ? <SocialLogin /> : undefined
+                }
                 label={t('Prijava s ključem za dostop')}
                 loadingLabel={t('Preverjanje …')}
                 separator={t('ali z e-pošto')}

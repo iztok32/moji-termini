@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Models\User;
+use App\Support\SocialProviders;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,9 +21,20 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
+        /** @var User $user */
+        $user = $request->user();
+        $accounts = $user->socialAccounts()->get()->keyBy('provider');
+
         return Inertia::render('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
+            // Povezani računi pri ponudnikih prijave (samo ponudniki, ki so na voljo)
+            'socialAccounts' => array_map(fn (string $provider) => [
+                'provider' => $provider,
+                'label' => SocialProviders::label($provider),
+                'email' => $accounts->get($provider)?->email,
+                'connected' => $accounts->has($provider),
+            ], SocialProviders::enabled()),
         ]);
     }
 
