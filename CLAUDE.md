@@ -27,6 +27,10 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
   skupini `company` v `routes/web.php` in vsaka ima `->can('modul.akcija')`. Superadmin je
   `users.is_superadmin`. Testni uporabniki so v `DatabaseSeeder` (geslo `password`);
   superadmin je iz `.env` (`SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` – geslo ali bcrypt hash).
+  Obsežni lokalni testni podatki: `php artisan db:seed --class=DemoSeeder` (24 podjetij, 320 uporabnikov
+  `@demo.test` z geslom `password`, superadmin `admin@demo.test`, ~1500 rezervacij prek `BookingService`
+  in zgodovina v dnevniku sprememb; ponovni zagon najprej pobriše
+  svoje prejšnje podatke, ostalih ne). V produkciji se ne zažene.
 
 ## Okolje
 
