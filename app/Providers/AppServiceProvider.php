@@ -6,8 +6,10 @@ use App\Authorization\CompanyContextResolver;
 use App\Authorization\ModuleRegistry;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -32,11 +34,35 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureAuthorization();
+        $this->configureMail();
 
         // Za reverse proxyjem, ki ne pošlje X-Forwarded-Proto: APP_URL https → vsi URL-ji https
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
         }
+    }
+
+    /**
+     * Demo računi (@demo.test) v produkciji ne dobivajo pošte: domena .test ne obstaja in
+     * zavrnjena sporočila bi kvarila ugled poštnega strežnika.
+     */
+    protected function configureMail(): void
+    {
+        Event::listen(MessageSending::class, function (MessageSending $event): ?bool {
+            if (! $this->app->isProduction()) {
+                return null;
+            }
+
+            $recipients = [...$event->message->getTo(), ...$event->message->getCc(), ...$event->message->getBcc()];
+
+            foreach ($recipients as $address) {
+                if (! str_ends_with(strtolower($address->getAddress()), '.test')) {
+                    return null;
+                }
+            }
+
+            return false;
+        });
     }
 
     /**

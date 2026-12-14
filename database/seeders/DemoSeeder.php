@@ -31,6 +31,7 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -40,7 +41,9 @@ use RuntimeException;
  * zadnja dva meseca in naslednji mesec. Rezervacije nastanejo prek BookingService, zato
  * upoštevajo delovni čas, zasedenost, zaprtja in kapacitete.
  *
- * Zagon: php artisan db:seed --class=DemoSeeder (gesla: password, e-naslovi @demo.test).
+ * Zagon lokalno: php artisan db:seed --class=DemoSeeder (gesla: password, e-naslovi @demo.test).
+ * V produkciji (testiranje z uporabniki): php artisan demo:seed — geslo demo računov je treba podati,
+ * admin@demo.test tam ni superadmin. Odstranitev: php artisan demo:purge.
  */
 class DemoSeeder extends Seeder
 {
@@ -65,6 +68,11 @@ class DemoSeeder extends Seeder
     /** Demo superadmin (admin@demo.test): akter v dnevniku platforme. */
     private User $admin;
 
+    /** Geslo vseh demo računov (lokalno privzeto "password"; v produkciji obvezno podano). */
+    private ?string $password = null;
+
+    private string $passwordHash;
+
     private int $created = 0;
 
     private int $skipped = 0;
@@ -79,11 +87,21 @@ class DemoSeeder extends Seeder
         private CompanyContextResolver $contexts,
     ) {}
 
+    public function withPassword(string $password): static
+    {
+        $this->password = $password;
+
+        return $this;
+    }
+
     public function run(): void
     {
-        if (app()->isProduction()) {
-            throw new RuntimeException('DemoSeeder je samo za lokalno okolje.');
+        if (app()->isProduction() && $this->password === null) {
+            throw new RuntimeException('V produkciji demo podatke naloži ukaz php artisan demo:seed (z geslom za demo račune).');
         }
+
+        // Geslo se zgosti enkrat za vse račune
+        $this->passwordHash = Hash::make($this->password ?? 'password');
 
         $this->purge();
 
@@ -110,23 +128,42 @@ class DemoSeeder extends Seeder
         }
 
         $this->command->info("Rezervacije: {$this->created} ustvarjenih, {$this->skipped} poskusov zavrnjenih (zasedeno, zaprto …).");
-        $this->command->info('Prijava: superadmin admin@'.self::DOMAIN.' ali npr. '.$this->users->first()?->email.', geslo password.');
+        $this->command->info($this->password === null
+            ? 'Prijava: superadmin admin@'.self::DOMAIN.' ali npr. '.$this->users->first()?->email.', geslo password.'
+            : 'Prijava: npr. '.$this->users->first()?->email.' z geslom, ki ste ga podali.');
+    }
+
+    /**
+     * Ali so v bazi demo podatki (podjetja s tega seznama ali uporabniki @demo.test).
+     */
+    public function exists(): bool
+    {
+        return User::where('email', 'like', '%@'.self::DOMAIN)->exists()
+            || Company::whereIn('slug', $this->slugs())->exists();
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function slugs(): array
+    {
+        return array_map(fn (array $c) => Str::slug($c['name']), $this->companies());
     }
 
     /**
      * Odstrani demo podatke prejšnjega zagona (podjetja s tega seznama in uporabnike @demo.test);
      * ostali podatki ostanejo.
      */
-    private function purge(): void
+    public function purge(): void
     {
-        $ids = Company::whereIn('slug', array_map(fn (array $c) => Str::slug($c['name']), $this->companies()))->pluck('id');
+        $ids = Company::whereIn('slug', $this->slugs())->pluck('id');
         $users = User::where('email', 'like', '%@'.self::DOMAIN)->pluck('id');
 
         if ($ids->isEmpty() && $users->isEmpty()) {
             return;
         }
 
-        $this->command->info('Brisanje prejšnjih demo podatkov …');
+        $this->command?->info('Brisanje demo podatkov …');
 
         DB::transaction(function () use ($ids, $users) {
             AuditLog::whereIn('company_id', $ids)->delete();
@@ -197,7 +234,7 @@ class DemoSeeder extends Seeder
             $user->forceFill([
                 'name' => "{$first} {$last}",
                 'email' => $email,
-                'password' => 'password',
+                'password' => $this->passwordHash,
                 'locale' => $this->faker->randomElement($locales),
                 'email_verified_at' => $this->faker->boolean(95) ? $registered->addMinutes(10) : null,
                 'is_superadmin' => false,
@@ -265,9 +302,10 @@ class DemoSeeder extends Seeder
         $admin->forceFill([
             'name' => 'Demo Superadmin',
             'email' => 'admin@'.self::DOMAIN,
-            'password' => 'password',
+            'password' => $this->passwordHash,
             'email_verified_at' => now()->subYear(),
-            'is_superadmin' => true,
+            // V produkciji je to le akter v dnevniku; superadmina tam določi pravi superadmin
+            'is_superadmin' => ! app()->isProduction(),
             'created_at' => now()->subYear(),
         ])->save();
 

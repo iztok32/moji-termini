@@ -33,7 +33,10 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
   Obsežni lokalni testni podatki: `php artisan db:seed --class=DemoSeeder` (24 podjetij, 320 uporabnikov
   `@demo.test` z geslom `password`, superadmin `admin@demo.test`, ~1500 rezervacij prek `BookingService`
   in zgodovina v dnevniku sprememb; ponovni zagon najprej pobriše
-  svoje prejšnje podatke, ostalih ne). V produkciji se ne zažene.
+  svoje prejšnje podatke, ostalih ne). V produkciji jih naloži `php artisan demo:seed --password=…`
+  (geslo vseh demo računov je obvezno, `admin@demo.test` tam ni superadmin), odstrani `php artisan
+  demo:purge`. Pošta na naslove `.test` se v produkciji ne pošilja (`AppServiceProvider::configureMail`).
+  Faker je zato v `require`, ne v `require-dev`.
 
 ## Okolje
 
