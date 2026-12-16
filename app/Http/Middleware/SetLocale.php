@@ -20,7 +20,7 @@ class SetLocale
         $user = $request->user();
 
         $locale = self::supported($user instanceof User ? $user->locale : null)
-            ?? self::supported($request->session()->get('locale'))
+            ?? ($request->hasSession() ? self::supported($request->session()->get('locale')) : null)
             ?? self::supported($request->getPreferredLanguage(self::locales()));
 
         if ($locale !== null) {

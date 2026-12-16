@@ -23,6 +23,12 @@ Fortify (prijava, dvostopenjska prijava, passkeys), Wayfinder (tipizirane route/
 - Prijava z enotnim računom (Google, Facebook) teče prek Socialite (`SocialLoginController`, `App\Services\SocialLogin`,
   tabela `social_accounts`). Ponudnik je na voljo, ko ima v .env `*_CLIENT_ID` in `*_CLIENT_SECRET`
   (`App\Support\SocialProviders`). Obstoječ uporabnik z istim e-naslovom se samodejno poveže; 2FA velja tudi tu.
+- Mobilna aplikacija (Expo, Android in iOS) je ločen projekt in repozitorij `moji-termini-expo` v
+  `D:\expo-project\moji-termini-expo` (svoj `AGENTS.md` in README).
+  Podatke dobiva prek API-ja `/api/v1` (`routes/api.php`, kontrolerji `App\Http\Controllers\Api\V1`, prijava z
+  žetonom Sanctum, 2FA velja tudi tu). API uporablja iste storitve kot splet (`BookingService`, `BookingPresenter`);
+  poti osebja so v skupini `company` z `->can()` kot na spletu. Poti API-ja imajo vsaj tri dele (`api/v1/…`),
+  da jih ne prekrije stran podjetja `/{podjetje}/{ponudba}`.
 - Podatki podjetij so ločeni: vsaka poizvedba po podatkih podjetja mora biti omejena na aktivno podjetje
   (modeli podjetja uporabljajo trait `BelongsToCompany`).
 - Vloge in pravice: zasnova je v `docs/zasnova/vloge-in-pravice.md`. Moduli in pravice (`modul.akcija`)
