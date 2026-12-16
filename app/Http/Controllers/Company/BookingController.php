@@ -120,16 +120,8 @@ class BookingController extends Controller
         return Inertia::render('company/bookings/create', [
             'types' => $this->typeOptions(),
             'type' => $type ? BookingPresenter::type($type) : null,
-            'resources' => $type ? $this->availability->eligibleResources($type)->map(fn (Resource $r) => [
-                'id' => $r->id,
-                'name' => $r->name,
-                'description' => $r->description,
-                'color' => $r->color,
-                'price' => Availability::price($r->price),
-                'capacity' => $r->capacity,
-                'max_guests' => $r->max_guests,
-                'properties' => $r->properties ?? [],
-            ])->values() : [],
+            'resources' => $type ? $this->availability->eligibleResources($type)->load('photos')
+                ->map(fn (Resource $r) => BookingPresenter::resource($r))->values() : [],
             'services' => $type?->booking_mode === BookingMode::Service ? $this->services($type) : [],
             'today' => today()->toDateString(),
             'last_bookable_date' => today()->addDays(self::STAFF_DAYS_AHEAD)->toDateString(),

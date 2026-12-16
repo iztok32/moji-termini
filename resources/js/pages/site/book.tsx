@@ -11,6 +11,7 @@ import type { FormEvent, JSX } from 'react';
 import { useState } from 'react';
 import HourlyPicker from '@/components/booking/hourly-picker';
 import NightlyPicker from '@/components/booking/nightly-picker';
+import { ResourceShowcase } from '@/components/booking/resource-details';
 import ServicePicker from '@/components/booking/service-picker';
 import TimeslotPicker from '@/components/booking/timeslot-picker';
 import type { PickerProps, Selection } from '@/components/booking/types';
@@ -169,6 +170,8 @@ export default function Book({
                         )}
                     </div>
                 </div>
+
+                <ResourceShowcase type={type} resources={resources} />
 
                 {requires_login ? (
                     <Card>

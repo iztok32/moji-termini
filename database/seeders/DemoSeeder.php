@@ -32,6 +32,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use RuntimeException;
 
@@ -172,6 +173,11 @@ class DemoSeeder extends Seeder
             Company::whereIn('id', $ids)->delete();
             User::whereIn('id', $users)->delete();
         });
+
+        // Fotografije virov izbrisanih podjetij
+        foreach ($ids as $id) {
+            Storage::disk('public')->deleteDirectory("companies/{$id}");
+        }
     }
 
     /**

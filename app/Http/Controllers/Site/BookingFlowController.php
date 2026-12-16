@@ -42,17 +42,8 @@ class BookingFlowController extends Controller
         return Inertia::render('site/book', [
             'company' => ['name' => $company->name, 'slug' => $company->slug],
             'type' => BookingPresenter::type($resourceType),
-            'resources' => $this->availability->eligibleResources($resourceType)
-                ->map(fn (Resource $r) => [
-                    'id' => $r->id,
-                    'name' => $r->name,
-                    'description' => $r->description,
-                    'color' => $r->color,
-                    'price' => Availability::price($r->price),
-                    'capacity' => $r->capacity,
-                    'max_guests' => $r->max_guests,
-                    'properties' => $r->properties ?? [],
-                ])->values(),
+            'resources' => $this->availability->eligibleResources($resourceType)->load('photos')
+                ->map(fn (Resource $r) => BookingPresenter::resource($r))->values(),
             'services' => $resourceType->booking_mode === BookingMode::Service ? $this->services($resourceType) : [],
             'today' => today()->toDateString(),
             'last_bookable_date' => today()->addDays($resourceType->max_advance_days)->toDateString(),

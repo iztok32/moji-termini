@@ -1,9 +1,10 @@
 import { router, useForm } from '@inertiajs/react';
-import { Pencil, Plus, Trash2, X } from 'lucide-react';
+import { Images, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { toast } from 'sonner';
 import ResourceController from '@/actions/App/Http/Controllers/Company/ResourceController';
+import AmenitiesField from '@/components/offer/amenities-field';
 import {
     CheckRow,
     Field,
@@ -11,6 +12,8 @@ import {
     numberOrNull,
     selectClass,
 } from '@/components/offer/form';
+import ResourcePhotos from '@/components/offer/resource-photos';
+import RichTextEditor from '@/components/rich-text-editor';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -21,15 +24,20 @@ import {
     DialogTitle,
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { firstError } from '@/lib/format';
 import type { OfferEditProps, OfferResource, Property } from '@/types/offer';
+import { plural } from '@/lib/dates';
 import { t } from '@/lib/i18n';
 
 /** Viri ponudbe (frizer, konj, soba, igrišče …). */
 export default function ResourcesTab(props: OfferEditProps) {
     const { type, resources, staff, can } = props;
-    const [editing, setEditing] = useState<OfferResource | 'new' | null>(null);
+    // Id urejanega vira; podatke vedno beremo iz props, da so fotografije sveže
+    const [editing, setEditing] = useState<number | 'new' | null>(null);
+    const editedResource =
+        typeof editing === 'number'
+            ? resources.find((r) => r.id === editing)
+            : null;
     const priced =
         type.booking_mode === 'nightly' || type.booking_mode === 'hourly';
     const staffName = (id: number | null) =>
@@ -80,14 +88,32 @@ export default function ResourcesTab(props: OfferEditProps) {
                             key={resource.id}
                             className="flex items-start gap-3 p-3"
                         >
-                            <span
-                                className="mt-1.5 size-3 shrink-0 rounded-full border"
-                                style={{
-                                    background: resource.color ?? undefined,
-                                }}
-                            />
+                            {resource.photos.length > 0 ? (
+                                <img
+                                    src={resource.photos[0].thumb_url}
+                                    alt=""
+                                    className="size-12 shrink-0 rounded-md border object-cover"
+                                    loading="lazy"
+                                />
+                            ) : (
+                                <span
+                                    className="mt-1.5 size-3 shrink-0 rounded-full border"
+                                    style={{
+                                        background: resource.color ?? undefined,
+                                    }}
+                                />
+                            )}
                             <div className="min-w-0 flex-1">
                                 <div className="flex flex-wrap items-center gap-2">
+                                    {resource.photos.length > 0 &&
+                                        resource.color && (
+                                            <span
+                                                className="size-2.5 shrink-0 rounded-full"
+                                                style={{
+                                                    background: resource.color,
+                                                }}
+                                            />
+                                        )}
                                     <span className="font-medium">
                                         {resource.name}
                                     </span>
@@ -95,6 +121,12 @@ export default function ResourcesTab(props: OfferEditProps) {
                                         <Badge variant="secondary">
                                             {t('Izklopljen')}
                                         </Badge>
+                                    )}
+                                    {resource.photos.length > 0 && (
+                                        <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                            <Images className="size-3" />
+                                            {resource.photos.length}
+                                        </span>
                                     )}
                                 </div>
                                 <p className="flex flex-wrap gap-x-4 text-xs text-muted-foreground">
@@ -127,6 +159,14 @@ export default function ResourcesTab(props: OfferEditProps) {
                                             {p.label}: {p.value}
                                         </span>
                                     ))}
+                                    {resource.amenities.length > 0 && (
+                                        <span>
+                                            {plural(
+                                                resource.amenities.length,
+                                                'kos opreme|kosa opreme|kosi opreme|kosov opreme',
+                                            )}
+                                        </span>
+                                    )}
                                 </p>
                             </div>
                             {can.edit && (
@@ -135,7 +175,7 @@ export default function ResourcesTab(props: OfferEditProps) {
                                         size="icon"
                                         variant="ghost"
                                         aria-label={t('Uredi')}
-                                        onClick={() => setEditing(resource)}
+                                        onClick={() => setEditing(resource.id)}
                                     >
                                         <Pencil />
                                     </Button>
@@ -154,11 +194,13 @@ export default function ResourcesTab(props: OfferEditProps) {
                 </div>
             )}
 
-            {editing && (
+            {(editing === 'new' || editedResource) && (
                 <ResourceDialog
+                    key={editing ?? 'none'}
                     {...props}
-                    resource={editing === 'new' ? null : editing}
+                    resource={editedResource ?? null}
                     onClose={() => setEditing(null)}
+                    onCreated={setEditing}
                 />
             )}
         </div>
@@ -168,9 +210,17 @@ export default function ResourcesTab(props: OfferEditProps) {
 function ResourceDialog({
     type,
     staff,
+    resources,
+    amenity_options,
     resource,
     onClose,
-}: OfferEditProps & { resource: OfferResource | null; onClose: () => void }) {
+    onCreated,
+}: OfferEditProps & {
+    resource: OfferResource | null;
+    onClose: () => void;
+    /** Po dodajanju ostane okno odprto za nov vir, da lahko dodamo fotografije. */
+    onCreated: (id: number) => void;
+}) {
     const form = useForm({
         name: resource?.name ?? '',
         description: resource?.description ?? '',
@@ -180,21 +230,39 @@ function ResourceDialog({
         price: resource?.price ?? null,
         user_id: resource?.user_id ?? null,
         properties: resource?.properties ?? ([] as Property[]),
+        amenities: resource?.amenities ?? ([] as string[]),
         is_active: resource?.is_active ?? true,
     });
     const d = form.data;
     const e = form.errors as Record<string, string | undefined>;
     const mode = type.booking_mode;
+    const [uploading, setUploading] = useState(false);
 
     const submit = (event: FormEvent) => {
         event.preventDefault();
         form.transform((data) => ({ ...data, color: data.color || null }));
-        const options = { preserveScroll: true, onSuccess: onClose };
 
         if (resource) {
-            form.put(ResourceController.update(resource.id).url, options);
+            form.put(ResourceController.update(resource.id).url, {
+                preserveScroll: true,
+                onSuccess: onClose,
+            });
         } else {
-            form.post(ResourceController.store(type.slug).url, options);
+            const before = new Set(resources.map((r) => r.id));
+            form.post(ResourceController.store(type.slug).url, {
+                preserveScroll: true,
+                onSuccess: (page) => {
+                    const created = (
+                        page.props.resources as OfferResource[]
+                    ).find((r) => !before.has(r.id));
+
+                    if (created) {
+                        onCreated(created.id);
+                    } else {
+                        onClose();
+                    }
+                },
+            });
         }
     };
 
@@ -206,7 +274,7 @@ function ResourceDialog({
 
     return (
         <Dialog open onOpenChange={(open) => !open && onClose()}>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
                 <form onSubmit={submit} className="grid gap-4">
                     <DialogHeader>
                         <DialogTitle>
@@ -227,14 +295,58 @@ function ResourceDialog({
                         label={t('Opis')}
                         htmlFor="r-description"
                         error={e.description}
+                        hint={t(
+                            'Prikazan strankam pri rezervaciji. Uporabite naslove, sezname in poudarke.',
+                        )}
                     >
-                        <Textarea
+                        <RichTextEditor
                             id="r-description"
-                            rows={2}
                             value={d.description}
-                            onChange={(ev) =>
-                                form.setData('description', ev.target.value)
+                            invalid={!!e.description}
+                            onChange={(html) =>
+                                form.setData('description', html)
                             }
+                        />
+                    </Field>
+
+                    <Field
+                        label={t('Fotografije')}
+                        hint={
+                            resource
+                                ? t(
+                                      'Prva fotografija je naslovna. Spremembe se shranijo takoj.',
+                                  )
+                                : undefined
+                        }
+                    >
+                        {resource ? (
+                            <ResourcePhotos
+                                resourceId={resource.id}
+                                photos={resource.photos}
+                                onUploadingChange={setUploading}
+                            />
+                        ) : (
+                            <p className="rounded-md border border-dashed p-3 text-sm text-muted-foreground">
+                                {t(
+                                    'Fotografije dodate, ko vir shranite; okno ostane odprto.',
+                                )}
+                            </p>
+                        )}
+                    </Field>
+
+                    <Field
+                        label={t('Oprema')}
+                        error={
+                            e.amenities ??
+                            Object.entries(e).find(([k]) =>
+                                k.startsWith('amenities.'),
+                            )?.[1]
+                        }
+                    >
+                        <AmenitiesField
+                            options={amenity_options}
+                            value={d.amenities}
+                            onChange={(v) => form.setData('amenities', v)}
                         />
                     </Field>
 
@@ -445,7 +557,10 @@ function ResourceDialog({
                         <Button type="button" variant="ghost" onClick={onClose}>
                             {t('Prekliči')}
                         </Button>
-                        <Button type="submit" disabled={form.processing}>
+                        <Button
+                            type="submit"
+                            disabled={form.processing || uploading}
+                        >
                             {t('Shrani')}
                         </Button>
                     </DialogFooter>

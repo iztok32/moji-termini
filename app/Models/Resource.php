@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
@@ -26,6 +27,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property string|null $price
  * @property int|null $user_id
  * @property list<array{label: string, value: string}>|null $properties
+ * @property list<string>|null $amenities
  * @property bool $is_active
  * @property int $display_order
  * @property CarbonImmutable|null $created_at
@@ -34,7 +36,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  */
 #[Fillable([
     'company_id', 'resource_type_id', 'name', 'description', 'color',
-    'capacity', 'max_guests', 'price', 'user_id', 'properties', 'is_active', 'display_order',
+    'capacity', 'max_guests', 'price', 'user_id', 'properties', 'amenities', 'is_active', 'display_order',
 ])]
 class Resource extends Model
 {
@@ -53,6 +55,7 @@ class Resource extends Model
             'max_guests' => 'integer',
             'price' => 'decimal:2',
             'properties' => 'array',
+            'amenities' => 'array',
             'is_active' => 'boolean',
             'display_order' => 'integer',
         ];
@@ -80,6 +83,16 @@ class Resource extends Model
     public function services(): BelongsToMany
     {
         return $this->belongsToMany(Service::class)->withoutGlobalScope('company');
+    }
+
+    /**
+     * Fotografije po vrstnem redu (prva je naslovna).
+     *
+     * @return HasMany<ResourcePhoto, $this>
+     */
+    public function photos(): HasMany
+    {
+        return $this->hasMany(ResourcePhoto::class)->withoutGlobalScope('company')->orderBy('display_order')->orderBy('id');
     }
 
     /**

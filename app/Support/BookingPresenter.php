@@ -6,7 +6,10 @@ use App\Enums\BookingMode;
 use App\Enums\BookingStatus;
 use App\Models\Booking;
 use App\Models\BookingEvent;
+use App\Models\Resource;
+use App\Models\ResourcePhoto;
 use App\Models\ResourceType;
+use App\Services\Booking\Availability;
 use App\Services\Booking\Modes\NightlyHandler;
 
 /**
@@ -14,6 +17,29 @@ use App\Services\Booking\Modes\NightlyHandler;
  */
 class BookingPresenter
 {
+    /**
+     * Vir za javno rezervacijo (splet in API): opis kot HTML in navadno besedilo, oprema, fotografije.
+     * Fotografije naj bodo naložene vnaprej (->load('photos')).
+     *
+     * @return array<string, mixed>
+     */
+    public static function resource(Resource $r): array
+    {
+        return [
+            'id' => $r->id,
+            'name' => $r->name,
+            'description' => RichText::toPlain($r->description),
+            'description_html' => $r->description,
+            'color' => $r->color,
+            'price' => Availability::price($r->price),
+            'capacity' => $r->capacity,
+            'max_guests' => $r->max_guests,
+            'properties' => $r->properties ?? [],
+            'amenities' => Amenities::present($r->amenities),
+            'photos' => $r->photos->map(fn (ResourcePhoto $p) => $p->present())->values()->all(),
+        ];
+    }
+
     /**
      * Tip ponudbe za izbirnik termina.
      *

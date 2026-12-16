@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Company;
 
 use App\Models\Resource;
 use App\Models\ResourceType;
+use App\Support\RichText;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -57,7 +58,8 @@ class ResourceController extends Controller
 
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
+            // Oblikovano besedilo (HTML iz urejevalnika), pred shranjevanjem očiščeno
+            'description' => ['nullable', 'string', 'max:'.RichText::MAX_LENGTH],
             'color' => ['nullable', 'string', 'regex:/^#[0-9a-fA-F]{6}$/'],
             'capacity' => ['required', 'integer', 'min:1', 'max:1000'],
             'max_guests' => ['nullable', 'integer', 'min:1', 'max:1000'],
@@ -67,10 +69,20 @@ class ResourceController extends Controller
             'properties' => ['nullable', 'array', 'max:20'],
             'properties.*.label' => ['required', 'string', 'max:60'],
             'properties.*.value' => ['required', 'string', 'max:255'],
+            // Ključi iz kataloga opreme ali lastne postavke
+            'amenities' => ['nullable', 'array', 'max:60'],
+            'amenities.*' => ['required', 'string', 'max:80'],
             'is_active' => ['boolean'],
         ]);
 
+        $data['description'] = RichText::clean($data['description'] ?? null);
         $data['properties'] = array_values($data['properties'] ?? []);
+        $data['amenities'] = collect($data['amenities'] ?? [])
+            ->map(fn (string $item) => trim($item))
+            ->filter()
+            ->unique()
+            ->values()
+            ->all();
 
         return $data;
     }

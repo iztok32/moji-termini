@@ -189,42 +189,56 @@ export default function NightlyPicker({
                                 type="button"
                                 onClick={() => setResourceId(r.id)}
                                 className={cn(
-                                    'flex flex-col rounded-lg border bg-card p-3 text-left transition',
+                                    'flex gap-3 rounded-lg border bg-card p-3 text-left transition',
                                     r.id === resourceId
                                         ? 'border-primary ring-2 ring-primary/30'
                                         : 'hover:border-primary/50',
                                 )}
                             >
-                                <span className="flex items-start justify-between gap-2">
-                                    <span className="font-medium">
-                                        {r.name}
-                                    </span>
-                                    {r.price !== null && (
-                                        <span className="text-sm font-semibold whitespace-nowrap">
-                                            {formatPrice(r.price)}
-                                            <span className="text-xs font-normal text-muted-foreground">
-                                                /{nights ? t('noč') : 'dan'}
+                                {r.photos.length > 0 && (
+                                    <img
+                                        src={r.photos[0].thumb_url}
+                                        alt=""
+                                        loading="lazy"
+                                        className="size-14 shrink-0 rounded-md object-cover"
+                                    />
+                                )}
+                                <span className="flex min-w-0 flex-1 flex-col">
+                                    <span className="flex items-start justify-between gap-2">
+                                        <span className="font-medium">
+                                            {r.name}
+                                        </span>
+                                        {r.price !== null && (
+                                            <span className="text-sm font-semibold whitespace-nowrap">
+                                                {formatPrice(r.price)}
+                                                <span className="text-xs font-normal text-muted-foreground">
+                                                    /
+                                                    {nights
+                                                        ? t('noč')
+                                                        : t('dan')}
+                                                </span>
                                             </span>
+                                        )}
+                                    </span>
+                                    {r.max_guests && (
+                                        <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
+                                            <Users className="size-3" />
+                                            {t('do :count', {
+                                                count: r.max_guests,
+                                            })}
+                                        </span>
+                                    )}
+                                    {r.properties.length > 0 && (
+                                        <span className="mt-1 text-xs text-muted-foreground">
+                                            {r.properties
+                                                .map(
+                                                    (p) =>
+                                                        `${p.label}: ${p.value}`,
+                                                )
+                                                .join(' · ')}
                                         </span>
                                     )}
                                 </span>
-                                {r.max_guests && (
-                                    <span className="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
-                                        <Users className="size-3" />
-                                        {t('do :count', {
-                                            count: r.max_guests,
-                                        })}
-                                    </span>
-                                )}
-                                {r.properties.length > 0 && (
-                                    <span className="mt-1 text-xs text-muted-foreground">
-                                        {r.properties
-                                            .map(
-                                                (p) => `${p.label}: ${p.value}`,
-                                            )
-                                            .join(' · ')}
-                                    </span>
-                                )}
                             </button>
                         ))}
                     </div>

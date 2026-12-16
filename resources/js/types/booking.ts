@@ -1,6 +1,12 @@
 // Rezervacije (company/bookings/*, company/schedule)
 
-import type { BookingMode, Property, ResourceSelection } from '@/types/offer';
+import type {
+    Amenity,
+    BookingMode,
+    Property,
+    ResourcePhoto,
+    ResourceSelection,
+} from '@/types/offer';
 
 export type BookingStatus =
     | 'pending'
@@ -98,12 +104,17 @@ export type PickerType = {
 export type PickerResource = {
     id: number;
     name: string;
+    /** Navadno besedilo (povzetek) */
     description: string | null;
+    /** Očiščen HTML za prikaz */
+    description_html: string | null;
     color: string | null;
     price: number | null;
     capacity: number;
     max_guests: number | null;
     properties: Property[];
+    amenities: Amenity[];
+    photos: ResourcePhoto[];
 };
 
 export type PickerService = {

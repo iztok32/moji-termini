@@ -40,9 +40,24 @@ export type OfferType = {
 
 export type Property = { label: string; value: string };
 
+/** Fotografija vira (WebP na disku public); prva je naslovna. */
+export type ResourcePhoto = {
+    id: number;
+    url: string;
+    thumb_url: string;
+    width: number;
+    height: number;
+};
+
+/** Oprema za prikaz: ključ iz kataloga (za ikono) ali null za lastno postavko. */
+export type Amenity = { key: string | null; label: string };
+
+export type AmenityOption = { key: string; label: string };
+
 export type OfferResource = {
     id: number;
     name: string;
+    /** HTML iz urejevalnika */
     description: string | null;
     color: string | null;
     capacity: number;
@@ -50,6 +65,9 @@ export type OfferResource = {
     price: number | null;
     user_id: number | null;
     properties: Property[];
+    /** Ključi iz kataloga ali lastne postavke */
+    amenities: string[];
+    photos: ResourcePhoto[];
     is_active: boolean;
 };
 
@@ -94,6 +112,7 @@ export type OfferEditProps = {
     timeslots: OfferTimeslot[];
     working_hours: WorkingHourRow[];
     staff: { id: number; name: string }[];
+    amenity_options: AmenityOption[];
     modes: ModeOption[];
     selections: Option[];
     can: { edit: boolean; delete: boolean; edit_hours: boolean };

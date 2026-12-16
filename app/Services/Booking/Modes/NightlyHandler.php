@@ -9,6 +9,7 @@ use App\Models\ResourceType;
 use App\Services\Booking\Availability;
 use App\Services\Booking\BookingDraft;
 use App\Services\Booking\BookingException;
+use App\Support\RichText;
 use Illuminate\Support\Carbon;
 
 /**
@@ -80,7 +81,7 @@ class NightlyHandler implements BookingModeHandler
                 $result[] = [
                     'id' => $resource->id,
                     'name' => $resource->name,
-                    'description' => $resource->description,
+                    'description' => RichText::toPlain($resource->description),
                     'price' => Availability::price($resource->price),
                     'max_guests' => $resource->max_guests,
                     'properties' => $resource->properties ?? [],

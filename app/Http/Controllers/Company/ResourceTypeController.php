@@ -6,11 +6,13 @@ use App\Enums\BookingMode;
 use App\Enums\ResourceSelection;
 use App\Models\Booking;
 use App\Models\Resource;
+use App\Models\ResourcePhoto;
 use App\Models\ResourceType;
 use App\Models\Service;
 use App\Models\Timeslot;
 use App\Models\WorkingHour;
 use App\Services\Booking\Modes\NightlyHandler;
+use App\Support\Amenities;
 use App\Support\BookingPresets;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -132,6 +134,7 @@ class ResourceTypeController extends Controller
                 'is_active' => $type->is_active,
             ],
             'resources' => Resource::query()
+                ->with('photos')
                 ->where('resource_type_id', $type->id)
                 ->orderBy('display_order')->orderBy('name')
                 ->get()
@@ -145,8 +148,11 @@ class ResourceTypeController extends Controller
                     'price' => $r->price !== null ? (float) $r->price : null,
                     'user_id' => $r->user_id,
                     'properties' => $r->properties ?? [],
+                    'amenities' => $r->amenities ?? [],
+                    'photos' => $r->photos->map(fn (ResourcePhoto $p) => $p->present())->values(),
                     'is_active' => $r->is_active,
                 ]),
+            'amenity_options' => Amenities::options(),
             'services' => Service::query()
                 ->with('resources:id')
                 ->where('resource_type_id', $type->id)

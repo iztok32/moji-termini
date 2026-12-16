@@ -9,11 +9,13 @@ use App\Http\Controllers\Company\ClosureController;
 use App\Http\Controllers\Company\InvitationController;
 use App\Http\Controllers\Company\MemberController;
 use App\Http\Controllers\Company\ResourceController;
+use App\Http\Controllers\Company\ResourcePhotoController;
 use App\Http\Controllers\Company\ResourceTypeController;
 use App\Http\Controllers\Company\RoleController;
 use App\Http\Controllers\Company\ServiceController;
 use App\Http\Controllers\Company\TimeslotController;
 use App\Http\Controllers\Company\WorkingHoursController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImpersonationController;
 use App\Http\Controllers\LocaleController;
@@ -51,7 +53,7 @@ Route::post('invitations/{token}/accept', [AcceptInvitationController::class, 'a
     ->middleware(['auth', 'verified'])->name('invitations.accept');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::inertia('dashboard', 'dashboard')->name('dashboard');
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
 
     Route::post('companies/{company}/switch', SwitchCompanyController::class)->name('companies.switch');
 
@@ -82,6 +84,9 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('offer/{resourceType}/resources', [ResourceController::class, 'store'])->can('services.edit')->name('resources.store');
         Route::put('resources/{resource}', [ResourceController::class, 'update'])->can('services.edit')->name('resources.update');
         Route::delete('resources/{resource}', [ResourceController::class, 'destroy'])->can('services.edit')->name('resources.destroy');
+        Route::post('resources/{resource}/photos', [ResourcePhotoController::class, 'store'])->can('services.edit')->name('resource-photos.store');
+        Route::put('resources/{resource}/photos/order', [ResourcePhotoController::class, 'reorder'])->can('services.edit')->name('resource-photos.reorder');
+        Route::delete('resource-photos/{photo}', [ResourcePhotoController::class, 'destroy'])->can('services.edit')->name('resource-photos.destroy');
 
         Route::post('offer/{resourceType}/services', [ServiceController::class, 'store'])->can('services.edit')->name('services.store');
         Route::put('services/{service}', [ServiceController::class, 'update'])->can('services.edit')->name('services.update');
